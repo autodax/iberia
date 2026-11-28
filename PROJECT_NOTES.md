@@ -21,7 +21,7 @@ Start with `AGENTS.md` (full handoff guide). This file is the decision and verif
 
 ## Latest state (Nov 28, 2026)
 
-- Current build: v0.10.9, stamped Nov 28 14:04 UTC. Nudged `regionSpots` for the Burgos region (`r03`) straight up 8 px so tokens clear the **BURGOS** label without drifting left or crowding **BILBAO–BILBO**.
-- Prior recent changes: Map-textured shield purification token (`assets/purification.png`), deck alignment nudges (`infDeck` +3 px, `plDeck` −7 px), 35% bright yellow region hover highlight (no border), remote cube-treatment chirp, purification and railroad supply piles smoothly gliding apart vertically, Science Triumph auto-selecting all infected cities in the chosen region, Railwayman/Sailor passenger flow fix, migrating patients following multi-stop railroad paths. Details are under "Latest" in `CHANGELOG.md`.
-- Verified: Built `index.html` cleanly and verified `regionSpots(R['r03'], 2)` in Playwright.
+- Current build: v0.10.9, stamped Nov 28 18:37 UTC. Reduced scatter/jitter on the purification (`x: 14, y: 8, rot: 110`) and railroad (`x: 16, y: 7, rot: 100`) supply piles so tokens stay clear of **BARCELONA** and nearby board markings.
+- Prior recent changes: Burgos region (`r03`) tokens nudged 8 px straight up, map-textured shield purification token (`assets/purification.png`), deck alignment nudges (`infDeck` +3 px, `plDeck` −7 px), 35% bright yellow region hover highlight (no border), remote cube-treatment chirp, purification and railroad supply piles smoothly gliding apart vertically, Science Triumph auto-selecting all infected cities in the chosen region, Railwayman/Sailor passenger flow fix. Details are under "Latest" in `CHANGELOG.md`.
+- Verified: Built `index.html` cleanly with updated `PILE` settings.
 - Open follow-ups: none required. The repo was compacted on Nov 25, 2026 (fresh history, old versions and unused boards removed).

@@ -757,7 +757,7 @@ let supDeparted={};   // cubes that have left their counter and are still flying
 function supplyShown(k){let n=state.supply[k];if(cubeView){for(let c of MAP.cities)n+=(state.cubes[c.id][k]||0)-(cubeView[c.id][k]||0)}return n-(supDeparted[k]||0)}   // a cube still waiting to fly (or landing) counts as still in the supply; the counter drops when it takes off
 function counterPt(k,off){let im=document.querySelector('#cubeCounts img.cube[data-k="'+k+'"][data-i="'+(supplyShown(k)-1-(off||0))+'"]')||document.querySelector('#cubeSupply .t img.cube-'+k),m=$('board').getScreenCTM();if(!im||!m)return null;let r=im.getBoundingClientRect();if(r.width<4)return null;return [(r.left+r.width/2-m.e)/m.a,(r.top+r.height/2-m.f)/m.d,Math.max(.5,r.width/(19*m.a))]}
 // how loosely the purification-token and rail columns are piled: spacing between tokens, sideways and up/down scatter, and tilt (degrees, total spread)
-let PILE={water:{step:5.5,x:24,y:12,rot:140},rail:{step:4.5,x:26,y:9,rot:120}};
+let PILE={water:{step:5.5,x:14,y:8,rot:110},rail:{step:4.5,x:16,y:7,rot:100}};
 function drawSupply(){{let old=$('tokCounts');if(old)old.remove()}try{lastSupSig=supSig()}catch(e){}
 if(bmOn){let cc=$('cubeCounts'),noAnim=+$('fxSpeed').value<0;cc.querySelectorAll('img.cube').forEach(n=>n.remove());let px=v=>`calc(${v}px*var(--bs,1))`,jit=sd=>{let h=(sd*374761393+jitSalt()*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return ((h>>>0)%10000)/10000-.5},
   put=(src,cls,k,i,x,y,w,h,ghost,rot)=>{if(ghost&&cls!=='water'&&cls!=='rail')return;   // used-up water/rail slots stay in place, hidden, so tokens know where to fly back to

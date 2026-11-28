@@ -1,4 +1,5 @@
 ## Latest
+- Reduced the scatter on the purification and railroad token piles so they stay neatly clear of **BARCELONA** and nearby board markings.
 - Nudged tokens in the Burgos region straight up slightly so they clear the **BURGOS** label without crowding **BILBAO–BILBO**.
 - Replaced the purification token with a parchment shield (with subtle map-line texture) framing the stippled cyan droplet.
 - Nudged the Infection deck slightly right and the Player deck left so both line up cleanly with their placeholders on the board.
