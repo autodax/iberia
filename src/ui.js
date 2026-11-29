@@ -648,7 +648,7 @@ function startRailFlights(keys){
   maskPath.setAttribute('stroke-dasharray',`${initLen} ${totalLen}`);
   maskPath.setAttribute('stroke-dashoffset',`${-(totalLen-initLen)/2}`);
   let tok=img?svg('image',{href:img,x:-22,y:-12.5,width:44,height:25,opacity:'0'},wrap):svg('rect',{x:-22,y:-6,width:44,height:12,fill:'#5a3a1a',opacity:'0'},wrap);
-  let delay=i*700;
+  let delay=i*(flyDur+rollDur+100);
   railTimers.push(setTimeout(()=>{
     railPend=Math.max(0,railPend-1);drawSupply();
     let t0=performance.now(),burstPlayed=false;
