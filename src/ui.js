@@ -627,7 +627,7 @@ function startRailFlights(keys){
  keys.forEach(k=>railHide.add(k));paint();
  railPend=keys.length;drawSupply();
  let bc=$('board').getScreenCTM(),srcRect=i=>{let q=img&&document.querySelector('#cubeCounts img.rail[data-i="'+(state.railSupply+keys.length-1-i)+'"]');return q&&q.getBoundingClientRect()},cr0=srcRect(0);
- let rollLayer=$('railRoll')||svg('g',{id:'railRoll','pointer-events':'none'},$('tracks').parentNode);
+ let rollLayer=$('railRoll');if(!rollLayer){rollLayer=svg('g',{id:'railRoll','pointer-events':'none'});$('tracks').after(rollLayer)}
  let defs=$('railRollDefs')||svg('defs',{id:'railRollDefs'},$('board'));
  keys.forEach((k,i)=>{
   let geom=railEdgeGeom(k);
