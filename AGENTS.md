@@ -9,7 +9,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 - Repo: `github.com/autodax/iberia`. Live game: https://autodax.github.io/iberia/ (GitHub Pages serves the repo root; allow about 10 minutes for caching).
 - 2 to 5 players, 12 roles (7 rulebook roles plus 5 from an expansion), all 15 Events, local play on one screen, and **online play** between remote players.
 - Main targets: Safari on an M4 MacBook Air, and iPad. Steve plays online with a remote person. Keep Safari behaviour in mind for every visual change (it differs from Chromium in SVG/CSS transforms, audio and caching).
-- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 19:11 UTC"). Steve identifies builds by that stamp.
+- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 19:32 UTC"). Steve identifies builds by that stamp.
 
 ## How Steve likes to work (important)
 
@@ -79,17 +79,17 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 ## Status, decisions, and open ideas
 
 ### Current build status
-- Current build: `v0.10.10 · built Nov 29 19:11 UTC` (`index.html`).
+- Current build: `v0.10.10 · built Nov 29 19:32 UTC` (`index.html`).
 - Repo compacted on Nov 25, 2026 (fresh history, old versions and unused boards removed).
 
 ### Shipped technical decisions
 - `v0.10.8`: toasted ochre yellow cube glow, cube fly-in landing fix, and denser flecks in the beige railroad token fill.
 - `v0.10.9` (commit `0c5438d7`): transparent on-board railroad supply and airborne tokens (`assets/railroad-transparent.png`) vs. denser-fleck placed map token (`assets/railroad.png`); keep both assets distinct.
 - `v0.10.9` (`Nov 28 18:37 UTC`): reduced `PILE` scatter (`water: {step: 5.5, x: 14, y: 8, rot: 110}`, `rail: {step: 4.5, x: 16, y: 7, rot: 100}`) so piles clear **BARCELONA**, Burgos (`r03`) tokens nudged 8 px up, map-textured shield purification token (`assets/purification.png`), deck alignment nudges (`infDeck` +3 px, `plDeck` −7 px), 35% bright yellow region hover highlight (no border), remote cube-treatment chirp, vertically gliding supply piles, Science Triumph auto-selection, and Railwayman/Sailor passenger flow fix.
-- `v0.10.10`: city-to-city curved railroad tracks (`RAIL_TRACK_MODE = true`, legacy path preserved behind `RAIL_TRACK_MODE = false`), `#railRoll` layer between `#tracks` and `#pieces` so tracks build under pawns/cubes/hospitals, pawn-city start with chained Railwayman 2nd track (`railStarts` in `commit`), tuned touchdown & roll-out (`flyDur = 1000` easeout, `sEnd = 0.58`, `initLen = 23`, `0 ms` hold/crossfade, `rollDur = 1540` inout, canonical `drawRailTrack` with directed SVG `<mask>`), paced Steel Spikes hammering sound (`playRailHammer`), curved region overlays (`regionPoly`), 10 s draw chime / infection heartbeat delay, and deferred Nurse prevention token placement during her own action phase (resolved at `draw` before patients/cards/infections, with red prevention ghost hover via `ghostPrevention`).
+- `v0.10.10`: city-to-city curved railroad tracks (`RAIL_TRACK_MODE = true`, legacy path preserved behind `RAIL_TRACK_MODE = false`), `#railRoll` layer between `#tracks` and `#pieces` so tracks build under pawns/cubes/hospitals, pawn-city start with chained Railwayman 2nd track (`railStarts` in `commit`), tuned touchdown & roll-out (`s0 = 0.77`, `arcLift = 0.22`, `flyDur = 900` cubic ease-out, `sEnd = 0.58`, `initLen = 23`, `0 ms` hold/crossfade, `rollDur = 600` linear, canonical `drawRailTrack` with directed SVG `<mask>`), paced Steel Spikes hammering sound (`playRailHammer`), curved region overlays (`regionPoly`), 10 s draw chime / infection heartbeat delay, and deferred Nurse prevention token placement during her own action phase (resolved at `draw` before patients/cards/infections, with red prevention ghost hover via `ghostPrevention`).
 
 ### Last test verification
-- Automated suites passed on `v0.10.10` (`Nov 29 19:11 UTC`): engine (`210/210`, 300 simulated games), network (`100/100`), challenges (`35/35`), replaced (`PASS`), plus headless Chromium CDP verification of pawn-city railroad roll-out, Railwayman chained build, and deferred Nurse placement.
+- Automated suites passed on `v0.10.10` (`Nov 29 19:32 UTC`): engine (`210/210`, 300 simulated games), network (`100/100`), challenges (`35/35`), replaced (`PASS`), plus headless Chromium CDP verification of pawn-city railroad roll-out (`900 ms` flight / `600 ms` linear roll-out), Railwayman chained build, and deferred Nurse placement.
 
 ### Open ideas
 - Possible follow-up: moving the yellow cube row up if it ever overlaps board lettering.

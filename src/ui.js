@@ -312,7 +312,7 @@ function playSound(name,delay=0){if(name!=='chime'&&name!=='heartbeat'&&name!=='
  viaBuffer()}
 
 let railNoiseBuf=null;
-function playRailHammer(durationMs=1540){
+function playRailHammer(durationMs=600){
   markBusy(durationMs);
   if(!sndPrefs.on)return;
   unlockSound(true);
@@ -641,7 +641,7 @@ function startRailFlights(keys,starts){
  if(!keys.length)return;
  let speed=+$('fxSpeed').value;
  if(speed<0||matchMedia('(prefers-reduced-motion: reduce)').matches){keys.forEach(k=>railHide.delete(k));paint();playSound('clank');return}
- let img=railSupplyImg(),flyDur=1000,rollDur=1540;
+ let img=railSupplyImg(),flyDur=900,rollDur=600;
  keys.forEach(k=>railHide.add(k));paint();
  railPend=keys.length;drawSupply();
  let bc=$('board').getScreenCTM(),srcRect=i=>{let q=img&&document.querySelector('#cubeCounts img.rail[data-i="'+(state.railSupply+keys.length-1-i)+'"]');return q&&q.getBoundingClientRect()},cr0=srcRect(0);
@@ -664,8 +664,8 @@ function startRailFlights(keys,starts){
   let landD=fromEnd?(rev?geom.endD-initLen/2:geom.startD+initLen/2):(geom.startD+geom.usable/2);
   let land=geom.sampleAtDist(landD),ang=Math.atan2(land.ty,land.tx)*180/Math.PI;
   if(ang>90)ang-=180;if(ang<-90)ang+=180;
-  let cr=srcRect(i)||cr0,x0=760,y0=520,s0=2.2;
-  if(cr&&cr.width>4&&bc){x0=(cr.left+cr.width/2-bc.e)/bc.a;y0=(cr.top+cr.height/2-bc.f)/bc.d;s0=(cr.width/bc.a)/44}
+  let cr=srcRect(i)||cr0,x0=1268,y0=303,s0=0.77;
+  if(cr&&cr.width>4&&bc){x0=(cr.left+cr.width/2-bc.e)/bc.a;y0=(cr.top+cr.height/2-bc.f)/bc.d}
   let x1=land.x,y1=land.y,cx=(x0+x1)/2,cy=Math.min(y0,y1)-110,sEnd=0.58;
   maskPath.setAttribute('stroke-dasharray',`${initLen.toFixed(2)} ${totalLen.toFixed(2)}`);
   maskPath.setAttribute('stroke-dashoffset',fromEnd?'0':`${(-(totalLen-initLen)/2).toFixed(2)}`);
@@ -678,15 +678,15 @@ function startRailFlights(keys,starts){
       if(!wrap.isConnected)return;
       let dt=now-t0;
       if(dt<flyDur){
-        let fr=dt/flyDur,e=1-Math.pow(1-fr,2.2),u=1-e;
+        let fr=dt/flyDur,e=1-Math.pow(1-fr,3),u=1-e;
         let px=u*u*x0+2*u*e*cx+e*e*x1,py=u*u*y0+2*u*e*cy+e*e*y1,sc=s0+(sEnd-s0)*e+Math.sin(fr*Math.PI)*0.22,rot=ang*e;
         tok.setAttribute('transform',`translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(3)})`);
         tok.setAttribute('opacity',Math.min(1,fr*10).toFixed(2));
         requestAnimationFrame(tick);return;
       }
       if(!burstPlayed){burstPlayed=true;tok.setAttribute('opacity','0');trackG.setAttribute('opacity','1');playRailHammer(rollDur)}
-      let rdt=dt-flyDur,rfr=Math.min(1,rdt/rollDur),ease=rfr<0.5?2*rfr*rfr:1-Math.pow(-2*rfr+2,2)/2;
-      let curLen=initLen+(totalLen-initLen)*ease;
+      let rdt=dt-flyDur,rfr=Math.min(1,rdt/rollDur);
+      let curLen=initLen+(totalLen-initLen)*rfr;
       maskPath.setAttribute('stroke-dasharray',`${curLen.toFixed(2)} ${totalLen.toFixed(2)}`);
       maskPath.setAttribute('stroke-dashoffset',fromEnd?'0':`${(-(totalLen-curLen)/2).toFixed(2)}`);
       if(rfr<1)requestAnimationFrame(tick);
