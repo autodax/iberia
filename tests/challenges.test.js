@@ -65,7 +65,7 @@ group('influx: infection into a hospital city with 3 overruns it',()=>{
 
 group('influx: a hospital in a city that is not the cube color also overruns',()=>{
  let s=begin({influx:true});clearBoard(s);let h=byColor('yellow')[0];s.hospitals.yellow=h;s.hospWater.yellow=0;s.waterSupply=8;
- let c=byColor('blue')[0];s.hospitals.blue=c;s.hospWater.blue=0;s.waterSupply=10;setCubes(s,c,'blue',3);let n=inf(s,c,true);ok(n.cubes[c].blue===0,'blue patients flee a blue hospital');E.invariant(n)});
+ let c=byColor('blue')[0];s.hospitals.blue=c;s.hospWater.blue=0;s.waterSupply=10;setCubes(s,c,'blue',3);let n=inf(s,c,true);ok(n.cubes[c].blue===0,'patients flee the hospital');E.invariant(n)});
 
 group('historical: malaria doubles the first black cube',()=>{
  let s=begin({hist:['black']});clearBoard(s);let id=byColor('black')[0];let n=inf(s,id);ok(n.cubes[id].black===2,'2 black cubes in an empty city');
