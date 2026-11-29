@@ -1,4 +1,5 @@
 ## Latest
+- Placed railroads now draw full city-to-city tracks (wooden ties and iron rails) that follow each curved connection, blend smoothly into the surrounding map with the printed road line erased underneath, shrink onto the midpoint when placed and unroll outward to both cities with a rapid steel-spike hammering sound. (The previous single-token style is kept in the code behind a simple switch in case we ever want to revert.)
 - Reduced the scatter on the purification and railroad token piles so they stay neatly clear of **BARCELONA** and nearby board markings.
 - Nudged tokens in the Burgos region straight up slightly so they clear the **BURGOS** label without crowding **BILBAO–BILBO**.
 - Replaced the purification token with a parchment shield (with subtle map-line texture) framing the stippled cyan droplet.

@@ -1,5 +1,5 @@
 // Iberia prototype UI v0.10
-const UI_VERSION='0.10.9',$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',MAP_SIGNATURE=hash(JSON.stringify(MAP)).toString(16);
+const UI_VERSION='0.10.10',$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',MAP_SIGNATURE=hash(JSON.stringify(MAP)).toString(16);
 const SAVE_KEY='iberia-v09-save';
 // The board picture (assets/board.jpeg, 3910x2760) is placed into map coordinates (cities use a 1521x1080 frame)
 // by the transform on #boardImage, measured by matching it to the previous board. The frame is cropped to the picture.
@@ -142,7 +142,120 @@ const BOARD_SRC=document.getElementById('boardImage').getAttribute('href');
 // Placed railroads replace the dark road line between the rails and outer timbers with a soft blend of the surrounding map.
 let railPatchSrc='',railPatches=new Map(),railBoardImg=null;
 function ensureRailBoard(){let b=$('boardImage'),src=b&&b.getAttribute('href')||'';if(!src||src===railPatchSrc)return;railPatchSrc=src;railPatches.clear();railBoardImg=null;let im=new Image();if(/^https?:/i.test(src))im.crossOrigin='anonymous';im.onload=()=>{if(railPatchSrc===src){railBoardImg=im;if(typeof state!=='undefined'&&state&&state.rails&&state.rails.length)paint()}};im.src=src}
-function railPatch(k,mx,my,ang){ensureRailBoard();if(railPatches.has(k))return railPatches.get(k);if(!railBoardImg||!railBoardImg.naturalWidth)return null;try{let b=$('boardImage'),bw=+(b.getAttribute('width')||3910),bh=+(b.getAttribute('height')||2760),tm=(b.getAttribute('transform')||'').match(/matrix\(([^)]+)\)/),M=tm?tm[1].trim().split(/[\s,]+/).map(Number):[0.3869826,-0.0003860,0.0003860,0.3869826,6.782,8.266];let W=68,H=20,rad=ang*Math.PI/180,tmp=document.createElement('canvas');tmp.width=W;tmp.height=56;let tc=tmp.getContext('2d');tc.save();tc.translate(W/2,28);tc.scale(W/33.2,2);tc.rotate(-rad);tc.translate(-mx,-my);tc.transform(M[0],M[1],M[2],M[3],M[4],M[5]);tc.drawImage(railBoardImg,0,0,bw,bh);tc.restore();let src=tc.getImageData(0,0,W,56).data,out=document.createElement('canvas');out.width=W;out.height=H;let oc=out.getContext('2d'),oi=oc.createImageData(W,H),od=oi.data,band=(px,y0,y1)=>{let r=0,g=0,bl=0,n=0;for(let dx=-5;dx<=5;dx++){let x=Math.max(0,Math.min(W-1,px+dx)),wx=1-Math.abs(dx)/6;for(let y=y0;y<=y1;y++){let i=(y*W+x)*4;r+=src[i]*wx;g+=src[i+1]*wx;bl+=src[i+2]*wx;n+=wx}}return [r/n,g/n,bl/n]};for(let x=0;x<W;x++){let top=band(x,6,15),bot=band(x,41,50);for(let y=0;y<H;y++){let t=y/(H-1),s=t*t*(3-2*t),i=(y*W+x)*4;od[i]=top[0]*(1-s)+bot[0]*s;od[i+1]=top[1]*(1-s)+bot[1]*s;od[i+2]=top[2]*(1-s)+bot[2]*s;od[i+3]=255}}oc.putImageData(oi,0,0);let uri=out.toDataURL('image/png');railPatches.set(k,uri);return uri}catch(e){return null}}
+function railPatch(k,mx,my,ang){ensureRailBoard();
+// Set to false to revert to the single-token middle-of-the-line railroad style.
+const RAIL_TRACK_MODE=true;
+const RAIL_TRACK_SNAP={...RAIL_SNAP,"c12|c14":[499,183.5,0],"c11|c41":[237,902.5,-8.7]};
+delete RAIL_TRACK_SNAP["c14|c15"];
+const RAIL_CUBIC_CTRL={"c22|c37":[612,572,608,658]};
+let railBoardPixels=null,railBoardPixSrc='',railCurvedPatches=new Map();
+function ensureRailBoardPixels(){
+  ensureRailBoard();
+  if(!railBoardImg||!railBoardImg.naturalWidth)return null;
+  if(railBoardPixels&&railBoardPixSrc===railPatchSrc)return railBoardPixels;
+  try{
+    let b=$('boardImage'),bw=+(b.getAttribute('width')||3910),bh=+(b.getAttribute('height')||2760),tm=(b.getAttribute('transform')||'').match(/matrix\(([^)]+)\)/),M=tm?tm[1].trim().split(/[\s,]+/).map(Number):[0.3869826,-0.0003860,0.0003860,0.3869826,6.782,8.266];
+    let cv=document.createElement('canvas');cv.width=1522;cv.height=1080;
+    let cx=cv.getContext('2d');cx.transform(M[0],M[1],M[2],M[3],M[4],M[5]);cx.drawImage(railBoardImg,0,0,bw,bh);
+    railBoardPixels=cx.getImageData(0,0,1522,1080).data;railBoardPixSrc=railPatchSrc;railCurvedPatches.clear();
+    return railBoardPixels;
+  }catch(e){return null}
+}
+function railEdgeCtrl(p,q){
+  let A=C[p],B=C[q],s=RAIL_TRACK_SNAP[edgeKey(p,q)];
+  if(s)return [2*s[0]-(A.x+B.x)/2,2*s[1]-(A.y+B.y)/2];
+  return edgeCtrl(p,q);
+}
+function railEdgePt(p,q,u){
+  let A=C[p],B=C[q],cub=RAIL_CUBIC_CTRL[p+'|'+q]||(RAIL_CUBIC_CTRL[q+'|'+p]?[RAIL_CUBIC_CTRL[q+'|'+p][2],RAIL_CUBIC_CTRL[q+'|'+p][3],RAIL_CUBIC_CTRL[q+'|'+p][0],RAIL_CUBIC_CTRL[q+'|'+p][1]]:null);
+  if(cub){let v=1-u;return [v*v*v*A.x+3*v*v*u*cub[0]+3*v*u*u*cub[2]+u*u*u*B.x,v*v*v*A.y+3*v*v*u*cub[1]+3*v*u*u*cub[3]+u*u*u*B.y]}
+  let [cx,cy]=railEdgeCtrl(p,q),a=(1-u)*(1-u),b=2*(1-u)*u,c=u*u;
+  return [a*A.x+b*cx+c*B.x,a*A.y+b*cy+c*B.y];
+}
+function railEdgeGeom(k){
+  let [a,b]=k.split('|');if(!C[a]||!C[b])return null;
+  let M=160,pts=[],cum=[0];
+  for(let i=0;i<=M;i++){let p=railEdgePt(a,b,i/M);pts.push(p);if(i>0)cum.push(cum[i-1]+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]))}
+  let totalLen=cum[M],cityTrim=13.5,startD=cityTrim,endD=totalLen-cityTrim;
+  if(endD<=startD)return null;
+  let sampleAtDist=d=>{
+    let i=1;while(i<M&&cum[i]<d)i++;
+    let span=cum[i]-cum[i-1]||1,t=(d-cum[i-1])/span;
+    let x=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t,y=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t;
+    let p0=pts[Math.max(0,i-2)],p1=pts[Math.min(M,i+1)],dx=p1[0]-p0[0],dy=p1[1]-p0[1],len=Math.hypot(dx,dy)||1;
+    return {x,y,tx:dx/len,ty:dy/len,nx:-dy/len,ny:dx/len};
+  };
+  let usable=endD-startD,pathPts=[],S=Math.max(24,Math.ceil(usable/3));
+  for(let i=0;i<=S;i++)pathPts.push(sampleAtDist(startD+usable*(i/S)));
+  return {a,b,key:edgeKey(a,b),startD,endD,usable,pathPts,sampleAtDist};
+}
+function railSampleTerrain(px,x,y){
+  let ix=Math.max(0,Math.min(1521,Math.round(x))),iy=Math.max(0,Math.min(1079,Math.round(y))),i=(iy*1522+ix)*4;
+  return [px[i],px[i+1],px[i+2]];
+}
+function railBandTerrain(px,pathPts,idx,side){
+  let r=0,g=0,b=0,wsum=0;
+  for(let di=-3;di<=3;di++){
+    let k=Math.max(0,Math.min(pathPts.length-1,idx+di)),s=pathPts[k],wt=1-Math.abs(di)/4;
+    for(let off=5.5;off<=10.5;off+=2.5){let [tr,tg,tb]=railSampleTerrain(px,s.x+s.nx*off*side,s.y+s.ny*off*side);r+=tr*wt;g+=tg*wt;b+=tb*wt;wsum+=wt}
+  }
+  return [Math.round(r/wsum),Math.round(g/wsum),Math.round(b/wsum)];
+}
+function railCurvedPatch(key,pathPts){
+  let px=ensureRailBoardPixels();if(!px)return null;
+  if(railCurvedPatches.has(key))return railCurvedPatches.get(key);
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(let s of pathPts){if(s.x<minX)minX=s.x;if(s.y<minY)minY=s.y;if(s.x>maxX)maxX=s.x;if(s.y>maxY)maxY=s.y}
+  let pad=10;minX=Math.floor(minX-pad);minY=Math.floor(minY-pad);
+  let w=Math.ceil(maxX+pad)-minX,h=Math.ceil(maxY+pad)-minY,scale=2;
+  let cv=document.createElement('canvas');cv.width=w*scale;cv.height=h*scale;
+  let ctx=cv.getContext('2d');ctx.scale(scale,scale);ctx.translate(-minX,-minY);
+  let halfMask=4.3;
+  for(let i=0;i<pathPts.length-1;i++){
+    let s0=pathPts[i],s1=pathPts[i+1],mx=(s0.x+s1.x)/2,my=(s0.y+s1.y)/2,nx=(s0.nx+s1.nx)/2,ny=(s0.ny+s1.ny)/2;
+    let top=railBandTerrain(px,pathPts,i,1),bot=railBandTerrain(px,pathPts,i,-1);
+    let grad=ctx.createLinearGradient(mx+nx*halfMask,my+ny*halfMask,mx-nx*halfMask,my-ny*halfMask);
+    grad.addColorStop(0,`rgba(${top[0]},${top[1]},${top[2]},0)`);
+    grad.addColorStop(0.24,`rgba(${top[0]},${top[1]},${top[2]},1)`);
+    grad.addColorStop(0.76,`rgba(${bot[0]},${bot[1]},${bot[2]},1)`);
+    grad.addColorStop(1,`rgba(${bot[0]},${bot[1]},${bot[2]},0)`);
+    let dx=s1.x-s0.x,dy=s1.y-s0.y,dlen=Math.hypot(dx,dy)||1,ux=(dx/dlen)*0.45,uy=(dy/dlen)*0.45;
+    ctx.fillStyle=grad;ctx.beginPath();
+    ctx.moveTo(s0.x-ux+s0.nx*halfMask,s0.y-uy+s0.ny*halfMask);
+    ctx.lineTo(s1.x+ux+s1.nx*halfMask,s1.y+uy+s1.ny*halfMask);
+    ctx.lineTo(s1.x+ux-s1.nx*halfMask,s1.y+uy-s1.ny*halfMask);
+    ctx.lineTo(s0.x-ux-s0.nx*halfMask,s0.y-uy-s0.ny*halfMask);
+    ctx.closePath();ctx.fill();
+  }
+  let res={href:cv.toDataURL('image/png'),x:minX,y:minY,w,h};
+  railCurvedPatches.set(key,res);
+  return res;
+}
+function drawRailTrack(parent,geom){
+  let {a,key,startD,endD,usable,pathPts,sampleAtDist}=geom;
+  let trackW=11,railHalf=trackW*0.27,railThick=Math.max(0.75,trackW*0.085),tieW=Math.max(1.6,trackW*0.19),tieLen=trackW,tieStep=trackW*0.72;
+  let patch=railCurvedPatch(key,pathPts);
+  if(patch)svg('image',{href:patch.href,x:patch.x,y:patch.y,width:patch.w,height:patch.h},parent);
+  let count=Math.max(3,Math.floor(usable/tieStep)),actualStep=usable/(count+0.4);
+  for(let k=0;k<=count;k++){
+    let d=startD+actualStep*(k+0.2);if(d<startD+1||d>endD-1)continue;
+    let s=sampleAtDist(d),ang=Math.atan2(s.ty,s.tx)*180/Math.PI,hJ=(((k*73+a.charCodeAt(1)*19)%7)-3)*0.18;
+    let tg=svg('g',{transform:`translate(${s.x.toFixed(2)} ${s.y.toFixed(2)}) rotate(${ang.toFixed(2)})`},parent);
+    svg('rect',{x:(-tieW/2).toFixed(2),y:(-tieLen/2+hJ).toFixed(2),width:tieW.toFixed(2),height:tieLen.toFixed(2),rx:'0.5',fill:'#96511e',stroke:'#2b190b','stroke-width':'0.35'},tg);
+    svg('line',{x1:(-tieW*0.18).toFixed(2),y1:(-tieLen*0.42+hJ).toFixed(2),x2:(-tieW*0.18).toFixed(2),y2:(tieLen*0.42+hJ).toFixed(2),stroke:'#b97032','stroke-width':Math.max(0.5,tieW*0.22).toFixed(2)},tg);
+  }
+  for(let side of [-1,1]){
+    let railPts=pathPts.map(s=>[s.x+s.nx*railHalf*side,s.y+s.ny*railHalf*side]);
+    let rd='M'+railPts.map(p=>`${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' L');
+    svg('path',{d:rd,fill:'none',stroke:'#1e1915','stroke-width':(railThick+0.55).toFixed(2),'stroke-linecap':'round','stroke-linejoin':'round'},parent);
+    svg('path',{d:rd,fill:'none',stroke:'#5a524a','stroke-width':railThick.toFixed(2),'stroke-linecap':'round','stroke-linejoin':'round'},parent);
+  }
+  for(let k=0;k<=count;k++){
+    let d=startD+actualStep*(k+0.2);if(d<startD+1||d>endD-1)continue;
+    let s=sampleAtDist(d);
+    for(let side of [-1,1])svg('circle',{cx:(s.x+s.nx*railHalf*side).toFixed(2),cy:(s.y+s.ny*railHalf*side).toFixed(2),r:Math.max(0.4,railThick*0.45).toFixed(2),fill:'#181310'},parent);
+  }
+}if(railPatches.has(k))return railPatches.get(k);if(!railBoardImg||!railBoardImg.naturalWidth)return null;try{let b=$('boardImage'),bw=+(b.getAttribute('width')||3910),bh=+(b.getAttribute('height')||2760),tm=(b.getAttribute('transform')||'').match(/matrix\(([^)]+)\)/),M=tm?tm[1].trim().split(/[\s,]+/).map(Number):[0.3869826,-0.0003860,0.0003860,0.3869826,6.782,8.266];let W=68,H=20,rad=ang*Math.PI/180,tmp=document.createElement('canvas');tmp.width=W;tmp.height=56;let tc=tmp.getContext('2d');tc.save();tc.translate(W/2,28);tc.scale(W/33.2,2);tc.rotate(-rad);tc.translate(-mx,-my);tc.transform(M[0],M[1],M[2],M[3],M[4],M[5]);tc.drawImage(railBoardImg,0,0,bw,bh);tc.restore();let src=tc.getImageData(0,0,W,56).data,out=document.createElement('canvas');out.width=W;out.height=H;let oc=out.getContext('2d'),oi=oc.createImageData(W,H),od=oi.data,band=(px,y0,y1)=>{let r=0,g=0,bl=0,n=0;for(let dx=-5;dx<=5;dx++){let x=Math.max(0,Math.min(W-1,px+dx)),wx=1-Math.abs(dx)/6;for(let y=y0;y<=y1;y++){let i=(y*W+x)*4;r+=src[i]*wx;g+=src[i+1]*wx;bl+=src[i+2]*wx;n+=wx}}return [r/n,g/n,bl/n]};for(let x=0;x<W;x++){let top=band(x,6,15),bot=band(x,41,50);for(let y=0;y<H;y++){let t=y/(H-1),s=t*t*(3-2*t),i=(y*W+x)*4;od[i]=top[0]*(1-s)+bot[0]*s;od[i+1]=top[1]*(1-s)+bot[1]*s;od[i+2]=top[2]*(1-s)+bot[2]*s;od[i+3]=255}}oc.putImageData(oi,0,0);let uri=out.toDataURL('image/png');railPatches.set(k,uri);return uri}catch(e){return null}}
 ensureRailBoard();
 /* ---------- sounds (assets/sounds/*.mp3; a local folder or the repo can replace them) ---------- */
 const SND_VOL={blocked:.9,move:.95,draw:.55,cube:.95,outbreak:1,epidemic:1,win:.95,lose:.95,turn:.9,water:.95,hospital:.95,choo:1,train:1,clank:1,research:.95,marker:1,heartbeat:1,chime:.85},SND_BOOST=2,SND_KEY='iberia-sound';
@@ -180,6 +293,34 @@ function playSound(name,delay=0){if(name!=='chime'&&name!=='heartbeat'&&name!=='
  if(sndCtx.state!=='running'){Promise.race([Promise.resolve(sndCtx.resume()).catch(()=>{}),new Promise(r=>setTimeout(r,350))]).then(()=>{if(sndCtx.state==='running')viaBuffer();else soundBeep(url,vol,0)});return}
  viaBuffer()}
 
+let railNoiseBuf=null;
+function playRailHammer(durationMs=1160){
+  markBusy(durationMs);
+  if(!sndPrefs.on)return;
+  unlockSound(true);
+  if(!sndCtx||sndCtx.state!=='running'){playSound('clank');return}
+  if(!railNoiseBuf||railNoiseBuf.sampleRate!==sndCtx.sampleRate){
+    let len=Math.floor(sndCtx.sampleRate*0.08);
+    railNoiseBuf=sndCtx.createBuffer(1,len,sndCtx.sampleRate);
+    let ch=railNoiseBuf.getChannelData(0);
+    for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.exp(-i/(len*0.22));
+  }
+  let now=sndCtx.currentTime+0.01,burstDur=Math.min((durationMs-60)/1000,0.80),hits=9,volScale=sndPrefs.vol*SND_BOOST*0.8;
+  for(let i=0;i<hits;i++){
+    let frac=i/(hits-1),jitter=(i===0||i===hits-1)?0:(Math.random()-0.5)*0.012,t=now+frac*burstDur+jitter;
+    let pitch=0.62+Math.random()*0.12+frac*0.04,gainVal=((i===hits-1)?0.52:(0.30+Math.random()*0.10))*volScale;
+    let ns=sndCtx.createBufferSource();ns.buffer=railNoiseBuf;
+    let bp=sndCtx.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(2400*pitch,t);bp.Q.setValueAtTime(2.5,t);
+    let ng=sndCtx.createGain();ng.gain.setValueAtTime(gainVal*0.6,t);ng.gain.exponentialRampToValueAtTime(0.001,t+0.025);
+    ns.connect(bp).connect(ng).connect(masterOut());ns.start(t);
+    for(let [mult,dur,amp] of [[1,0.055,0.35],[2.73,0.032,0.2]]){
+      let osc=sndCtx.createOscillator();osc.type='triangle';
+      osc.frequency.setValueAtTime(1380*pitch*mult,t);osc.frequency.exponentialRampToValueAtTime(1380*pitch*mult*0.92,t+dur);
+      let og=sndCtx.createGain();og.gain.setValueAtTime(gainVal*amp,t);og.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      osc.connect(og).connect(masterOut());osc.start(t);osc.stop(t+dur+0.005);
+    }
+  }
+}
 // "Test sound": plays a sound on demand and reports what the browser is doing, so problems can be pinned down
 async function testSound(){let out=$('soundStatus');let say=t=>{out.textContent=t};say('Testing…');
  let log=[];try{unlockSound(true);if(!sndCtx){say('This browser has no Web Audio. Falling back to a plain audio element.');soundBeep(soundUrl('cube'),.9,0);return}
@@ -450,7 +591,7 @@ function markerAlert(kind,val){if(+$('fxSpeed').value<0)return;let [x,y]=kind===
 // Pawn and railroad animations wait until the popups on screen are gone.
 function animAfterFx(fn){if(fxCurrent||fxQueue.length)afterFx.push(fn);else fn()}
 function railGeom(k){let [a,b]=k.split('|');return railSpot(a,b)}
-function stopRailFlights(){railTimers.forEach(clearTimeout);railTimers=[];railHide.clear();waterHide.clear();waterKeep.clear();waterRet=0;aquaNodes.forEach(n=>n.remove());aquaNodes.clear();waterPend=0;if(railPend){railPend=0;if(typeof drawSupply==='function'&&typeof state!=='undefined'&&state)drawSupply()}let L=$('railFly');if(L)L.replaceChildren()}
+function stopRailFlights(){railTimers.forEach(clearTimeout);railTimers=[];railHide.clear();waterHide.clear();waterKeep.clear();waterRet=0;aquaNodes.forEach(n=>n.remove());aquaNodes.clear();waterPend=0;if(railPend){railPend=0;if(typeof drawSupply==='function'&&typeof state!=='undefined'&&state)drawSupply()}let L=$('railFly');if(L)L.replaceChildren();let rr=$('railRoll');if(rr)rr.remove();let rd=$('railRollDefs');if(rd)rd.remove()}
 // A purification token placed on a region flies in from the end of the Water column and lands with a splash.
 // A purification token that protects a city stays on the map while the "Infection prevented" popup is up. When the popup is gone, its region flashes a soft aqua and the token flies back to the Water column.
 function waterQuiet(){return +$('fxSpeed').value<0||matchMedia('(prefers-reduced-motion: reduce)').matches}
@@ -477,7 +618,66 @@ function startWaterFlights(ids){if(!ids.length)return;let reduced=+$('fxSpeed').
   let node=el('img',{src:img,style:`position:fixed;left:${-W/2}px;top:${-W/2}px;width:${W}px;height:${W}px;pointer-events:none;z-index:60`},L);node.animate(frames,{duration:dur,delay,easing:'linear',fill:'both'});
   railTimers.push(setTimeout(()=>{waterPend=Math.max(0,waterPend-1);drawSupply()},delay));railTimers.push(setTimeout(()=>{playSound('water');node.remove();land()},delay+dur))})}
 // New railroads fly in from the Railroad tokens counter (middle of the board if the counter is not showing), then land with a low clank.
-function startRailFlights(keys){if(!keys.length)return;let speed=+$('fxSpeed').value;
+function startRailFlights(keys){
+ if(!RAIL_TRACK_MODE)return startRailFlightsLegacy(keys);
+ if(!keys.length)return;
+ let speed=+$('fxSpeed').value;
+ if(speed<0||matchMedia('(prefers-reduced-motion: reduce)').matches){keys.forEach(k=>railHide.delete(k));paint();playSound('clank');return}
+ let img=railSupplyImg(),flyDur=850,rollDur=1160;
+ keys.forEach(k=>railHide.add(k));paint();
+ railPend=keys.length;drawSupply();
+ let bc=$('board').getScreenCTM(),srcRect=i=>{let q=img&&document.querySelector('#cubeCounts img.rail[data-i="'+(state.railSupply+keys.length-1-i)+'"]');return q&&q.getBoundingClientRect()},cr0=srcRect(0);
+ let rollLayer=$('railRoll')||svg('g',{id:'railRoll','pointer-events':'none'},$('tracks').parentNode);
+ let defs=$('railRollDefs')||svg('defs',{id:'railRollDefs'},$('board'));
+ keys.forEach((k,i)=>{
+  let geom=railEdgeGeom(k);
+  if(!geom){railPend=Math.max(0,railPend-1);drawSupply();railHide.delete(k);paint();return}
+  let mid=geom.sampleAtDist(geom.startD+geom.usable/2),ang=Math.atan2(mid.ty,mid.tx)*180/Math.PI;
+  if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  let cr=srcRect(i)||cr0,x0=760,y0=520,s0=2.2;
+  if(cr&&cr.width>4&&bc){x0=(cr.left+cr.width/2-bc.e)/bc.a;y0=(cr.top+cr.height/2-bc.f)/bc.d;s0=(cr.width/bc.a)/44}
+  let x1=mid.x,y1=mid.y,cx=(x0+x1)/2,cy=Math.min(y0,y1)-110,sEnd=11/25;
+  let wrap=svg('g',{},rollLayer);
+  let maskId='railRollMask-'+k.replace('|','_')+'-'+Date.now();
+  let mask=svg('mask',{id:maskId,maskUnits:'userSpaceOnUse'},defs);
+  let centerD='M'+geom.pathPts.map(p=>`${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' L');
+  let maskPath=svg('path',{d:centerD,fill:'none',stroke:'white','stroke-width':'20','stroke-linecap':'butt'},mask);
+  let trackG=svg('g',{mask:`url(#${maskId})`,opacity:'0'},wrap);
+  drawRailTrack(trackG,geom);
+  let totalLen=maskPath.getTotalLength(),initLen=Math.min(totalLen,16);
+  maskPath.setAttribute('stroke-dasharray',`${initLen} ${totalLen}`);
+  maskPath.setAttribute('stroke-dashoffset',`${-(totalLen-initLen)/2}`);
+  let tok=img?svg('image',{href:img,x:-22,y:-12.5,width:44,height:25,opacity:'0'},wrap):svg('rect',{x:-22,y:-6,width:44,height:12,fill:'#5a3a1a',opacity:'0'},wrap);
+  let delay=i*700;
+  railTimers.push(setTimeout(()=>{
+    railPend=Math.max(0,railPend-1);drawSupply();
+    let t0=performance.now(),burstPlayed=false;
+    let tick=now=>{
+      if(!wrap.isConnected)return;
+      let dt=now-t0;
+      if(dt<flyDur){
+        let fr=dt/flyDur,e=fr*fr*(3-2*fr),u=1-e;
+        let px=u*u*x0+2*u*e*cx+e*e*x1,py=u*u*y0+2*u*e*cy+e*e*y1,sc=s0+(sEnd-s0)*e+Math.sin(fr*Math.PI)*0.25,rot=ang*e;
+        tok.setAttribute('transform',`translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(3)})`);
+        tok.setAttribute('opacity',Math.min(1,fr*10).toFixed(2));
+        requestAnimationFrame(tick);return;
+      }
+      if(!burstPlayed){burstPlayed=true;playRailHammer(rollDur)}
+      let rdt=dt-flyDur,rfr=Math.min(1,rdt/rollDur),easeOut=1-Math.pow(1-rfr,3);
+      trackG.setAttribute('opacity','1');
+      tok.setAttribute('transform',`translate(${x1.toFixed(2)} ${y1.toFixed(2)}) rotate(${ang.toFixed(2)}) scale(${sEnd.toFixed(3)})`);
+      tok.setAttribute('opacity',Math.max(0,1-rdt/140).toFixed(2));
+      let curLen=initLen+(totalLen-initLen)*easeOut;
+      maskPath.setAttribute('stroke-dasharray',`${curLen.toFixed(2)} ${totalLen.toFixed(2)}`);
+      maskPath.setAttribute('stroke-dashoffset',`${(-(totalLen-curLen)/2).toFixed(2)}`);
+      if(rfr<1)requestAnimationFrame(tick);
+      else{wrap.remove();mask.remove();railHide.delete(k);paint()}
+    };
+    requestAnimationFrame(tick);
+  },delay));
+ });
+}
+function startRailFlightsLegacy(keys){if(!keys.length)return;let speed=+$('fxSpeed').value;
  if(speed<0||matchMedia('(prefers-reduced-motion: reduce)').matches){keys.forEach(k=>railHide.delete(k));paint();playSound('clank');return}
  let g=$('flyers'),img=railSupplyImg(),dur=1100;
 keys.forEach((k,i)=>{railHide.add(k)});paint();
@@ -970,7 +1170,7 @@ function paint(){try{if(state&&bmOn&&supSig()!==lastSupSig)drawSupply()}catch(e)
  if(mapPick&&mapPick.kind==='region')for(let r of MAP.regions){if(!mapPick.options.has(r.id))continue;let selOn=mapPick.selected&&mapPick.selected.has(r.id),hv=mapPick.hover===r.id,poly=svg('polygon',{points:r.boundary_cities.map(k=>C[k].x+','+C[k].y).join(' '),fill:'#ffd93a','fill-opacity':hv?.35:selOn?.5:.2,stroke:selOn?'#fff':'#ffe566','stroke-width':hv||selOn?5:3,class:'pickable','data-regpick':1},A);poly.style.cursor='pointer';svg('title',{},poly).textContent=regionLabel(r.id);if(bmOn&&mapPick.waterGhost!==false)ghostWater(r,poly);poly.onclick=e=>{e.stopPropagation();mapPick.pick(r.id)};poly.onmouseenter=()=>{mapPick.hover=r.id;if(!selOn)poly.setAttribute('fill-opacity',.35);for(let b of document.querySelectorAll('#choiceOptions button'))b.classList.toggle('hot',b.textContent===regionLabel(r.id))};poly.onmouseleave=()=>{if(mapPick.hover===r.id)mapPick.hover=null;poly.setAttribute('fill-opacity',selOn?.5:.2);for(let b of document.querySelectorAll('#choiceOptions button'))b.classList.remove('hot')}}
 if(bmOn&&canAct()&&!mode&&!mapPick)for(let r of MAP.regions){let w=['purify','agronomist'].find(t=>(legal[t]||[]).some(c=>c.region===r.id));if(!w)continue;let poly=svg('polygon',{points:r.boundary_cities.map(k=>C[k].x+','+C[k].y).join(' '),fill:'#ffd93a','fill-opacity':0,stroke:'none','data-regpick':1},A);poly.style.cursor='pointer';svg('title',{},poly).textContent='Click to place a purification token in '+regionLabel(r.id);ghostWater(r,poly);poly.addEventListener('mouseenter',()=>poly.setAttribute('fill-opacity',.35));poly.addEventListener('mouseleave',()=>poly.setAttribute('fill-opacity',0));poly.onclick=()=>{ringOpen=false;mode=w;sel.region=r.id;selectedCards=[];render();autoGo()}}
  // railroads
- let railImg=railSupplyImg(),railFall=tokenImg('railroad');for(let k of state.rails){if(railHide.has(k))continue;let [a,b]=k.split('|'),[mx,my,ang]=railSpot(a,b),p=railPatch(k,mx,my,ang);if(p){svg('image',{href:p,x:mx-16.6,y:my-4.8,width:33.2,height:9.6,preserveAspectRatio:'none',transform:`rotate(${ang} ${mx} ${my})`},T);svg('image',{href:railImg,x:mx-22,y:my-12.5,width:44,height:25,transform:`rotate(${ang} ${mx} ${my})`},T)}else svg('image',{href:railFall,x:mx-22,y:my-12.5,width:44,height:25,transform:`rotate(${ang} ${mx} ${my})`},T)}
+ if(RAIL_TRACK_MODE){for(let k of state.rails){if(railHide.has(k))continue;let geom=railEdgeGeom(k);if(geom)drawRailTrack(T,geom)}}else{let railImg=railSupplyImg(),railFall=tokenImg('railroad');for(let k of state.rails){if(railHide.has(k))continue;let [a,b]=k.split('|'),[mx,my,ang]=railSpot(a,b),p=railPatch(k,mx,my,ang);if(p){svg('image',{href:p,x:mx-16.6,y:my-4.8,width:33.2,height:9.6,preserveAspectRatio:'none',transform:`rotate(${ang} ${mx} ${my})`},T);svg('image',{href:railImg,x:mx-22,y:my-12.5,width:44,height:25,transform:`rotate(${ang} ${mx} ${my})`},T)}else svg('image',{href:railFall,x:mx-22,y:my-12.5,width:44,height:25,transform:`rotate(${ang} ${mx} ${my})`},T)}}
 if(mapPick&&mapPick.kind==='city'&&ceFrom&&C[ceFrom])for(let o of mapPick.options){if(!C[o])continue;let d=edgeD(ceFrom,o),g=svg('g',{class:'edgeBuild ceEdge'},T);svg('path',{d,fill:'none',stroke:'#ffd54a','stroke-width':9,'stroke-linecap':'round',class:'edgeGlow'},g);let hit=svg('path',{d,fill:'none',stroke:'transparent','stroke-width':36,'stroke-linecap':'round',style:'cursor:pointer;pointer-events:stroke'},g);svg('title',{},hit).textContent='Stand between '+C[ceFrom].name+' and '+C[o].name;hit.onclick=e=>{e.stopPropagation();mapPick.pick(o)}}
 if(mapPick&&mapPick.kind==='edge')for(let key of mapPick.options){let [a,b]=key.split('|'),on=mapPick.selected&&mapPick.selected.has(key),d=edgeD(a,b),g=svg('g',{class:'edgeBuild '+(on?'edgeOn':'edgeCand')},T);svg('path',{d,fill:'none',stroke:'#ffd54a','stroke-width':7,'stroke-linecap':'round',class:'edgeGlow'},g);ghostRail(g,a,b);let hit=svg('path',{d,fill:'none',stroke:'transparent','stroke-width':36,'stroke-linecap':'round',style:'cursor:pointer;pointer-events:stroke'},g);svg('title',{},hit).textContent=C[a].name+' ↔ '+C[b].name;hit.onclick=e=>{e.stopPropagation();mapPick.pick(key)}}
 if(bmOn&&canAct()&&(!mode||mode==='build')&&!mapPick&&legal.build?.length){let p0=state.players[state.active],seen=new Set();for(let c of legal.build){let a=p0.city2?p0.city:p0.city,b=c.to;if(!a||!b||a===b||seen.has(b))continue;seen.add(b);let d=edgeD(a,b),g=svg('g',{class:'edgeBuild'},T),glow=svg('path',{d,fill:'none',stroke:'#ffd54a','stroke-width':7,'stroke-linecap':'round',class:'edgeGlow'},g),gr=ghostRail(g,a,b),hit=svg('path',{d,fill:'none',stroke:'transparent','stroke-width':36,'stroke-linecap':'round',style:'cursor:pointer;pointer-events:stroke'},g);svg('title',{},hit).textContent='Click to build a railroad to '+C[b].name;hit.onclick=e=>{e.stopPropagation();ringOpen=false;selectedCards=[];let pp=state.players[state.active];if(pp.role==='railwayman'&&!state.doubleRailUsed&&state.railSupply>=2&&ADJ[b].some(n=>n!==pp.city&&possible({type:'build',to:b,to2:n}))){mode='build';sel.to=b;sel.to2='';sel.to2Chosen=false;render();return}mode='';perform({type:'build',to:b})}}}
