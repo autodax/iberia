@@ -654,7 +654,7 @@ function startRailFlights(keys){
   if(ang>90)ang-=180;if(ang<-90)ang+=180;
   let cr=srcRect(i)||cr0,x0=760,y0=520,s0=2.2;
   if(cr&&cr.width>4&&bc){x0=(cr.left+cr.width/2-bc.e)/bc.a;y0=(cr.top+cr.height/2-bc.f)/bc.d;s0=(cr.width/bc.a)/44}
-  let x1=mid.x,y1=mid.y,cx=(x0+x1)/2,cy=Math.min(y0,y1)-110,sEnd=11/25;
+  let x1=mid.x,y1=mid.y,cx=(x0+x1)/2,cy=Math.min(y0,y1)-110,sEnd=0.85;
   let wrap=svg('g',{},rollLayer);
   let maskId='railRollMask-'+k.replace('|','_')+'-'+Date.now();
   let mask=svg('mask',{id:maskId,maskUnits:'userSpaceOnUse'},defs);
@@ -662,7 +662,7 @@ function startRailFlights(keys){
   let maskPath=svg('path',{d:centerD,fill:'none',stroke:'white','stroke-width':'20','stroke-linecap':'butt'},mask);
   let trackG=svg('g',{mask:`url(#${maskId})`,opacity:'0'},wrap);
   drawRailTrack(trackG,geom);
-  let totalLen=maskPath.getTotalLength(),initLen=Math.min(totalLen,16);
+  let totalLen=maskPath.getTotalLength(),initLen=Math.min(totalLen,36);
   maskPath.setAttribute('stroke-dasharray',`${initLen} ${totalLen}`);
   maskPath.setAttribute('stroke-dashoffset',`${-(totalLen-initLen)/2}`);
   let tok=img?svg('image',{href:img,x:-22,y:-12.5,width:44,height:25,opacity:'0'},wrap):svg('rect',{x:-22,y:-6,width:44,height:12,fill:'#5a3a1a',opacity:'0'},wrap);
@@ -674,17 +674,14 @@ function startRailFlights(keys){
       if(!wrap.isConnected)return;
       let dt=now-t0;
       if(dt<flyDur){
-        let fr=dt/flyDur,e=fr*fr*(3-2*fr),u=1-e;
-        let px=u*u*x0+2*u*e*cx+e*e*x1,py=u*u*y0+2*u*e*cy+e*e*y1,sc=s0+(sEnd-s0)*e+Math.sin(fr*Math.PI)*0.25,rot=ang*e;
+        let fr=dt/flyDur,e=fr*fr*(2.3-1.3*fr),u=1-e;
+        let px=u*u*x0+2*u*e*cx+e*e*x1,py=u*u*y0+2*u*e*cy+e*e*y1,sc=s0+(sEnd-s0)*e+Math.sin(fr*Math.PI)*0.22,rot=ang*e;
         tok.setAttribute('transform',`translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(3)})`);
         tok.setAttribute('opacity',Math.min(1,fr*10).toFixed(2));
         requestAnimationFrame(tick);return;
       }
-      if(!burstPlayed){burstPlayed=true;playRailHammer(rollDur)}
+      if(!burstPlayed){burstPlayed=true;tok.setAttribute('opacity','0');trackG.setAttribute('opacity','1');playRailHammer(rollDur)}
       let rdt=dt-flyDur,rfr=Math.min(1,rdt/rollDur),easeOut=1-Math.pow(1-rfr,3);
-      trackG.setAttribute('opacity','1');
-      tok.setAttribute('transform',`translate(${x1.toFixed(2)} ${y1.toFixed(2)}) rotate(${ang.toFixed(2)}) scale(${sEnd.toFixed(3)})`);
-      tok.setAttribute('opacity',Math.max(0,1-rdt/140).toFixed(2));
       let curLen=initLen+(totalLen-initLen)*easeOut;
       maskPath.setAttribute('stroke-dasharray',`${curLen.toFixed(2)} ${totalLen.toFixed(2)}`);
       maskPath.setAttribute('stroke-dashoffset',`${(-(totalLen-curLen)/2).toFixed(2)}`);

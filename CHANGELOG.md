@@ -1,4 +1,5 @@
 ## Latest
+- Tuned the railroad placement animation so the flying token lands larger (`0.85x`, matching the track tie spacing) and swaps cleanly right into the track roll-out on touchdown with no pause or overlap.
 - Tinted region overlays (for purification token placement, the Nurse's prevention token and red-tinted region, Event region selections, and the aqua prevention flash) now follow the exact curved railroad and connection lines on the map instead of straight lines between cities.
 - The draw-card chime (when it is time to draw Player cards) and the Infection heartbeat now wait 10 seconds after the deck starts swaying before playing, and stay silent if you draw before then.
 - Placed railroads now draw full city-to-city tracks (wooden ties and iron rails) that follow each curved connection, blend smoothly into the surrounding map with the printed road line erased underneath, shrink onto the midpoint when placed and unroll outward to both cities with a rapid steel-spike hammering sound. (The previous single-token style is kept in the code behind a simple switch in case we ever want to revert.)

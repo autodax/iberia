@@ -9,7 +9,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 - Repo: `github.com/autodax/iberia`. Live game: https://autodax.github.io/iberia/ (GitHub Pages serves the repo root; allow about 10 minutes for caching).
 - 2 to 5 players, 12 roles (7 rulebook roles plus 5 from an expansion), all 15 Events, local play on one screen, and **online play** between remote players.
 - Main targets: Safari on an M4 MacBook Air, and iPad. Steve plays online with a remote person. Keep Safari behaviour in mind for every visual change (it differs from Chromium in SVG/CSS transforms, audio and caching).
-- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 18:07 UTC"). Steve identifies builds by that stamp.
+- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 18:32 UTC"). Steve identifies builds by that stamp.
 
 ## How Steve likes to work (important)
 
@@ -79,7 +79,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 ## Status, decisions, and open ideas
 
 ### Current build status
-- Current build: `v0.10.10 · built Nov 29 18:07 UTC` (`index.html`).
+- Current build: `v0.10.10 · built Nov 29 18:32 UTC` (`index.html`).
 - Repo compacted on Nov 25, 2026 (fresh history, old versions and unused boards removed).
 
 ### Shipped technical decisions
