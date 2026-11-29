@@ -1,6 +1,6 @@
 # Iberia: handoff guide for any AI (or person) taking over
 
-This file (`AGENTS.md`) holds all the project rules and context; `CLAUDE.md` just points here. Read it first. Then skim `PROJECT_NOTES.md` (decisions and verification log), `CHANGELOG.md` (newest changes under "## Latest"), `docs/RULINGS.md` (rules interpretations) and `README.md` (features, relay setup, asset naming).
+This file (`AGENTS.md`) is the single AI source of truth for all project rules, context, decisions, and status; `CLAUDE.md` just points here. Read this file first. Then skim `CHANGELOG.md` (newest changes under "## Latest"), `docs/RULINGS.md` (rules interpretations), and `README.md` (human setup, relay setup, and card asset naming).
 
 ## What this is
 
@@ -9,7 +9,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 - Repo: `github.com/autodax/iberia`. Live game: https://autodax.github.io/iberia/ (GitHub Pages serves the repo root; allow about 10 minutes for caching).
 - 2 to 5 players, 12 roles (7 rulebook roles plus 5 from an expansion), all 15 Events, local play on one screen, and **online play** between remote players.
 - Main targets: Safari on an M4 MacBook Air, and iPad. Steve plays online with a remote person. Keep Safari behaviour in mind for every visual change (it differs from Chromium in SVG/CSS transforms, audio and caching).
-- Current version: `UI_VERSION` in `src/ui.js` (0.10.9 at time of writing). The build time is stamped on the map in the lower left ("built Nov 25 22:12 UTC"). Steve identifies builds by that stamp.
+- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 02:53 UTC"). Steve identifies builds by that stamp.
 
 ## How Steve likes to work (important)
 
@@ -32,6 +32,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
   - Region token layout: `regionSpots(r, n)` scores positions against city dots and labels (`layoutBase()`) and keeps the Nurse's prevention token and purification tokens close together, centred.
   - Water token flights: `waterKeepAdd`, `waterRelease`, `aquaFlash` (flat light aqua polygon inserted just above `#boardImage`, so tokens and cubes sit on top), `startWaterFlights`. A used token stays visible until the "Infection prevented" popup closes, then the region flashes and the token flies back to its own slot in the Water column.
   - Supply piles: the `PILE` settings in `drawSupply` (scatter, step, tilt) shape the purification and railroad token piles; slots that were used stay as hidden placeholders (`img.gone`) so flights land in the right place.
+  - Railroads (`RAIL_TRACK_MODE`): `true` draws city-to-city curved wooden-tie and iron-rail tracks (`railCurvedPatch`) that unroll outward from the midpoint on `#railRoll` (placed between `#tracks` and `#pieces` so tracks build under pawns, cubes, and hospitals) with the Steel Spikes hammering sound (`playRailHammer`). Setting `RAIL_TRACK_MODE = false` reverts to the legacy single-token mode (`railPatch`, `startRailFlightsLegacy`).
   - Token choice: `bestToken(cmd, choices, options)` plays out each purification-token option with the engine and keeps the one with the fewest outbreaks then cubes; ties prefer the region with the most tokens, then leftmost.
   - Draw cue: `updateDeckGlow`, `scheduleCue`, `deckCue` (deck sways, chime or heartbeat 0.9 s after the sway starts, once per wait; plays again after undo). `pawnPing` repeats the pawn ring silently every 5 s until the active player acts. `#ringUndo` is the round U-turn Undo button under the active pawn.
   - Event dialog: `openEvent`, `eventForm`, `upd()` dry-runs `transact` on every change and shows why an Event is not playable in red (with a generic "check role abilities" hint).
@@ -75,9 +76,25 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 - The board image tag is sized to the 3910x2760 coordinate frame but any board image of the same aspect ratio (for example 2448x1728) stretches correctly. City positions are fixed to the board art, so a replacement board must keep the same layout.
 - A purification token is a stable slot in the Water column; the supply uses hidden placeholder slots so flights go to the right spot. Do not remove those placeholders.
 
-## Open ideas and status
+## Status, decisions, and open ideas
 
-- `TODO.md` holds the author's later ideas (currently empty beyond a placeholder).
-- Possible follow-ups mentioned but not decided: moving the yellow cube row up if it ever overlaps board lettering, and housekeeping of the stray files noted above.
-- Last verified state: v0.10.9, build Nov 25 22:12 UTC (removed "New game" heading from Game dialog; prior full run: engine 205/205, net 100/100, browser 185/185).
-- After a release or a significant decision, also record what changed, what was verified, and any open follow-up in `PROJECT_NOTES.md`.
+### Current build status
+- Current build: `v0.10.10 · built Nov 29 02:53 UTC` (`index.html`).
+- Repo compacted on Nov 25, 2026 (fresh history, old versions and unused boards removed).
+
+### Shipped technical decisions
+- `v0.10.8`: toasted ochre yellow cube glow, cube fly-in landing fix, and denser flecks in the beige railroad token fill.
+- `v0.10.9` (commit `0c5438d7`): transparent on-board railroad supply and airborne tokens (`assets/railroad-transparent.png`) vs. denser-fleck placed map token (`assets/railroad.png`); keep both assets distinct.
+- `v0.10.9` (`Nov 28 18:37 UTC`): reduced `PILE` scatter (`water: {step: 5.5, x: 14, y: 8, rot: 110}`, `rail: {step: 4.5, x: 16, y: 7, rot: 100}`) so piles clear **BARCELONA**, Burgos (`r03`) tokens nudged 8 px up, map-textured shield purification token (`assets/purification.png`), deck alignment nudges (`infDeck` +3 px, `plDeck` −7 px), 35% bright yellow region hover highlight (no border), remote cube-treatment chirp, vertically gliding supply piles, Science Triumph auto-selection, and Railwayman/Sailor passenger flow fix.
+- `v0.10.10`: city-to-city curved railroad tracks (`RAIL_TRACK_MODE = true`, legacy path preserved behind `RAIL_TRACK_MODE = false`), `#railRoll` layer between `#tracks` and `#pieces` so tracks build under pawns/cubes/hospitals, spaced multi-railroad animations (`2110ms` delay), and Steel Spikes hammering sound (`playRailHammer`).
+
+### Last test verification
+- Full automated suites passed on `v0.10.9`: engine (`205/205`), network (`100/100`), challenge, replacement, and browser (`185/185`).
+- `v0.10.10` railroad tracks, layer ordering, multi-railroad spacing, and hammering sound verified in interactive mock-up and live code.
+
+### Open ideas
+- Possible follow-up: moving the yellow cube row up if it ever overlaps board lettering.
+- More ideas from the game's author: add them here as they come up.
+
+### Keeping this current
+- After a release or a significant decision, update this section in `AGENTS.md` and add a plain-English bullet under `## Latest` in `CHANGELOG.md`.
