@@ -421,10 +421,12 @@ async def main():
     to=await pg.evaluate("let p=state.players[state.active];[...quickMoves()].find(([k,v])=>v.type==='carriage'&&C[k].region_ids.length>1)?.[0]||null")
     if to:
         await pg.evaluate("to=>{quickMove(to)}",to);await pg.wait_for_timeout(300)
-        ok(await pg.evaluate("to=>$('choiceDialog').open&&$('choiceDialog').classList.contains('mapPick')&&document.querySelectorAll('#board polygon.pickable').length===C[to].region_ids.length",to),'nurse region choice highlighted on map')
+        ok(await pg.evaluate("to=>state.players[state.active].city===to&&state.prevention===null&&!$('choiceDialog').open",to),'nurse move defers prevention token during action phase')
+        await pg.evaluate("state.actions=0;render();perform({type:'draw'})");await pg.wait_for_timeout(300)
+        ok(await pg.evaluate("to=>$('choiceDialog').open&&$('choiceDialog').classList.contains('mapPick')&&document.querySelectorAll('#board polygon.pickable').length===C[to].region_ids.length",to),'nurse region choice highlighted on map when actions end')
         r=await pg.evaluate("to=>C[to].region_ids[1]",to)
         await pg.evaluate("r=>{mapPick.pick(r)}",r);await pg.wait_for_timeout(400)
-        ok(await pg.evaluate("(a)=>state.players[state.active].city===a[0]&&state.prevention===a[1]&&!$('choiceDialog').open&&!document.querySelector('#board polygon.pickable')",[to,r]),'map click moves pawn and places nurse token')
+        ok(await pg.evaluate("(a)=>state.players[state.active].city===a[0]&&state.prevention===a[1]&&!$('choiceDialog').open&&!document.querySelector('#board polygon.pickable')",[to,r]),'map click places nurse token when actions end')
     else: ok(False,'no nurse test city found')
     # v0.9.21 checks
     ok(await pg.evaluate("!document.querySelector('#cubeBlackFx feConvolveMatrix')&&!document.querySelector('#cubeBlackFx feMorphology')"),'black cubes have no white outline')

@@ -72,19 +72,36 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let pathname;
+  let parsedUrl;
   try {
-    pathname = new URL(req.url, 'http://localhost').pathname;
+    parsedUrl = new URL(req.url, 'http://localhost');
   } catch {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Bad request');
     return;
   }
 
+  const pathname = parsedUrl.pathname;
   const isHead = req.method === 'HEAD';
 
   if (pathname === '/' || pathname === '/index.html') {
+    const showMockup = parsedUrl.searchParams.get('view') === 'mockup';
+    sendFile(res, path.join(ROOT, showMockup ? 'rail-mockup.html' : 'index.html'), isHead);
+    return;
+  }
+
+  if (pathname === '/game') {
     sendFile(res, path.join(ROOT, 'index.html'), isHead);
+    return;
+  }
+
+  if (pathname === '/rail-mockup.html' || pathname === '/mockup') {
+    sendFile(res, path.join(ROOT, 'rail-mockup.html'), isHead);
+    return;
+  }
+
+  if (pathname === '/src/map.js') {
+    sendFile(res, path.join(ROOT, 'src', 'map.js'), isHead);
     return;
   }
 
