@@ -9,7 +9,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 - Repo: `github.com/autodax/iberia`. Live game: https://autodax.github.io/iberia/ (GitHub Pages serves the repo root; allow about 10 minutes for caching).
 - 2 to 5 players, 12 roles (7 rulebook roles plus 5 from an expansion), all 15 Events, local play on one screen, and **online play** between remote players.
 - Main targets: Safari on an M4 MacBook Air, and iPad. Steve plays online with a remote person. Keep Safari behaviour in mind for every visual change (it differs from Chromium in SVG/CSS transforms, audio and caching).
-- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 02:53 UTC"). Steve identifies builds by that stamp.
+- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 15:17 UTC"). Steve identifies builds by that stamp.
 
 ## How Steve likes to work (important)
 
@@ -34,7 +34,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
   - Supply piles: the `PILE` settings in `drawSupply` (scatter, step, tilt) shape the purification and railroad token piles; slots that were used stay as hidden placeholders (`img.gone`) so flights land in the right place.
   - Railroads (`RAIL_TRACK_MODE`): `true` draws city-to-city curved wooden-tie and iron-rail tracks (`railCurvedPatch`) that unroll outward from the midpoint on `#railRoll` (placed between `#tracks` and `#pieces` so tracks build under pawns, cubes, and hospitals) with the Steel Spikes hammering sound (`playRailHammer`). Setting `RAIL_TRACK_MODE = false` reverts to the legacy single-token mode (`railPatch`, `startRailFlightsLegacy`).
   - Token choice: `bestToken(cmd, choices, options)` plays out each purification-token option with the engine and keeps the one with the fewest outbreaks then cubes; ties prefer the region with the most tokens, then leftmost.
-  - Draw cue: `updateDeckGlow`, `scheduleCue`, `deckCue` (deck sways, chime or heartbeat 0.9 s after the sway starts, once per wait; plays again after undo). `pawnPing` repeats the pawn ring silently every 5 s until the active player acts. `#ringUndo` is the round U-turn Undo button under the active pawn.
+  - Draw cue: `updateDeckGlow`, `scheduleCue`, `deckCue` (deck sways, chime or heartbeat 10 s after the sway starts, once per wait; plays again after undo). `pawnPing` repeats the pawn ring silently every 5 s until the active player acts. `#ringUndo` is the round U-turn Undo button under the active pawn.
   - Event dialog: `openEvent`, `eventForm`, `upd()` dry-runs `transact` on every change and shows why an Event is not playable in red (with a generic "check role abilities" hint).
 - `src/net.js`: online play. One browser is the **host** and runs the authority; guests send commands, the host validates and orders them and broadcasts accepted commands with a sequence number and a state checksum; a guest that falls out of sync asks for the full state. Transport is PeerJS (vendored in `src/vendor/`) with a **relay** fallback. This file knows nothing about the page; the page supplies hooks and a transport.
 - `src/map.js`, `docs/iberia-map.json`: cities, regions, connections, ports, railroad-allowed routes. `src/ice.json`: relay URL and connection settings.
@@ -79,7 +79,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 ## Status, decisions, and open ideas
 
 ### Current build status
-- Current build: `v0.10.10 · built Nov 29 02:53 UTC` (`index.html`).
+- Current build: `v0.10.10 · built Nov 29 15:17 UTC` (`index.html`).
 - Repo compacted on Nov 25, 2026 (fresh history, old versions and unused boards removed).
 
 ### Shipped technical decisions

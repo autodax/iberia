@@ -1,0 +1,5 @@
+{
+  "name": "Iberia board game",
+  "description": "Browser implementation of Pandemic Iberia with 2-5 players, 12 roles, all 15 Events, local play, and online multiplayer.",
+  "requestFramePermissions": []
+}

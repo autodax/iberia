@@ -1135,8 +1135,8 @@ function deckClick(slot){if(!deckReady())return;let ph=state.phase;{let np=$('ne
  else if(slot==='plDeck'&&ph==='actions'&&!state.noRedraw&&state.players[state.active].role!=='time_traveler')$('nextPhase').click()}
 // Keep the glow in step with the game: animations finishing, hands settling and so on do not always repaint the board
 let glowStart={},beatTurn=null,chimeTurn=null,prevCue=null;
-// The chime / heartbeat for "draw a card" plays a fixed moment after the deck starts to sway, and only if the deck is still waiting then.
-let cueTimer=null;function scheduleCue(name,slot){clearTimeout(cueTimer);cueTimer=setTimeout(()=>{if(deckCue()===slot)playSound(name)},900)}
+// The chime / heartbeat for "draw a card" plays 10 seconds after the deck starts to sway, and only if the deck is still waiting on that same step.
+let cueTimer=null;function scheduleCue(name,slot){clearTimeout(cueTimer);let snap=beatKey()+'|'+state.phase+'|'+state.infectionDrawn;cueTimer=setTimeout(()=>{if(deckCue()===slot&&beatKey()+'|'+state.phase+'|'+state.infectionDrawn===snap)playSound(name)},10000)}
 const beatKey=()=>state.seed+'|'+state.turn+'|'+state.active;
 function updateDeckGlow(){let cue=deckCue(),ok=deckReady();if(ok){let np=$('nextPhase');if(np&&np.disabled&&!holdActive&&!fxCurrent&&!fxQueue.length)np.disabled=false}
  // heartbeat: each time the Infection deck starts to glow for the next Infection card (once per card; not when a page is reopened mid-turn)

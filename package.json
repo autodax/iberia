@@ -1,0 +1,14 @@
+{
+  "name": "iberia-board-game",
+  "version": "0.10.9",
+  "private": true,
+  "description": "Browser implementation of Pandemic Iberia with local and online play.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -c server.js && node -e \"const fs=require('fs');if(!fs.existsSync('index.html')){console.error('Missing index.html');process.exit(1);}console.log('Build verified: index.html ready');\"",
+    "lint": "node -c server.js && node -c src/engine.js && node -c src/map.js && node -c src/net.js && node -c src/ui.js",
+    "test": "node tests/engine.test.js && node tests/net.test.js && node tests/challenges.test.js && node tests/replaced.test.js"
+  },
+  "dependencies": {}
+}
