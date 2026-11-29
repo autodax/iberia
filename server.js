@@ -33,10 +33,14 @@ function sendFile(res, filePath, isHead) {
       res.end('Not found');
       return;
     }
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': contentType,
       'Content-Length': stat.size
-    });
+    };
+    if (ext === '.html') {
+      headers['Cache-Control'] = 'no-store';
+    }
+    res.writeHead(200, headers);
     if (isHead) {
       res.end();
       return;

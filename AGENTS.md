@@ -9,7 +9,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 - Repo: `github.com/autodax/iberia`. Live game: https://autodax.github.io/iberia/ (GitHub Pages serves the repo root; allow about 10 minutes for caching).
 - 2 to 5 players, 12 roles (7 rulebook roles plus 5 from an expansion), all 15 Events, local play on one screen, and **online play** between remote players.
 - Main targets: Safari on an M4 MacBook Air, and iPad. Steve plays online with a remote person. Keep Safari behaviour in mind for every visual change (it differs from Chromium in SVG/CSS transforms, audio and caching).
-- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 15:17 UTC"). Steve identifies builds by that stamp.
+- Current version: `UI_VERSION` in `src/ui.js` (`0.10.10` at time of writing). The build time is stamped on the map in the lower left ("built Nov 29 18:07 UTC"). Steve identifies builds by that stamp.
 
 ## How Steve likes to work (important)
 
@@ -29,7 +29,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
   - Effects queue: `queueFx`, `nextFx`, `fxCurrent` (alerts, card reveals, outbreak and epidemic banners, flights of cubes and tokens). `busy` and `actUntil` gate input during animations.
   - Board mode (`bmOn`): the compact board view; the side `#message` line is hidden there, so errors also use a toast and the Event dialog's inline `#eventError`.
   - Cube layout: `groupOrigin`, `cubeSpot`, `cubePos`, `layColors`, `stickyCols`. Each disease colour at a city is a stable group with its own fixed spot that only moves when a pawn arrives or leaves or cubes are added. Invisible `.cubeHit` polygons make groups easy to click; hover grow is an explicit SVG transform around each cube's centre (CSS `scale` drifted in Safari).
-  - Region token layout: `regionSpots(r, n)` scores positions against city dots and labels (`layoutBase()`) and keeps the Nurse's prevention token and purification tokens close together, centred.
+  - Region token layout & overlays: `regionSpots(r, n)` scores positions against city dots and labels (`layoutBase()`) and keeps the Nurse's prevention token and purification tokens close together, centred. `regionPoly(r)` builds every region overlay polygon (purification/Agronomist highlights, Nurse prevention tint and placement, Event region picks, and `aquaFlash`) along the exact same curved `railEdgePt` / `edgeCtrl` paths as the railroad tracks and dashed links.
   - Water token flights: `waterKeepAdd`, `waterRelease`, `aquaFlash` (flat light aqua polygon inserted just above `#boardImage`, so tokens and cubes sit on top), `startWaterFlights`. A used token stays visible until the "Infection prevented" popup closes, then the region flashes and the token flies back to its own slot in the Water column.
   - Supply piles: the `PILE` settings in `drawSupply` (scatter, step, tilt) shape the purification and railroad token piles; slots that were used stay as hidden placeholders (`img.gone`) so flights land in the right place.
   - Railroads (`RAIL_TRACK_MODE`): `true` draws city-to-city curved wooden-tie and iron-rail tracks (`railCurvedPatch`) that unroll outward from the midpoint on `#railRoll` (placed between `#tracks` and `#pieces` so tracks build under pawns, cubes, and hospitals) with the Steel Spikes hammering sound (`playRailHammer`). Setting `RAIL_TRACK_MODE = false` reverts to the legacy single-token mode (`railPatch`, `startRailFlightsLegacy`).
@@ -79,7 +79,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 ## Status, decisions, and open ideas
 
 ### Current build status
-- Current build: `v0.10.10 · built Nov 29 15:17 UTC` (`index.html`).
+- Current build: `v0.10.10 · built Nov 29 18:07 UTC` (`index.html`).
 - Repo compacted on Nov 25, 2026 (fresh history, old versions and unused boards removed).
 
 ### Shipped technical decisions
