@@ -1,4 +1,5 @@
 ## Latest
+- Arranged the four disease cube supplies (Red, Blue, Black, and Yellow) into four compact, side-by-side scattered piles above the purification and railroad piles instead of long horizontal rows, with cubes leaving from their exact pile slots and the piles expanding and contracting smoothly as cubes are taken or treated; also shifted the purification and railroad piles up slightly with tighter vertical spacing and scatter.
 - Updated the four disease research tokens (Typhus, Cholera, Malaria, and Yellow fever) to a smooth domed glass look with double-beveled golden-brass borders matching the original microscope silhouettes and disease colors.
 - Removed the redundant "Nurse: choose the region for the prevention token…" pop-up in board view so you can click a highlighted region directly without a pop-up in the way.
 - Placed purification tokens and the Nurse's prevention token at exact hand-tuned spots in all 34 regions so they stay clear of city names, city circles, and each other.

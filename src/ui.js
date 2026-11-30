@@ -1029,20 +1029,20 @@ function applyCubes(next,f,extraDelay=0){flushFly();let from=cubeView||state.cub
   if(rp&&rp.length>2){let wpts=[[ox,oy],...rp.slice(1,-1).map(x=>[C[x].x,C[x].y]),[tx,ty]];for(let u=0;u<wpts.length-1;u++)for(let t=0;t<20;t++)P.push([wpts[u][0]+(wpts[u+1][0]-wpts[u][0])*t/20,wpts[u][1]+(wpts[u+1][1]-wpts[u][1])*t/20]);P.push([tx,ty]);for(let n=1;n<P.length;n++)cum.push(cum[n-1]+Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]));durI=Math.max(dur,Math.min(2200,500+cum[cum.length-1]*1.9))}
   else{let cx=(ox+tx)/2,cy=pat?(oy+ty)/2:Math.min(oy,ty)-170;for(let n=0;n<=60;n++){let u=n/60,a=(1-u)*(1-u),b=2*(1-u)*u,c=u*u;P.push([a*ox+b*cx+c*tx,a*oy+b*cy+c*ty]);if(n)cum.push(cum[n-1]+Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]))}}
   let lastC=cum[cum.length-1]||1,s0=co?co[2]:pat?1:f.kind==='outbreak'?1.4:(fromCard||f.kind==='infection'||f.kind==='epidemic')?1.6:3,frames=[],pts=[],N=rp&&rp.length>2?40:28;for(let q=0;q<=N;q++){let fr=q/N,d=fr*lastC,m=1;while(m<P.length-1&&cum[m]<d)m++;let w=cum[m]>cum[m-1]?(d-cum[m-1])/(cum[m]-cum[m-1]):0,x=P[m-1][0]+(P[m][0]-P[m-1][0])*w,y=P[m-1][1]+(P[m][1]-P[m-1][1])*w;frames.push({transform:`translate(${x}px,${y}px) scale(${s0+(1-s0)*fr})`,opacity:Math.min(1,fr*12),offset:fr});pts.push([x,y,s0+(1-s0)*fr,Math.min(1,fr*12)])}
-  let pt0=!!img,delay=i*step+(extraDelay||0),land=()=>{
+  let pt0=!!img,delay=i*step+(extraDelay||0),departed=false,depart=()=>{if(departed||!co)return;departed=true;supDeparted[k]=(supDeparted[k]||0)+1;drawSupply()},land=()=>{
    if(cubeView!==hold)return;
    playSound('cube');
    cubeView[cid][k]=Math.max(cubeView[cid][k]||0,j+1);
-   supDeparted[k]=Math.max(0,(supDeparted[k]||0)-1);
+   if(departed)supDeparted[k]=Math.max(0,(supDeparted[k]||0)-1);
    node.remove();
    if(--pending===0){cubeView=next;flyTarget=null;supDeparted={};infFxEnd(true)}
    if(!settleCubes())paint();
    drawSupply();
   };
-  if(!pt0){let animation=node.animate(frames,{duration:durI,delay,easing:'linear',fill:'both'});animation.onfinish=land}
+  if(!pt0){if(co)railTimers.push(setTimeout(depart,delay));let animation=node.animate(frames,{duration:durI,delay,easing:'linear',fill:'both'});animation.onfinish=land}
   else{   // the cube shows at its final spot first, and the heavier landing work (sound, repaint) waits two frames so it cannot stall the flight. The cube is moved by setting its own position every frame (not a CSS transform), so its last frame is exactly where the landed cube is drawn
    node.setAttribute('opacity',0);let start=performance.now()+delay,place=u=>{let q=Math.min(N-1e-9,u*N),a0=pts[Math.floor(q)],a1=pts[Math.floor(q)+1],w=q-Math.floor(q),X=a0[0]+(a1[0]-a0[0])*w,Y=a0[1]+(a1[1]-a0[1])*w,S=a0[2]+(a1[2]-a0[2])*w,O=a0[3]+(a1[3]-a0[3])*w;node.setAttribute('x',X-9.5*S);node.setAttribute('y',Y-9.5*S);node.setAttribute('width',19*S);node.setAttribute('height',19*S);node.setAttribute('opacity',O)},
-   tick=now=>{if(!node.isConnected)return;let u=(now-start)/durI;if(u<0){requestAnimationFrame(tick);return}if(u>=1){node.setAttribute('x',tx-9.5);node.setAttribute('y',ty-9.5);node.setAttribute('width',19);node.setAttribute('height',19);node.setAttribute('opacity',1);requestAnimationFrame(()=>requestAnimationFrame(land));return}place(u+.9*u*u*(1-u));requestAnimationFrame(tick)};   // eases to a stop over the last stretch, so the last frame drawn is right at the landing spot
+   tick=now=>{if(!node.isConnected)return;let u=(now-start)/durI;if(u<0){requestAnimationFrame(tick);return}if(!departed)depart();if(u>=1){node.setAttribute('x',tx-9.5);node.setAttribute('y',ty-9.5);node.setAttribute('width',19);node.setAttribute('height',19);node.setAttribute('opacity',1);requestAnimationFrame(()=>requestAnimationFrame(land));return}place(u+.9*u*u*(1-u));requestAnimationFrame(tick)};   // eases to a stop over the last stretch, so the last frame drawn is right at the landing spot
    place(0);requestAnimationFrame(tick)}
  });
 }
@@ -1053,16 +1053,15 @@ let supDeparted={};   // cubes that have left their counter and are still flying
 function supplyShown(k){let n=state.supply[k];if(cubeView){for(let c of MAP.cities)n+=(state.cubes[c.id][k]||0)-(cubeView[c.id][k]||0)}return n-(supDeparted[k]||0)}   // a cube still waiting to fly (or landing) counts as still in the supply; the counter drops when it takes off
 function counterPt(k,off){let im=document.querySelector('#cubeCounts img.cube[data-k="'+k+'"][data-i="'+(supplyShown(k)-1-(off||0))+'"]')||document.querySelector('#cubeSupply .t img.cube-'+k),m=$('board').getScreenCTM();if(!im||!m)return null;let r=im.getBoundingClientRect();if(r.width<4)return null;return [(r.left+r.width/2-m.e)/m.a,(r.top+r.height/2-m.f)/m.d,Math.max(.5,r.width/(19*m.a))]}
 // how loosely the purification-token and rail columns are piled: spacing between tokens, sideways and up/down scatter, and tilt (degrees, total spread)
-let PILE={water:{step:5.5,x:14,y:8,rot:55},rail:{step:4.5,x:16,y:7,rot:100}};
+let PILE={water:{step:5.5,x:14,y:2.65,rot:55},rail:{step:4.5,x:16,y:2.35,rot:100},cube:{step:1.75,x:0,y:48,rot:55,pos:{red:[1208,236],blue:[1267,239],black:[1328,235],yellow:[1390,239]}}};
 function drawSupply(){{let old=$('tokCounts');if(old)old.remove()}try{lastSupSig=supSig()}catch(e){}
-if(bmOn){let cc=$('cubeCounts'),noAnim=+$('fxSpeed').value<0;cc.querySelectorAll('img.cube').forEach(n=>n.remove());let px=v=>`calc(${v}px*var(--bs,1))`,jit=sd=>{let h=(sd*374761393+jitSalt()*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return ((h>>>0)%10000)/10000-.5},
-  put=(src,cls,k,i,x,y,w,h,ghost,rot)=>{if(ghost&&cls!=='water'&&cls!=='rail')return;   // used-up water/rail slots stay in place, hidden, so tokens know where to fly back to
-  let im=(cls==='water'||cls==='rail')?cc.querySelector('img.'+cls+'[data-i="'+i+'"]'):null;
+if(bmOn){let cc=$('cubeCounts'),noAnim=+$('fxSpeed').value<0;let px=v=>`calc(${v}px*var(--bs,1))`,jit=sd=>{let h=(sd*374761393+jitSalt()*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return ((h>>>0)%10000)/10000-.5},
+  put=(src,cls,k,i,x,y,w,h,ghost,rot)=>{let im=cc.querySelector('img.'+cls+'[data-k="'+k+'"][data-i="'+i+'"]');
   if(!im){im=el('img',{src:src||'',alt:k,className:'sl '+cls+(ghost?' gone':'')},cc);im.dataset.k=k;im.dataset.i=i}else{if(im.getAttribute('src')!==(src||''))im.src=src||'';im.className='sl '+cls+(ghost?' gone':'')}
-  im.style.left=px(x);im.style.top=px(y);im.style.width=px(w);im.style.height=px(h);im.style.zIndex=i;im.style.transform=rot?'rotate('+rot+'deg)':'';if(cls==='water'||cls==='rail')im.style.transition=noAnim?'none':''};
- CORDER.forEach((k,r)=>{let n=supplyShown(k),src=asset('tokens/cube-'+k);for(let i=0;i<24;i++)put(src,'cube',k,i,1213+i*10+jit(i*5+r*131+71)*2.2,212+r*17.5+jit(i*5+r*131+72)*1.8,16,16,i>=n,jit(i*5+r*131+73)*10)});
- let nw=state.waterSupply+waterPend-waterRet,wsrc=tokenImg('purification'),PW=PILE.water,wStep=Math.min(17,72/Math.max(1,nw-1)),wJ=nw<=6?.65:1;for(let i=0;i<14;i++)put(wsrc,'water','water',i,1219.5+jit(i*3+11)*PW.x,300.5+i*wStep+jit(i*3+12)*PW.y*wJ,33,33,i>=nw,jit(i*3+13)*PW.rot);
- let nr=state.railSupply+railPend,rsrc=railSupplyImg(),PR=PILE.rail,rStep=Math.min(15,86/Math.max(1,nr-1)),rJ=nr<=6?.65:1;for(let i=0;i<20;i++)put(rsrc,'rail','rail',i,1268+jit(i*3+51)*PR.x,303+i*rStep+jit(i*3+52)*PR.y*rJ,34,22,i>=nr,jit(i*3+53)*PR.rot)}else $('cubeCounts')?.replaceChildren();
+  im.style.left=px(x);im.style.top=px(y);im.style.width=px(w);im.style.height=px(h);im.style.zIndex=i;im.style.transform=rot?'rotate('+rot+'deg)':'';im.style.transition=noAnim?'none':''};
+ CORDER.forEach((k,r)=>{let n=supplyShown(k),src=asset('tokens/cube-'+k),PC=PILE.cube,[cx,cy]=PC.pos[k],cStep=Math.min(6,40.25/Math.max(1,n-1)),cJ=n<=6?.65:1;for(let i=0;i<24;i++)put(src,'cube',k,i,cx+i*cStep+jit(i*5+r*131+71)*PC.x,cy+jit(i*5+r*131+72)*PC.y*cJ,16,16,i>=n,jit(i*5+r*131+73)*PC.rot)});
+ let nw=state.waterSupply+waterPend-waterRet,wsrc=tokenImg('purification'),PW=PILE.water,wStep=Math.min(11.5,48/Math.max(1,nw-1)),wJ=nw<=6?.65:1;for(let i=0;i<14;i++)put(wsrc,'water','water',i,1209.5+jit(i*3+11)*PW.x,290.5+i*wStep+jit(i*3+12)*PW.y*wJ,33,33,i>=nw,jit(i*3+13)*PW.rot);
+ let nr=state.railSupply+railPend,rsrc=railSupplyImg(),PR=PILE.rail,rStep=Math.min(10,57.3/Math.max(1,nr-1)),rJ=nr<=6?.65:1;for(let i=0;i<20;i++)put(rsrc,'rail','rail',i,1268+jit(i*3+51)*PR.x,293+i*rStep+jit(i*3+52)*PR.y*rJ,34,22,i>=nr,jit(i*3+53)*PR.rot)}else $('cubeCounts')?.replaceChildren();
  for(let im of document.querySelectorAll('#resources img[data-tok]')){let src=tokenImg(im.dataset.tok);if(src&&im.getAttribute('src')!==src)im.src=src;im.hidden=!src}
  let cs=$('cubeSupply');cs.replaceChildren();el('span',{className:'lbl',textContent:'Cubes left'},cs);for(let k of CORDER){let t=el('span',{className:'t',title:'Cubes left, '+k+': '+state.supply[k]},cs);let src=asset('tokens/cube-'+k);if(src)el('img',{src,alt:k+' cube',className:'cube-'+k},t);else el('i',{style:'display:inline-block;width:12px;height:12px;border-radius:2px;background:'+DISEASE[k]},t);t.append(String(supplyShown(k)))}
  let rs=$('researchStatus');rs.replaceChildren();el('span',{className:'lbl',textContent:'Researched'},rs);for(let k of CORDER){let done=state.research.includes(k),src=asset('tokens/research-'+k),t=el('span',{className:'t',title:DISEASES[k]+(done?' researched':' not researched yet')},rs);if(src)el('img',{src,alt:DISEASES[k],className:done?'':'off'},t);else{t.textContent=DISEASES[k];if(!done)t.style.opacity=.4}}}

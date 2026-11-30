@@ -98,7 +98,7 @@
   .stageWrap {
     position: relative;
     width: 100%;
-    aspect-ratio: 310 / 245;
+    aspect-ratio: 325 / 265;
     overflow: hidden;
     border-radius: 6px;
     border: 1px solid #8a7856;
@@ -139,7 +139,7 @@
     border-radius: 10px;
     padding: 14px;
     display: grid;
-    grid-template-columns: 1fr 1.2fr;
+    grid-template-columns: 1fr 1.15fr;
     gap: 16px;
     align-items: center;
   }
@@ -149,7 +149,7 @@
   }
   .sliders {
     display: grid;
-    gap: 10px;
+    gap: 8px;
     font-size: 13px;
   }
   .sliders label {
@@ -161,6 +161,27 @@
   }
   .sliders input[type=range] { width: 100%; }
   .val { text-align: right; font-variant-numeric: tabular-nums; color: #3d4d44; }
+  .posGroup {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(90,102,95,.25);
+    display: grid;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .posRow {
+    display: grid;
+    grid-template-columns: 56px 1fr 44px 1fr 44px;
+    align-items: center;
+    gap: 6px;
+  }
+  .posRow strong { text-transform: capitalize; }
+  .posRow input[type=range] { width: 100%; }
+  .tunerBtns {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
 </style>
 </head>
 <body>
@@ -180,12 +201,17 @@
 <section class="tuner">
   <div>
     <h2 style="margin:0 0 6px;font-size:16px">Custom Tuner</h2>
-    <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Adjust the step and scatter live if you want something between the presets.</p>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Adjust step, scatter, and each color's X/Y position in the supply area.</p>
     <div class="sliders">
       <label>Step (px) <input id="sStep" type="range" min="1" max="10" step="0.25" value="2.5"><span class="val" id="vStep">2.5</span></label>
-      <label>X scatter (px) <input id="sX" type="range" min="0" max="24" step="1" value="12"><span class="val" id="vX">12</span></label>
-      <label>Y scatter (px) <input id="sY" type="range" min="0" max="16" step="1" value="8"><span class="val" id="vY">8</span></label>
+      <label>X scatter (px) <input id="sX" type="range" min="0" max="36" step="1" value="12"><span class="val" id="vX">12</span></label>
+      <label>Y scatter (px) <input id="sY" type="range" min="0" max="48" step="1" value="8"><span class="val" id="vY">8</span></label>
       <label>Rotation (°) <input id="sRot" type="range" min="0" max="90" step="5" value="45"><span class="val" id="vRot">45°</span></label>
+    </div>
+    <div class="posGroup" id="posControls"></div>
+    <div class="tunerBtns">
+      <button id="resetPos" type="button" class="alt" style="color:var(--ink);border-color:var(--muted)">Reset to rows</button>
+      <button id="gridPos" type="button" class="alt" style="color:var(--ink);border-color:var(--muted)">2×2 cluster</button>
     </div>
   </div>
   <div class="stageWrap" id="customStage"></div>
@@ -194,8 +220,7 @@
 <script>
 const CORDER = ['red', 'blue', 'black', 'yellow'];
 // Crop in 1478x1043 UI overlay space -> mapped to SVG viewBox (BOARD_FIT = [7.9, 8.3, 1511.9, 1066.5])
-// UI overlay px -> SVG viewBox: svgX = 7.9 + uiX * (1511.9 / 1478), svgY = 8.3 + uiY * (1066.5 / 1043)
-const CROP = { x: 1185, y: 195, w: 310, h: 245 };
+const CROP = { x: 1175, y: 190, w: 325, h: 265 };
 const SX = 1511.9 / 1478, SY = 1066.5 / 1043;
 const VB = `${(7.9 + CROP.x * SX).toFixed(2)} ${(8.3 + CROP.y * SY).toFixed(2)} ${(CROP.w * SX).toFixed(2)} ${(CROP.h * SY).toFixed(2)}`;
 
@@ -253,9 +278,11 @@ function buildStage(container, cfg) {
   CORDER.forEach((k, r) => {
     const n = fullCounts ? 24 : SCREENSHOT_COUNTS[k];
     const src = `../assets/cube_${k}.png`;
+    const bx = cfg.pos ? cfg.pos[k].x : 1213;
+    const by = cfg.pos ? cfg.pos[k].y : (212 + r * 17.5);
     for (let i = 0; i < n; i++) {
-      const x = 1213 + i * cfg.step + jit(i * 5 + r * 131 + 71) * cfg.xj;
-      const y = 212 + r * 17.5 + jit(i * 5 + r * 131 + 72) * cfg.yj;
+      const x = bx + i * cfg.step + jit(i * 5 + r * 131 + 71) * cfg.xj;
+      const y = by + jit(i * 5 + r * 131 + 72) * cfg.yj;
       const rot = jit(i * 5 + r * 131 + 73) * cfg.rot;
       put(src, 'cube', x, y, 16, 16, i, rot);
     }
@@ -273,6 +300,38 @@ function buildStage(container, cfg) {
 
   stage.appendChild(layer);
   container.appendChild(stage);
+}
+
+const DEFAULT_POS = {
+  red: { x: 1213, y: 212 },
+  blue: { x: 1213, y: 230 },
+  black: { x: 1213, y: 247 },
+  yellow: { x: 1213, y: 265 }
+};
+const customPos = JSON.parse(JSON.stringify(DEFAULT_POS));
+
+function initPosControls() {
+  const box = document.getElementById('posControls');
+  box.innerHTML = '';
+  for (const k of CORDER) {
+    const row = document.createElement('div');
+    row.className = 'posRow';
+    row.innerHTML = `<strong>${k}</strong>` +
+      `<input type="range" id="px_${k}" min="1185" max="1390" step="1" value="${customPos[k].x}" title="${k} X">` +
+      `<span class="val" id="vx_${k}">x ${customPos[k].x}</span>` +
+      `<input type="range" id="py_${k}" min="195" max="425" step="1" value="${customPos[k].y}" title="${k} Y">` +
+      `<span class="val" id="vy_${k}">y ${customPos[k].y}</span>`;
+    box.appendChild(row);
+    document.getElementById(`px_${k}`).oninput = (e) => { customPos[k].x = +e.target.value; renderCustom(); };
+    document.getElementById(`py_${k}`).oninput = (e) => { customPos[k].y = +e.target.value; renderCustom(); };
+  }
+}
+
+function syncPosControls() {
+  for (const k of CORDER) {
+    document.getElementById(`px_${k}`).value = customPos[k].x;
+    document.getElementById(`py_${k}`).value = customPos[k].y;
+  }
 }
 
 function renderAll() {
@@ -303,7 +362,11 @@ function renderCustom() {
   document.getElementById('vX').textContent = xj;
   document.getElementById('vY').textContent = yj;
   document.getElementById('vRot').textContent = rot + '°';
-  buildStage(document.getElementById('customStage'), { step, xj, yj, rot });
+  for (const k of CORDER) {
+    document.getElementById(`vx_${k}`).textContent = 'x ' + customPos[k].x;
+    document.getElementById(`vy_${k}`).textContent = 'y ' + customPos[k].y;
+  }
+  buildStage(document.getElementById('customStage'), { step, xj, yj, rot, pos: customPos });
 }
 
 document.getElementById('toggleCounts').onclick = (e) => {
@@ -315,10 +378,23 @@ document.getElementById('reroll').onclick = () => {
   seedSalt = (seedSalt * 1664525 + 1013904223) >>> 0;
   renderAll();
 };
+document.getElementById('resetPos').onclick = () => {
+  for (const k of CORDER) Object.assign(customPos[k], DEFAULT_POS[k]);
+  syncPosControls();
+  renderCustom();
+};
+document.getElementById('gridPos').onclick = () => {
+  Object.assign(customPos.red, { x: 1215, y: 215 });
+  Object.assign(customPos.blue, { x: 1300, y: 215 });
+  Object.assign(customPos.black, { x: 1215, y: 255 });
+  Object.assign(customPos.yellow, { x: 1300, y: 255 });
+  syncPosControls();
+  renderCustom();
+};
 for (const id of ['sStep', 'sX', 'sY', 'sRot']) {
   document.getElementById(id).oninput = renderCustom;
 }
-
+initPosControls();
 renderAll();
 </script>
 </body>
