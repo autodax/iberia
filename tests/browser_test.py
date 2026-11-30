@@ -405,7 +405,7 @@ async def main():
     ok(await pg.evaluate("let c=MAP.cities[3],rows=[...document.querySelectorAll('#cityList .clRow')],r=rows.find(x=>x.querySelector('.clName').textContent===c.name);!!r&&r.querySelectorAll('.clCubes img,.clCubes i').length===3&&r.querySelectorAll('.clPawn').length>=1&&rows.length===MAP.cities.filter(x=>COLORS.some(k=>state.cubes[x.id][k])).length"),'infected city list shows cubes and card holders')
     ok(await pg.evaluate("document.documentElement.scrollHeight<=innerHeight+1"),'page still fits without scrolling')
     # v0.9.20 checks
-    ok(await pg.evaluate("getComputedStyle(Object.assign(document.body.appendChild(document.createElement('img')),{className:'cube-black'})).filter.includes('cubeBlackFx')"),'black cube highlight filter')
+    ok(await pg.evaluate("getComputedStyle(Object.assign(document.body.appendChild(document.createElement('img')),{className:'cube-black'})).filter==='none'&&getComputedStyle(Object.assign(document.body.appendChild(document.createElement('img')),{className:'cube-yellow'})).filter==='none'&&!!document.querySelector('#cubeGlows')&&document.querySelectorAll('#cubeGlows image.cube-glow-black').length===document.querySelectorAll('#pieces image.cube-black').length&&document.querySelectorAll('#cubeGlows image.cube-glow-yellow').length===document.querySelectorAll('#pieces image.cube-yellow').length"),'black and yellow cube glows sit below map cubes only')
     await pg.evaluate("$('logButton')?.click()");await pg.wait_for_timeout(150)
     ok(await pg.evaluate("document.querySelectorAll('.logList .logL.l0').length>0&&document.querySelectorAll('.logList .logL.l1').length>0"),'log indented by turn')
     await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());busy=false;chooseQueue=Promise.resolve()")
@@ -429,7 +429,7 @@ async def main():
         ok(await pg.evaluate("(a)=>state.players[state.active].city===a[0]&&state.prevention===a[1]&&!$('choiceDialog').open&&!document.querySelector('#board polygon.pickable')",[to,r]),'map click places nurse token when actions end')
     else: ok(False,'no nurse test city found')
     # v0.9.21 checks
-    ok(await pg.evaluate("!document.querySelector('#cubeBlackFx feConvolveMatrix')&&!document.querySelector('#cubeBlackFx feMorphology')"),'black cubes have no white outline')
+    ok(await pg.evaluate("!document.querySelector('#cubeBlackFx feConvolveMatrix')&&!document.querySelector('#cubeBlackFx feMorphology')&&!document.querySelector('#cubeBlackGlowFx feConvolveMatrix')&&!document.querySelector('#cubeBlackGlowFx feMorphology')"),'black cubes have no white outline')
     await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());busy=false;chooseQueue=Promise.resolve();resetFx();state.research=['red','blue'];render()")
     ok(await pg.evaluate("let m=[...document.querySelectorAll('#board image.researchMark')];m.length===2&&m.every(x=>x.getAttribute('filter')==='url(#researchFx)')&&Math.abs(+m[0].getAttribute('y')-990)<12"),'research markers on the microscope silhouettes, no background')
     await pg.evaluate("state.research=[];render()")

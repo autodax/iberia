@@ -1,4 +1,7 @@
 ## Latest
+- Moved the glow and shadow behind black and yellow cubes into a layer directly below the cubes on the map only, removing them from cubes in the side panel, starting choices, and pop-up windows.
+- Removed the brief pause when a railroad token lands on the map so the track now begins rolling out immediately upon touchdown.
+- Restored the previous, stronger blue tint over purified map regions.
 - Reduced the random tilt rotation in the purification token supply pile by half so the stacked tokens sit more neatly.
 - Aligned all railroad placement previews (including the Madrid–Ciudad Real route), hover ghost railroad tokens, and curved region highlight borders with the exact curved railroad paths used when tracks are laid on the map.
 - Replaced solid green fills and gold outlines on selected items in the side panel and pop-up windows (starting choices, New Game options, roles, Event card picks, and chosen actions) with a crisp 3 px forest-green border on bright ivory parchment, keeping main submit buttons solid green.
