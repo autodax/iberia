@@ -1,4 +1,5 @@
 ## Latest
+- Updated the Infection Rate and Outbreak tokens to match the double-beveled golden-brass border treatment (with a matte black field on the Infection Rate token and antique cream-ivory on the Outbreak token, keeping both emblems flat without a jewel effect).
 - Updated the Nurse's prevention token to a matching double-beveled golden-brass medallion with a vivid scarlet-red glass ring and center dome over aged map parchment, sized to match the new purification shield (40 px on the map and matching size in infection-prevented banners).
 - Updated the purification token to a double-beveled golden-brass shield with a glossy glass water droplet over aged map parchment, and made it 18% larger on the map (40 px) and in the Water supply pile (33 px).
 - Updated the railroad placement animation using the tuned mock-up settings: starting from the supply pile at normal size with a gentler flight arc (0.35× lift), pausing briefly (0.16 s) as the 6 ties settle onto the map, and then rolling out steadily over ~1.06 s.
