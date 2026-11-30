@@ -500,7 +500,7 @@ function positionPawnPanel(){let pp=$('pawnPanel');if(!pp)return;addGrips();
  let fh=typeof fullHands==='function'&&state&&state.status==='playing'&&!['epidemic','setup','ended'].includes(state.phase)?fullNow():[],who=fh.length?fh[0]:state.active,q=state.players[who];
  let note=$('pawnNote'),over=fh.length&&q&&mine(who)?q.hand.length-handLimit(q):0,form=$('actionForm'),hasForm=!!mode&&!!form.children.length&&canAct();
  let waitFx=!!fxCurrent||fxQueue.length>0||!!flyTarget||drawHide.size>0||!!document.getElementById('infFx'),waitEpi=performance.now()<epiHoldUntil;
- if(over>0&&!hasForm&&(waitFx||waitEpi)){over=0;if(waitEpi&&!waitFx){clearTimeout(epiHoldTimer);epiHoldTimer=setTimeout(positionPawnPanel,Math.max(20,epiHoldUntil-performance.now()+20))}}
+ if(over>0&&!hasForm&&(waitFx||waitEpi)){over=0;clearTimeout(epiHoldTimer);epiHoldTimer=setTimeout(positionPawnPanel,waitFx?120:Math.max(20,epiHoldUntil-performance.now()+20))}
  note.replaceChildren();if(over>0){let top=el('div',{className:'hlTop'},note),pw=roleAsset('pawns/pawn-',q.role);if(pw)el('img',{src:pw,alt:'',className:'hlPawn'},top);else pawnIcon(q.role,top,20);top.append((who!==state.active?plabel(who)+': ':'')+'Discard '+over+' card'+(over>1?'s':''));el('span',{className:'hlBadge',textContent:q.hand.length+' / '+handLimit(q)},top);el('div',{className:'hlSub',textContent:'Click a card in hand, or play an Event.'},note)}note.style.display=over>0?'':'none';
  let compact=hasForm&&over<=0&&[...form.children].every(c=>c.classList.contains('cancelMode')||getComputedStyle(c).display==='none');
  let show=bmOn&&!inLobby()&&(over>0||hasForm);pp.hidden=!show;pp.classList.toggle('noteOnly',!hasForm);pp.classList.toggle('compact',compact);if(!show){pawnLine(0,0,null);return}
@@ -991,7 +991,7 @@ function infBadge(f){let g=document.getElementById('infFx');if(!g||!(f.blocked||
  bg.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1)'}],{duration:240,easing:'ease-out',fill:'both'});
  let chimes=bl.reduce((a,x)=>a+(x.by==='water'?(x.n||1):1),0);
  for(let k=0;k<chimes;k++){if(k===0)playSound('blocked');else railTimers.push(setTimeout(()=>playSound('blocked'),k*480))}}
-function infFxEnd(fade){let g=document.getElementById('infFx');if(!g)return;if(!fade){g.remove();return}g.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'}).onfinish=()=>g.remove()}
+function infFxEnd(fade){let g=document.getElementById('infFx');if(!g)return;if(!fade){g.remove();return}g.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'}).onfinish=()=>{g.remove();positionPawnPanel()}}
 function infCardFlight(f){let old=document.getElementById('infFx');if(old)old.remove();let g=svg('g',{id:'infFx','pointer-events':'none'},$('board'));let [dx,dy,dw,dh]=DECK_SLOTS.infDeck,[tx,ty,tw,th]=DECK_SLOTS.infDisc,sx=dx+dw/2,sy=dy+dh/2,ex=tx+tw/2,ey=ty+th/2,c=svg('g',{},g);
  let zi=svg('svg',{x:-tw/2,y:-th/2,width:tw,height:th,viewBox:`${tw*.035} ${th*.035} ${tw*.93} ${th*.93}`,preserveAspectRatio:'xMidYMid slice','clip-path':'inset(0 round 10px)'},c);svg('image',{href:cardArt(f.city,true),x:0,y:0,width:tw,height:th,preserveAspectRatio:'xMidYMid slice'},zi);
  svg('rect',{x:-tw/2,y:-th/2,width:tw,height:th,rx:10,fill:'none',stroke:'#3a2a10','stroke-width':2},c);
