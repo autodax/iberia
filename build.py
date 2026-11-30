@@ -12,7 +12,9 @@ def ekey(p):
     rel=norm(os.path.splitext(os.path.relpath(p,'assets').replace(os.sep,'/'))[0])
     return rel if '/' in rel else 'tokens/'+rel
 EMBED={ekey(p):uri(p,160 if 'railroad' in p else 128) for p in sorted(glob.glob('assets/**/*.png',recursive=True))}
-for p in sorted(glob.glob('assets/sounds/*.mp3')):EMBED[ekey(p)]='data:audio/mpeg;base64,'+base64.b64encode(open(p,'rb').read()).decode()
+for p in sorted(glob.glob('assets/sounds/*.mp3')+glob.glob('assets/sounds/*.wav')):
+    mime='audio/wav' if p.endswith('.wav') else 'audio/mpeg'
+    EMBED[ekey(p)]=f'data:{mime};base64,'+base64.b64encode(open(p,'rb').read()).decode()
 T=lambda k:EMBED['tokens/'+k]
 TOKENS={'water':T('purification'),'prevention':T('prevention'),'infection':T('infection-rate'),'outbreak':T('outbreak'),'rail':T('railroad')}
 board='data:image/jpeg;base64,'+base64.b64encode(open('assets/board.jpeg','rb').read()).decode()

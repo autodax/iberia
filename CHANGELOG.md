@@ -1,4 +1,5 @@
 ## Latest
+- Replaced the defeat sound with Option 3 (a somber A-minor cathedral organ progression: `Am → F → Dm → E → Am`).
 - Applied Idea A (Clean Centered Stack) to the Purification / Infection Prevented pop-ups—widening the board-view badge to fit cleanly (`280–340 px`) and removing the duplicate small token icon below so the city and token label sit centered on one balanced line—and replaced the Epidemic pop-up icon with Option 1 (Gold Biohazard Medallion).
 - Placed drawn Infection cards (`#infFx`) in an overlay SVG layer (`z-index: 4`) above the cube and token piles (`#cubeCounts`, `z-index: 3`) so cards no longer slide behind the cube piles when moving to the discard pile.
 - Scaled and aligned the four microscope research tokens (`H = h * 0.91` with per-color offsets in `RESEARCH_POS`, both in flight and on the board) so all four colors sit cleanly inside their printed board outlines, and removed the cream/white dilated border from `#researchFx` while keeping its soft drop shadow.
