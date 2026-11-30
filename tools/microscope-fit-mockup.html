@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microscope Scale & Alignment Mock-up — Iberia</title>
+<style>
+  :root {
+    --bg: #1e241f;
+    --panel: #f5ebd6;
+    --ink: #2b2116;
+    --muted: #6e5b43;
+    --gold: #c79a43;
+    --green: #2f5d46;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--panel);
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  h1 {
+    margin: 0;
+    font: 700 22px/1.2 Georgia, serif;
+    color: #f6e8cd;
+  }
+  .sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: #cbbba0;
+  }
+  .stageWrap {
+    width: min(1100px, 100%);
+    background: #141915;
+    border: 2px solid #6b5431;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 10px 30px #0008;
+  }
+  svg#stage {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+    background: #2b261e;
+    user-select: none;
+  }
+  .microTok {
+    cursor: grab;
+  }
+  .microTok:active {
+    cursor: grabbing;
+  }
+  .toolbar {
+    width: min(1100px, 100%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #283029;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #495449;
+    font-size: 13px;
+  }
+  .toolbarGroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  button {
+    font: 600 13px system-ui, sans-serif;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid #8a6d3b;
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--green);
+    color: #f6e8cd;
+    border-color: #1d4f33;
+  }
+  button:hover { filter: brightness(1.06); }
+  .grid {
+    width: min(1100px, 100%);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 2px solid #9c7b40;
+    box-shadow: 0 4px 14px #0006;
+  }
+  .cardHead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(156, 123, 64, .35);
+  }
+  .cardHead img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+  .cardHead strong {
+    font: 700 15px Georgia, serif;
+  }
+  .ctrl {
+    display: grid;
+    grid-template-columns: 52px 1fr 48px;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    font-size: 12.5px;
+  }
+  .ctrl input[type="range"] {
+    width: 100%;
+    accent-color: var(--green);
+  }
+  .val {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .outBox {
+    width: min(1100px, 100%);
+    background: #141915;
+    border: 1px solid #495449;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #e4d7bc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .outText { white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+  <h1>Microscope Scale &amp; Alignment Mock-up</h1>
+  <p class="sub">Drag any microscope directly on the board or use the sliders below to tune scale and X/Y alignment.</p>
+
+  <div class="stageWrap">
+    <svg id="stage" viewBox="775 975 310 85" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="fxShadow" x="-25%" y="-15%" width="150%" height="130%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="sb"/>
+          <feOffset in="sb" dx="1" dy="1.5" result="sh"/>
+          <feFlood flood-color="#000" flood-opacity=".45"/>
+          <feComposite in2="sh" operator="in" result="shadow"/>
+          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="fxBorder" x="-25%" y="-15%" width="150%" height="130%" color-interpolation-filters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="fat"/>
+          <feFlood flood-color="#f6e8cd"/>
+          <feComposite in2="fat" operator="in" result="ring"/>
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="sb"/>
+          <feOffset in="sb" dx="1" dy="1.5" result="sh"/>
+          <feFlood flood-color="#000" flood-opacity=".45"/>
+          <feComposite in2="sh" operator="in" result="shadow"/>
+          <feMerge><feMergeNode in="shadow"/><feMergeNode in="ring"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <image href="../assets/board.jpeg" width="3910" height="2760" transform="matrix(0.3869826 -0.0003860 0.0003860 0.3869826 6.782 8.266)"/>
+      <g id="tokens"></g>
+    </svg>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbarGroup">
+      <label><input type="checkbox" id="linkScale" checked> Link scale across all 4</label>
+      <label><input type="checkbox" id="showShadow" checked> Drop shadow</label>
+      <label><input type="checkbox" id="showWhite"> White border</label>
+    </div>
+    <div class="toolbarGroup">
+      <button type="button" id="resetBtn">Reset to current (0.88)</button>
+      <button type="button" class="primary" id="copyBtn">Copy values</button>
+    </div>
+  </div>
+
+  <div class="grid" id="cards"></div>
+
+  <div class="outBox">
+    <div class="outText" id="outText"></div>
+  </div>
+
+<script>
+const COLORS = [
+  { id: 'red',    name: 'Typhus (Red)',        x: 817,  t: 994.5, bt: 1043.5, dx: 1.5, dy: 1.0, scale: 0.88 },
+  { id: 'blue',   name: 'Cholera (Blue)',      x: 893,  t: 996.5, bt: 1043.5, dx: 1.5, dy: 1.0, scale: 0.88 },
+  { id: 'black',  name: 'Malaria (Black)',     x: 965,  t: 995.5, bt: 1043.5, dx: 1.5, dy: 1.0, scale: 0.88 },
+  { id: 'yellow', name: 'Yellow fever (Yellow)', x: 1040, t: 997.5, bt: 1043.5, dx: 1.5, dy: 1.0, scale: 0.88 }
+];
+
+const st = COLORS.map(c => ({ ...c }));
+const NS = 'http://www.w3.org/2000/svg';
+const stage = document.getElementById('stage');
+const tokLayer = document.getElementById('tokens');
+const cardsEl = document.getElementById('cards');
+const outText = document.getElementById('outText');
+const linkScale = document.getElementById('linkScale');
+const showShadow = document.getElementById('showShadow');
+const showWhite = document.getElementById('showWhite');
+
+let drag = null;
+
+function renderTokens() {
+  tokLayer.replaceChildren();
+  const filt = showWhite.checked ? 'url(#fxBorder)' : (showShadow.checked ? 'url(#fxShadow)' : '');
+  st.forEach((c, idx) => {
+    const h = c.bt - c.t;
+    const H = h * c.scale;
+    const cx = c.x + c.dx;
+    const cy = c.t + h / 2 + c.dy;
+    const im = document.createElementNS(NS, 'image');
+    im.setAttribute('href', `../assets/research_${c.id}.png`);
+    im.setAttribute('x', (cx - H / 2).toFixed(2));
+    im.setAttribute('y', (cy - H / 2).toFixed(2));
+    im.setAttribute('width', H.toFixed(2));
+    im.setAttribute('height', H.toFixed(2));
+    if (filt) im.setAttribute('filter', filt);
+    im.setAttribute('class', 'microTok');
+    im.dataset.idx = idx;
+    im.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      im.setPointerCapture(e.pointerId);
+      const pt = svgPt(e);
+      drag = { idx, sx: pt.x, sy: pt.y, dx0: c.dx, dy0: c.dy };
+    });
+    tokLayer.appendChild(im);
+  });
+  updateOut();
+}
+
+function svgPt(e) {
+  const m = stage.getScreenCTM().inverse();
+  const p = stage.createSVGPoint();
+  p.x = e.clientX;
+  p.y = e.clientY;
+  return p.matrixTransform(m);
+}
+
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const pt = svgPt(e);
+  const c = st[drag.idx];
+  c.dx = Math.round((drag.dx0 + pt.x - drag.sx) * 4) / 4;
+  c.dy = Math.round((drag.dy0 + pt.y - drag.sy) * 4) / 4;
+  syncInputs();
+  renderTokens();
+});
+
+const endDrag = () => { drag = null; };
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+function buildCards() {
+  cardsEl.replaceChildren();
+  st.forEach((c, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="cardHead">
+        <img src="../assets/research_${c.id}.png" alt="${c.name}">
+        <strong>${c.name}</strong>
+      </div>
+      <div class="ctrl">
+        <span>Scale</span>
+        <input type="range" min="0.60" max="1.20" step="0.01" value="${c.scale}" data-i="${idx}" data-k="scale">
+        <span class="val" id="v-scale-${idx}">${c.scale.toFixed(2)}</span>
+      </div>
+      <div class="ctrl">
+        <span>X off</span>
+        <input type="range" min="-8" max="10" step="0.25" value="${c.dx}" data-i="${idx}" data-k="dx">
+        <span class="val" id="v-dx-${idx}">${c.dx.toFixed(2)}</span>
+      </div>
+      <div class="ctrl">
+        <span>Y off</span>
+        <input type="range" min="-8" max="10" step="0.25" value="${c.dy}" data-i="${idx}" data-k="dy">
+        <span class="val" id="v-dy-${idx}">${c.dy.toFixed(2)}</span>
+      </div>
+    `;
+    cardsEl.appendChild(card);
+  });
+
+  cardsEl.querySelectorAll('input[type="range"]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const idx = +inp.dataset.i;
+      const k = inp.dataset.k;
+      const v = +inp.value;
+      if (k === 'scale' && linkScale.checked) {
+        st.forEach(item => { item.scale = v; });
+      } else {
+        st[idx][k] = v;
+      }
+      syncInputs();
+      renderTokens();
+    });
+  });
+}
+
+function syncInputs() {
+  st.forEach((c, idx) => {
+    for (const k of ['scale', 'dx', 'dy']) {
+      const inp = cardsEl.querySelector(`input[data-i="${idx}"][data-k="${k}"]`);
+      const val = document.getElementById(`v-${k}-${idx}`);
+      if (inp) inp.value = c[k];
+      if (val) val.textContent = c[k].toFixed(2);
+    }
+  });
+}
+
+function updateOut() {
+  const lines = st.map(c => `${c.id}: scale=${c.scale.toFixed(2)}, dx=${c.dx.toFixed(2)}, dy=${c.dy.toFixed(2)}`);
+  outText.textContent = lines.join('  |  ');
+}
+
+showShadow.addEventListener('change', renderTokens);
+showWhite.addEventListener('change', renderTokens);
+resetBtn.addEventListener('click', () => {
+  COLORS.forEach((orig, i) => Object.assign(st[i], orig));
+  syncInputs();
+  renderTokens();
+});
+copyBtn.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(outText.textContent);
+    copyBtn.textContent = 'Copied!';
+    setTimeout(() => { copyBtn.textContent = 'Copy values'; }, 1400);
+  } catch {
+    copyBtn.textContent = 'Select text below';
+  }
+});
+
+buildCards();
+renderTokens();
+</script>
+</body>
+</html>

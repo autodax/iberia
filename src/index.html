@@ -30,9 +30,8 @@
 <feMerge><feMergeNode in="wood"/><feMergeNode in="specIn"/></feMerge>
 </filter>
 <filter id="researchFx" x="-25%" y="-15%" width="150%" height="130%" color-interpolation-filters="sRGB">
-<feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="fat"/><feFlood flood-color="#f6e8cd"/><feComposite in2="fat" operator="in" result="ring"/>
 <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="sb"/><feOffset in="sb" dx="1" dy="1.5" result="sh"/><feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="sh" operator="in" result="shadow"/>
-<feMerge><feMergeNode in="shadow"/><feMergeNode in="ring"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
+<feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 
 <div id="app">
 <main><section id="playArea">
