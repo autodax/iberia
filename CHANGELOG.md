@@ -1,4 +1,11 @@
 ## Latest
+- Reduced the random tilt rotation in the purification token supply pile by half so the stacked tokens sit more neatly.
+- Aligned all railroad placement previews (including the Madrid–Ciudad Real route), hover ghost railroad tokens, and curved region highlight borders with the exact curved railroad paths used when tracks are laid on the map.
+- Replaced solid green fills and gold outlines on selected items in the side panel and pop-up windows (starting choices, New Game options, roles, Event card picks, and chosen actions) with a crisp 3 px forest-green border on bright ivory parchment, keeping main submit buttons solid green.
+- Made the blue tint over purified map regions twice as subtle so the map art shows through more cleanly.
+- When the Nurse finishes her 4th action, the game now prompts for her prevention token right away (before clicking the Player deck), so placing the prevention token can be undone without drawing cards.
+- When the Civil Engineer stands between two cities and places a purification token (or uses an Agronomist/water-purifying ability), the game skips the unnecessary "act in which city?" prompt and goes straight to picking the region on the map.
+- Switched the purification token droplet from aqua to Sky-Cobalt blue, added a gentle blue tint to map regions that contain purification tokens, and changed the infection-blocked flash animation to blue.
 - Updated the Infection Rate and Outbreak tokens to match the double-beveled golden-brass border treatment (with a matte black field on the Infection Rate token and antique cream-ivory on the Outbreak token, keeping both emblems flat without a jewel effect).
 - Updated the Nurse's prevention token to a matching double-beveled golden-brass medallion with a vivid scarlet-red glass ring and center dome over aged map parchment, sized to match the new purification shield (40 px on the map and matching size in infection-prevented banners).
 - Updated the purification token to a double-beveled golden-brass shield with a glossy glass water droplet over aged map parchment, and made it 18% larger on the map (40 px) and in the Water supply pile (33 px).

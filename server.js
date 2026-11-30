@@ -85,13 +85,21 @@ const server = http.createServer((req, res) => {
   const isHead = req.method === 'HEAD';
 
   if (pathname === '/' || pathname === '/index.html') {
-    const showMockup = parsedUrl.searchParams.get('view') === 'mockup';
-    sendFile(res, path.join(ROOT, showMockup ? path.join('tools', 'rail-mockup.html') : 'index.html'), isHead);
+    const view = parsedUrl.searchParams.get('view');
+    const target = view === 'mockup'
+      ? path.join('tools', 'rail-mockup.html')
+      : 'index.html';
+    sendFile(res, path.join(ROOT, target), isHead);
     return;
   }
 
   if (pathname === '/game') {
     sendFile(res, path.join(ROOT, 'index.html'), isHead);
+    return;
+  }
+
+  if (pathname === '/selection-mockup.html' || pathname === '/tools/selection-mockup.html') {
+    sendFile(res, path.join(ROOT, 'tools', 'selection-mockup.html'), isHead);
     return;
   }
 

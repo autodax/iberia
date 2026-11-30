@@ -35,7 +35,7 @@ aside{min-height:0;min-width:0;background:var(--parch);border:1px solid var(--ta
 h2{font-size:15px;margin:0 0 6px;color:var(--ink)}
 #actionButtons{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px}
 .action{font-size:13px;padding:6px 4px}
-.action.chosen{background:var(--big);color:var(--parchLight);border-color:var(--greenDeep)}
+.action.chosen{background:#fbf4e1;color:#1c472f;border:3px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
 #actionForm{display:grid;gap:12px;margin-top:8px}#actionForm label{font-size:13px}#actionForm select{font-size:15px;padding:7px 8px;min-height:36px;margin-bottom:4px}aside.roomy #actionForm select{font-size:16px;min-height:40px}
 label{display:block;font-size:12px}label select,label input:not([type=checkbox]){display:block;width:100%;margin-top:3px}
 .check{display:flex;align-items:center;gap:6px}.check input{margin:0}
@@ -151,8 +151,8 @@ header .sndBtn.off .cross{display:inline}
 @media(prefers-reduced-motion:reduce){.alert.chain,#actionHeading.justActive,.hand.justActive{animation:none}}
 .cardPicker{gap:7px;margin:2px 0 10px}.cardPicker .label{margin-bottom:1px}
 .cardPicker .miniCard{font-size:13.5px;line-height:18px;padding:5px 10px;min-height:30px;border-left-width:8px;cursor:pointer}
-.cardPicker .miniCard.selected{outline:3px solid var(--cyan);background:#fff4d6;font-weight:600}
-.cardPicker .miniCard.selected::before{content:'✓ ';color:var(--greenDeep)}
+.cardPicker .miniCard.selected{background:#fbf4e1;color:#1c472f;border-top:3px solid #1f5a3a;border-right:3px solid #1f5a3a;border-bottom:3px solid #1f5a3a;border-left-width:8px;outline:none;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
+.cardPicker .miniCard.selected::before{content:'✓ ';color:#1f5a3a;font-weight:800}
 aside.roomy .cardPicker .miniCard{font-size:14.5px;min-height:32px}
 .cube-black{filter:url(#cubeBlackFx)}
 .cube-yellow{filter:url(#cubeYellowFx)}
@@ -172,7 +172,8 @@ aside.roomy .cardPicker .miniCard{font-size:14.5px;min-height:32px}
 .choiceGroup.many{max-height:132px;overflow-y:auto;padding:2px;border:1px solid var(--tanBorder);border-radius:5px;background:rgba(246,232,205,.5)}
 .choiceGroup .chip{font-size:13px;padding:4px 9px;border-radius:5px;line-height:1.25;text-align:left}
 .choiceGroup .chip:hover{background:var(--tanHover)}
-.choiceGroup .chip.on{background:var(--greenDeep);color:var(--parchLight);border-color:var(--greenDeep);font-weight:600}
+.choiceGroup .chip.on{background:#fbf4e1;color:#1c472f;border:3px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
+.choiceGroup .chip.on:hover{background:#fff9eb}
 aside.roomy .choiceGroup .chip{font-size:14.5px;padding:5px 10px}
 dialog .choiceGroup .chip{font-size:12.5px;padding:3px 8px}
 #setupPanel .choiceGroup.many{max-height:110px}
@@ -181,7 +182,7 @@ label .choiceGroup{margin-top:3px}
 #hands{flex:0 0 auto}
 .choiceGroup.many{max-height:100px}
 .choiceGroup .chip.city{border-left:7px solid #98a6b0}.chip.city.blue{border-left-color:#3059c8}.chip.city.red{border-left-color:#b0262a}.chip.city.yellow{border-left-color:#f0bf0a}.chip.city.black{border-left-color:#2a2828}
-.choiceGroup .chip.city.on{border-left-width:7px}
+.choiceGroup .chip.city.on{border-left-width:9px}
 #actionForm{gap:8px}
 
 /* online play */
@@ -233,9 +234,11 @@ aside{background:#d5bf92;border:none;box-shadow:inset 0 0 0 1px rgba(90,65,25,.1
 aside button,aside a.btn{background:#f1e5c6;border:1px solid transparent;box-shadow:0 1px 2px rgba(70,50,15,.22)}
 aside button:hover{background:#f8efd6}
 aside button:disabled{box-shadow:none}
-aside .action.chosen,aside .primary,aside #confirm,aside #nextPhase{background:var(--big);color:var(--parchLight);border-color:transparent}
+aside .primary,aside #confirm,aside #nextPhase{background:var(--big);color:var(--parchLight);border-color:transparent}
+aside .action.chosen{background:#fbf4e1;color:#1c472f;border:3px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
 aside #nextPhase:hover,aside #confirm:hover{background:#3f5c4e}
-aside .choiceGroup .chip.on{background:var(--greenDeep);color:var(--parchLight);border-color:transparent}
+aside .choiceGroup .chip.on{background:#fbf4e1;color:#1c472f;border:3px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
+aside .choiceGroup .chip.on:hover{background:#fff9eb}
 aside select,aside input{border:1px solid rgba(90,65,25,.22);background:#f4ead0}
 aside .hand{background:#e8d8b2;border:1px solid rgba(90,65,25,.14)}
 aside .hand.active{border:2px solid #1f5a3a;box-shadow:0 0 0 3px #1f5a3a inset,0 0 8px rgba(31,90,58,.4)}
@@ -260,7 +263,7 @@ aside #undo{padding:4px 10px}
 .choiceGroup .chip.city.blue.on,aside .choiceGroup .chip.city.blue.on{border-left-color:#3059c8}
 .choiceGroup .chip.city.red.on,aside .choiceGroup .chip.city.red.on{border-left-color:#b0262a}
 .choiceGroup .chip.city.yellow.on,aside .choiceGroup .chip.city.yellow.on{border-left-color:#f0bf0a}
-.choiceGroup .chip.city.black.on,aside .choiceGroup .chip.city.black.on{border-left-color:#2a2828;box-shadow:inset 1px 0 0 rgba(255,255,255,.55),inset 8px 0 0 #2a2828}
+.choiceGroup .chip.city.black.on,aside .choiceGroup .chip.city.black.on{border-left-color:#2a2828}
 .choiceGroup .chip.city.on,aside .choiceGroup .chip.city.on{border-left-width:9px}
 /* card-draw popup: who is drawing, large and plain, above the cards */
 .fxWho{display:flex;align-items:center;justify-content:center;gap:12px;font-size:30px;font-weight:700;color:#fff8e6;text-shadow:0 2px 12px #000c,0 0 3px #000;margin-bottom:14px;letter-spacing:.02em;pointer-events:none}
@@ -491,7 +494,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #app.bm #setupPanel .choiceGroup,#app.bm #setupPanel .choiceGroup.many{display:flex;flex-direction:column;gap:4px;max-height:none;overflow:visible;border:0;padding:0;background:none}
 #app.bm #setupPanel .choiceGroup .chip{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;font-size:15px;padding:2px 10px;line-height:1.2;border-radius:9px;text-align:left;font-weight:500}
 #app.bm #setupPanel .choiceGroup .chip.on{font-weight:700}
-#app.bm #setupPanel .choiceGroup .chip.on::after{content:'✓';margin-left:auto;font-size:20px}
+#app.bm #setupPanel .choiceGroup .chip.on::after{content:'✓';margin-left:auto;font-size:18px;font-weight:800;color:#1f5a3a}
 #app.bm #setupPanel #begin{width:100%;min-height:34px;font-size:17px;font-weight:700;margin-top:10px;padding:3px 12px}
 #app.bm #setupPanel #firstHint{font-size:15px;line-height:1.4;margin-top:12px}
 #app.bm #setupPanel .detail{font-size:16px;margin:10px 0}
@@ -615,7 +618,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .wpath{text-align:left!important;display:block;width:100%;padding:10px 12px!important;font-weight:700;font-size:15px;line-height:1.25;border-radius:9px!important;background:#f7eedb!important;border:1px solid #d8c9a3!important;color:#2f2a1e!important}
 .wpath small{display:block;font-weight:400;font-size:12.5px;color:#6f6448;margin-top:3px}
 .wpath:hover{background:#efe1bd!important}
-.wpath.on{background:#2f4a36!important;border-color:#2f4a36!important;color:#fff!important}.wpath.on small{color:#d9e6dc}
+.wpath.on{background:#fff9eb!important;border:3px solid #1f5a3a!important;color:#1c472f!important;box-shadow:0 1px 3px rgba(31,90,58,.18)}.wpath.on:hover{background:#fff9eb!important}.wpath.on small{color:#355f47}
 .wnext{display:block;width:100%!important;margin-top:12px}
 .wstart{margin-top:4px}
 .wstart>button.primary{display:block;width:100%;font-size:16px;padding:11px}
@@ -682,7 +685,8 @@ html.uiScale #ring button{scale:var(--ui)}html.uiScale #app.bm #rightStrip{posit
 /* role chips: original-game roles stay parchment, added roles are tinted */
 .choiceGroup .chip.roleExtra{background:#efe0bb;border-color:#c9b27f}
 .choiceGroup .chip.roleExtra:hover{background:#e8d6a9}
-.choiceGroup .chip.roleExtra.on{background:var(--greenDeep);border-color:var(--greenDeep);color:var(--parchLight)}
+.choiceGroup .chip.roleExtra.on{background:#fbf4e1;color:#1c472f;border:3px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
+.choiceGroup .chip.roleExtra.on:hover{background:#fff9eb}
 
 @media (prefers-reduced-motion:reduce){.alert.win,.alert.win h3{animation:none!important}.alert.win h3{background-position:50% 0}}
 .alert.win.still,.alert.win.still h3{animation:none!important}.alert.win.still h3{background-position:50% 0}

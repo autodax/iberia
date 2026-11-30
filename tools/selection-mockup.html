@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iberia — Selection Border Options Mock-up</title>
+<style>
+  :root{
+    --bg:#3f574d;
+    --panel:#d5bf92;
+    --parch:#ecdcb9;
+    --parchLight:#f6e8cd;
+    --tan:#e6cf9f;
+    --btn:#f1e5c6;
+    --btnHover:#f8efd6;
+    --ink:#2e4339;
+    --inkSoft:#5c6f62;
+    --big:#3d5a4b;
+    --bigHover:#34503f;
+    --greenDeep:#2f453c;
+    --borderTan:#b39463;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--parchLight);
+    font:14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;
+    padding:14px 18px 24px;
+  }
+  .topBar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px 18px;
+    margin:0 auto 14px;
+    max-width:1660px;
+  }
+  .topBar h1{
+    margin:0;
+    font:700 20px/1.2 Georgia,serif;
+    color:#f6e8cd;
+  }
+  .topBar p{
+    margin:2px 0 0;
+    font-size:13.5px;
+    color:#d8e3da;
+  }
+  .gameLink{
+    background:var(--btn);
+    color:var(--ink);
+    text-decoration:none;
+    font-weight:600;
+    padding:6px 14px;
+    border-radius:7px;
+    border:1px solid var(--borderTan);
+    white-space:nowrap;
+  }
+  .gameLink:hover{background:var(--btnHover)}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(290px,1fr));
+    gap:14px;
+    max-width:1660px;
+    margin:0 auto;
+    align-items:start;
+  }
+  @media (max-width:1320px){
+    .grid{grid-template-columns:repeat(2,minmax(290px,1fr))}
+  }
+  @media (max-width:680px){
+    .grid{grid-template-columns:1fr}
+  }
+
+  .cardCol{
+    background:#2f453c;
+    border:1px solid rgba(246,232,205,.25);
+    border-radius:12px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+  }
+  .optHead h2{
+    margin:0;
+    font-size:16.5px;
+    color:#ffe59a;
+  }
+  .optHead p{
+    margin:3px 0 0;
+    font-size:12.5px;
+    color:#d4e0d7;
+  }
+
+  /* ---- Side Panel recreation ---- */
+  .sideMock{
+    background:#f3e6c8;
+    color:var(--ink);
+    border-radius:10px;
+    padding:12px 12px 13px;
+    box-shadow:0 2px 6px rgba(0,0,0,.24);
+  }
+  .sideMock h3{
+    margin:0 0 8px;
+    font-size:18px;
+    color:var(--ink);
+  }
+  .stepLabel{
+    font-size:14.5px;
+    font-weight:700;
+    line-height:1.25;
+    margin:11px 0 6px;
+    color:var(--ink);
+  }
+  .stepList{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+
+  button{
+    font:inherit;
+    cursor:pointer;
+  }
+  .chip{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    width:100%;
+    min-height:29px;
+    font-size:13.5px;
+    font-weight:500;
+    padding:3px 9px;
+    border-radius:9px;
+    text-align:left;
+    background:var(--btn);
+    color:var(--ink);
+    border:1.5px solid rgba(90,65,25,.24);
+    box-shadow:0 1px 2px rgba(70,50,15,.16);
+    transition:background .12s,border-color .12s,box-shadow .12s;
+  }
+  .chip:hover{background:var(--btnHover)}
+  .chip.city{border-left:8px solid #98a6b0}
+  .chip.city.blue{border-left-color:#3059c8}
+  .chip.city.red{border-left-color:#b0262a}
+  .chip.city.yellow{border-left-color:#f0bf0a}
+  .chip.city.black{border-left-color:#2a2828}
+
+  .chipCubes{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    margin-left:4px;
+  }
+  .cubeSvg{width:15px;height:15px;flex:none}
+  .chk{
+    margin-left:auto;
+    font-size:17px;
+    font-weight:800;
+    line-height:1;
+    display:none;
+    color:#1f5a3a;
+  }
+  .chip.on .chk{display:inline}
+
+  .beginBtn{
+    display:block;
+    width:100%;
+    margin-top:10px;
+    padding:6px 12px;
+    border-radius:7px;
+    font-size:15px;
+    font-weight:700;
+    background:var(--big);
+    color:var(--parchLight);
+    border:1px solid var(--greenDeep);
+  }
+  .beginBtn:hover{background:var(--bigHover)}
+
+  /* ---- Popup recreation ---- */
+  .popMock{
+    background:var(--parch);
+    color:var(--ink);
+    border:1px solid var(--borderTan);
+    border-radius:10px;
+    padding:10px 11px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    box-shadow:0 3px 10px rgba(0,0,0,.22);
+  }
+  .popSub{
+    font-size:11.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:#6b5835;
+    margin:0;
+  }
+  .popLabel{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink);
+    margin:0 0 4px;
+  }
+  .wpaths{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+  }
+  .wpath{
+    text-align:left;
+    display:block;
+    width:100%;
+    padding:7px 9px;
+    font-weight:700;
+    font-size:13px;
+    line-height:1.2;
+    border-radius:9px;
+    background:#f7eedb;
+    border:1.5px solid #d8c9a3;
+    color:#2f2a1e;
+    position:relative;
+  }
+  .wpath:hover{background:#efe1bd}
+  .wpath small{
+    display:block;
+    font-weight:400;
+    font-size:11px;
+    color:#6f6448;
+    margin-top:2px;
+  }
+  .rowWrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+  }
+  .rowWrap .chip{
+    width:auto;
+    flex:1 1 auto;
+    min-height:26px;
+    font-size:12.5px;
+    padding:3px 8px;
+    border-radius:6px;
+  }
+  .chip.roleExtra{
+    background:#efe0bb;
+    border-color:#c9b27f;
+  }
+  .chip.roleExtra:hover{background:#e8d6a9}
+
+  .cardPicker{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .miniCard{
+    font-size:12.5px;
+    line-height:16px;
+    padding:4px 9px;
+    background:#f3e6c8;
+    border:1.5px solid #8b7a5a;
+    border-left:8px solid #aaa;
+    border-radius:5px;
+    color:#2b2b22;
+    cursor:pointer;
+  }
+  .miniCard.blue{border-left-color:#3059c8}
+  .miniCard.red{border-left-color:#b0262a}
+  .miniCard.black{border-left-color:#2a2828}
+  .miniCard.yellow{border-left-color:#f0bf0a}
+  .miniCard.selected{font-weight:700}
+  .miniCard.selected::before{content:'✓ ';color:#1f5a3a;font-weight:800}
+
+  .popActions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    margin-top:2px;
+  }
+  .nextBtn{
+    background:var(--big);
+    color:var(--parchLight);
+    border:1px solid var(--greenDeep);
+    border-radius:6px;
+    padding:5px 8px;
+    font-size:13px;
+    font-weight:700;
+  }
+  .nextBtn:hover{background:var(--bigHover)}
+
+  /* =========================================================
+     THE 4 THICK GREEN BORDER OPTIONS
+     ========================================================= */
+
+  /* OPTION 1: Crisp Forest Border on light fill */
+  .opt1 .chip.on,
+  .opt1 .chip.roleExtra.on{
+    background:#fbf4e1;
+    color:#1c472f;
+    border:3px solid #1f5a3a;
+    font-weight:700;
+    box-shadow:0 1px 3px rgba(31,90,58,.18);
+  }
+  .opt1 .chip.city.on{
+    border-left-width:9px;
+    border-top:3px solid #1f5a3a;
+    border-right:3px solid #1f5a3a;
+    border-bottom:3px solid #1f5a3a;
+  }
+  .opt1 .chip.city.black.on{border-left-color:#2a2828}
+  .opt1 .chip.city.yellow.on{border-left-color:#f0bf0a}
+  .opt1 .chip.city.blue.on{border-left-color:#3059c8}
+  .opt1 .chip.city.red.on{border-left-color:#b0262a}
+  .opt1 .wpath.on{
+    background:#fff9eb;
+    color:#1c472f;
+    border:3px solid #1f5a3a;
+    box-shadow:0 1px 3px rgba(31,90,58,.18);
+  }
+  .opt1 .wpath.on small{color:#355f47}
+  .opt1 .miniCard.selected{
+    background:#fbf4e1;
+    color:#1c472f;
+    border-top:3px solid #1f5a3a;
+    border-right:3px solid #1f5a3a;
+    border-bottom:3px solid #1f5a3a;
+    border-left-width:8px;
+  }
+
+  /* OPTION 2: Thick Forest Border + Subtle Pale Mint Wash */
+  .opt2 .chip.on,
+  .opt2 .chip.roleExtra.on{
+    background:#e8f0e2;
+    color:#19442c;
+    border:3px solid #1f5a3a;
+    font-weight:700;
+  }
+  .opt2 .chip.city.on{
+    border-left-width:9px;
+    border-top:3px solid #1f5a3a;
+    border-right:3px solid #1f5a3a;
+    border-bottom:3px solid #1f5a3a;
+  }
+  .opt2 .wpath.on{
+    background:#e8f0e2;
+    color:#19442c;
+    border:3px solid #1f5a3a;
+  }
+  .opt2 .wpath.on small{color:#335d45}
+  .opt2 .miniCard.selected{
+    background:#e8f0e2;
+    color:#19442c;
+    border-top:3px solid #1f5a3a;
+    border-right:3px solid #1f5a3a;
+    border-bottom:3px solid #1f5a3a;
+    border-left-width:8px;
+  }
+
+  /* OPTION 3: Thick Emerald Border + Soft Green Halo */
+  .opt3 .chip.on,
+  .opt3 .chip.roleExtra.on{
+    background:#fdf6e4;
+    color:#194a2f;
+    border:3px solid #226b42;
+    font-weight:700;
+    box-shadow:0 0 0 2px rgba(34,107,66,.24),0 2px 5px rgba(24,72,45,.2);
+  }
+  .opt3 .chip.city.on{
+    border-left-width:9px;
+    border-top:3px solid #226b42;
+    border-right:3px solid #226b42;
+    border-bottom:3px solid #226b42;
+  }
+  .opt3 .wpath.on{
+    background:#fdf6e4;
+    color:#194a2f;
+    border:3px solid #226b42;
+    box-shadow:0 0 0 2px rgba(34,107,66,.24),0 2px 5px rgba(24,72,45,.2);
+  }
+  .opt3 .wpath.on small{color:#335f46}
+  .opt3 .miniCard.selected{
+    background:#fdf6e4;
+    color:#194a2f;
+    border-top:3px solid #226b42;
+    border-right:3px solid #226b42;
+    border-bottom:3px solid #226b42;
+    border-left-width:8px;
+    box-shadow:0 0 0 2px rgba(34,107,66,.22);
+  }
+
+  /* OPTION 4: Heavy Double-Bevel Border + White Inner Rim */
+  .opt4 .chip.on,
+  .opt4 .chip.roleExtra.on{
+    background:#fcf5e1;
+    color:#173f29;
+    border:3.5px solid #1b5234;
+    font-weight:700;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85),0 2px 4px rgba(0,0,0,.15);
+  }
+  .opt4 .chip.city.on{
+    border-left-width:9px;
+    border-top:3.5px solid #1b5234;
+    border-right:3.5px solid #1b5234;
+    border-bottom:3.5px solid #1b5234;
+  }
+  .opt4 .wpath.on{
+    background:#fcf5e1;
+    color:#173f29;
+    border:3.5px solid #1b5234;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85),0 2px 4px rgba(0,0,0,.15);
+  }
+  .opt4 .wpath.on small{color:#325c44}
+  .opt4 .miniCard.selected{
+    background:#fcf5e1;
+    color:#173f29;
+    border-top:3.5px solid #1b5234;
+    border-right:3.5px solid #1b5234;
+    border-bottom:3.5px solid #1b5234;
+    border-left-width:8px;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);
+  }
+</style>
+</head>
+<body>
+<div class="topBar">
+  <div>
+    <h1>Thick Green Border Selection — 4 Options</h1>
+    <p>Click any item below to preview how selected buttons &amp; cards look across the side panel and pop-ups (submit buttons like “4. Begin game” stay solid green).</p>
+  </div>
+  <a class="gameLink" href="/game">Open Live Game →</a>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const CUBE_SVG = {
+  yellow: '<svg class="cubeSvg" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,2 18,6 10,10 2,6" fill="#ffd93a" stroke="#7d5c00" stroke-width="1"/><polygon points="2,6 10,10 10,18 2,14" fill="#e6b000" stroke="#7d5c00" stroke-width="1"/><polygon points="18,6 10,10 10,18 18,14" fill="#c79100" stroke="#7d5c00" stroke-width="1"/></svg>',
+  black: '<svg class="cubeSvg" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,2 18,6 10,10 2,6" fill="#555" stroke="#181818" stroke-width="1"/><polygon points="2,6 10,10 10,18 2,14" fill="#323232" stroke="#181818" stroke-width="1"/><polygon points="18,6 10,10 10,18 18,14" fill="#1e1e1e" stroke="#181818" stroke-width="1"/></svg>'
+};
+
+const OPTIONS = [
+  {
+    id: 'opt1',
+    title: 'Option 1: Crisp Forest Border',
+    desc: 'Pure 3px forest-green border on bright ivory parchment. Keeps city stripes & cubes crisp.'
+  },
+  {
+    id: 'opt2',
+    title: 'Option 2: Border + Subtle Mint Tint',
+    desc: '3px forest-green border with a very soft sage-mint fill so chosen items read at a glance.'
+  },
+  {
+    id: 'opt3',
+    title: 'Option 3: Emerald Border + Warm Halo',
+    desc: '3px emerald-green border with a soft green outer glow that lifts the active pick.'
+  },
+  {
+    id: 'opt4',
+    title: 'Option 4: Heavy Double-Bevel Border',
+    desc: '3.5px deep-green border with a crisp white inner rim matching the token bevel look.'
+  }
+];
+
+function makeOptionCard(opt) {
+  const col = document.createElement('section');
+  col.className = 'cardCol ' + opt.id;
+  col.innerHTML = `
+    <div class="optHead">
+      <h2>${opt.title}</h2>
+      <p>${opt.desc}</p>
+    </div>
+
+    <!-- Side panel: Starting choices -->
+    <div class="sideMock">
+      <h3>Starting choices</h3>
+
+      <div class="stepLabel">1. Time Traveler: pick a starting city</div>
+      <div class="stepList" data-group="s1">
+        <button type="button" class="chip city black">Cádiz<span class="chk">✓</span></button>
+        <button type="button" class="chip city yellow">Girona<span class="chk">✓</span></button>
+        <button type="button" class="chip city yellow on">Cuenca <span class="chipCubes">${CUBE_SVG.yellow}</span><span class="chk">✓</span></button>
+      </div>
+
+      <div class="stepLabel">2. Rural Doctor: pick a starting city</div>
+      <div class="stepList" data-group="s2">
+        <button type="button" class="chip city black">Gibraltar<span class="chk">✓</span></button>
+        <button type="button" class="chip city blue">Albufeira<span class="chk">✓</span></button>
+        <button type="button" class="chip city black on">Ciudad Real <span class="chipCubes">${CUBE_SVG.black}${CUBE_SVG.black}</span><span class="chk">✓</span></button>
+        <button type="button" class="chip city black">Almería <span class="chipCubes">${CUBE_SVG.black}${CUBE_SVG.black}</span><span class="chk">✓</span></button>
+      </div>
+
+      <div class="stepLabel">3. Who goes first?</div>
+      <div class="stepList" data-group="s3">
+        <button type="button" class="chip on">Time Traveler · Cádiz –1104<span class="chk">✓</span></button>
+        <button type="button" class="chip">Rural Doctor · Albufeira 750<span class="chk">✓</span></button>
+      </div>
+
+      <button type="button" class="beginBtn">4. Begin game</button>
+    </div>
+
+    <!-- Pop-ups: Wizard & Event card picker -->
+    <div class="popMock">
+      <div class="popSub">Pop-ups (New Game &amp; Events)</div>
+
+      <div>
+        <div class="popLabel">How do you want to play?</div>
+        <div class="wpaths" data-group="wpath">
+          <button type="button" class="wpath on">This device only<small>Pass the screen around</small></button>
+          <button type="button" class="wpath">Host online game<small>Open a room &amp; share code</small></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="popLabel">Roles &amp; Epidemics</div>
+        <div class="rowWrap" data-group="roles">
+          <button type="button" class="chip">Sailor<span class="chk">✓</span></button>
+          <button type="button" class="chip on">Nurse<span class="chk">✓</span></button>
+          <button type="button" class="chip roleExtra">Civil Engineer<span class="chk">✓</span></button>
+          <button type="button" class="chip roleExtra">Time Traveler<span class="chk">✓</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="popLabel">Telegraph Message: City cards</div>
+        <div class="cardPicker" data-multi="2">
+          <button type="button" class="miniCard red selected">Madrid</button>
+          <button type="button" class="miniCard blue">Lisboa</button>
+          <button type="button" class="miniCard black selected">Sevilla</button>
+          <button type="button" class="miniCard yellow">Valencia</button>
+        </div>
+      </div>
+
+      <div class="popActions">
+        <button type="button" class="nextBtn">Next →</button>
+        <button type="button" class="nextBtn">Play Event</button>
+      </div>
+    </div>
+  `;
+
+  col.querySelectorAll('[data-group]').forEach(grp => {
+    grp.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      grp.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+
+  col.querySelectorAll('.cardPicker').forEach(pk => {
+    pk.addEventListener('click', e => {
+      const btn = e.target.closest('.miniCard');
+      if (!btn) return;
+      btn.classList.toggle('selected');
+    });
+  });
+
+  return col;
+}
+
+const grid = document.getElementById('grid');
+OPTIONS.forEach(o => grid.appendChild(makeOptionCard(o)));
+</script>
+</body>
+</html>
