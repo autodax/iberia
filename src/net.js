@@ -156,7 +156,7 @@ function createNet(cfg){
   }
   function dropConn(p){
     p.connected=false;const c=p.conn;p.conn=null;if(c){c.onclose=null;try{c.close()}catch(e){}}
-    for(const [id,a] of asks)if(a.owner===p.id){asks.delete(id);finishAsk(a,false)}
+    for(const [id,a] of asks)if(a.owner===p.id){asks.delete(id);finishAsk(a,a.fallback!==undefined?a.fallback:false)}
     broadcastLobby();
   }
   function refuse(conn,reason){send(conn,{t:'refuse',reason});setTimeout(()=>{try{conn.close()}catch(e){}},300)}
@@ -175,7 +175,7 @@ function createNet(cfg){
       case 'bye':{ // a guest who leaves on purpose gives up their seats and their place in the room
         for(let i=0;i<lobby.seats.length;i++)if(lobby.seats[i]===p.id)lobby.seats[i]=null;
         people.delete(p.id);conn.onclose=null;p.conn=null;try{conn.close()}catch(e){}
-        for(const [id,a] of asks)if(a.owner===p.id){asks.delete(id);finishAsk(a,false)}
+        for(const [id,a] of asks)if(a.owner===p.id){asks.delete(id);finishAsk(a,a.fallback!==undefined?a.fallback:false)}
         return broadcastLobby();
       }
       case 'cmd':{
@@ -185,8 +185,10 @@ function createNet(cfg){
       case 'rewind':return hostRewind(p.id,m.idx,m.line).then(r=>send(conn,r.ok?{t:'ack',cid:m.cid,ok:true}:{t:'ack',cid:m.cid,ok:false,error:r.error}));
       case 'undo':return hostUndo(p.id).then(r=>send(conn,r.ok?{t:'ack',cid:m.cid,ok:true}:{t:'ack',cid:m.cid,ok:false,error:r.error}));
       case 'ask':return hostAsk(p.id,m.seat,m.q).then(ok=>send(conn,{t:'askresult',id:m.id,ok}));
+      case 'choose':return hostChoose(p.id,m.seat,m.spec).then(val=>send(conn,{t:'chooseresult',id:m.id,val}));
       case 'hint':broadcast({t:'hint',h:m.h},p.id);try{H.onHint&&H.onHint(m.h)}catch(e){console.error(e)}return;   // a live heads-up from the player who is still deciding
       case 'answer':{const a=asks.get(m.id);if(a&&a.owner===p.id){asks.delete(m.id);finishAsk(a,!!m.ok)}return}
+      case 'chooseanswer':{const a=asks.get(m.id);if(a&&a.owner===p.id){asks.delete(m.id);const v=m.val!=null&&Array.isArray(a.options)&&a.options.includes(m.val)?m.val:null;finishAsk(a,v)}return}
     }
   }
   function uniqueName(name,selfId){let n=name,k=2;while([...people.values()].some(p=>p.id!==selfId&&p.name===n))n=name.slice(0,17)+' '+(k++);return n}
@@ -324,6 +326,22 @@ function createNet(cfg){
       asks.set(id,a);send(ownerP.conn,{t:'ask',id,q:String(text)});
     });
   }
+  function hostChoose(requesterId,seat,spec){
+    return new Promise(resolve=>{
+      if(!Number.isInteger(seat)||seat<0||seat>=lobby.seats.length||!spec||!Array.isArray(spec.options)||!spec.options.length)return resolve(null);
+      const owner=lobby.seats[seat];
+      const ownerP=owner!=null?people.get(owner):null;
+      if(!ownerP||!ownerP.connected)return resolve(null);
+      const clean={title:String(spec.title||''),options:spec.options.slice(),labels:Array.isArray(spec.labels)?spec.labels.slice():spec.options.slice(),noCancel:!!spec.noCancel,card:spec.card||null,edgeFrom:spec.edgeFrom||null,nurse:!!spec.nurse};
+      const target=ownerP.id;
+      if(target===NET_HOST_ID){
+        if(!H.choose)return resolve(null);
+        return Promise.resolve(H.choose(clean)).then(v=>resolve(v!=null&&clean.options.includes(v)?v:null),()=>resolve(null));
+      }
+      const id='c'+(++askCounter),a={owner:target,resolve,fallback:null,options:clean.options,timer:setTimeout(()=>{asks.delete(id);resolve(null)},NET_ASK_TIMEOUT)};
+      asks.set(id,a);send(ownerP.conn,{t:'choose',id,spec:clean});
+    });
+  }
 
   /* ---------- guest ---------- */
   net.join=async function(code,name){
@@ -360,6 +378,8 @@ function createNet(cfg){
       case 'hint':try{H.onHint&&H.onHint(m.h)}catch(e){console.error(e)}return;
       case 'ask':Promise.resolve(H.ask(m.q)).catch(()=>false).then(ok=>{if(guestConn)send(guestConn,{t:'answer',id:m.id,ok:!!ok})});return;
       case 'askresult':{const a=asks.get(m.id);if(a){asks.delete(m.id);finishAsk(a,!!m.ok)}return}
+      case 'choose':(H.choose?Promise.resolve(H.choose(m.spec)).catch(()=>null):Promise.resolve(null)).then(val=>{if(guestConn)send(guestConn,{t:'chooseanswer',id:m.id,val:val==null?null:val})});return;
+      case 'chooseresult':{const a=asks.get(m.id);if(a){asks.delete(m.id);finishAsk(a,m.val==null?null:m.val)}return}
     }
   }
   function guestApplied(m){
@@ -376,7 +396,7 @@ function createNet(cfg){
   }
   function guestLost(){
     for(const [cid,p] of pending){clearTimeout(p.timer);p.resolve({ok:false,error:'Connection lost'})}pending.clear();
-    for(const [id,a] of asks){asks.delete(id);finishAsk(a,false)}
+    for(const [id,a] of asks){asks.delete(id);finishAsk(a,a.fallback!==undefined?a.fallback:false)}
     if(leaving||fatal||!net.active||net.isHost||net.status!=='connected'||reconnecting)return;
     reconnecting=true;net.status='reconnecting';emit();
     const g=gen;
@@ -416,6 +436,15 @@ function createNet(cfg){
     return new Promise(resolve=>{
       const id='q'+(++askCounter),a={owner:'host',resolve,timer:setTimeout(()=>{asks.delete(id);resolve(false)},NET_ASK_TIMEOUT+5000)};
       asks.set(id,a);send(guestConn,{t:'ask',id,seat,q:String(text)});
+    });
+  };
+  net.chooseSeat=function(seat,spec){
+    if(!net.active)return H.choose?Promise.resolve(H.choose(spec)):Promise.resolve(null);
+    if(net.isHost)return hostChoose(NET_HOST_ID,seat,spec);
+    if(!guestConn)return Promise.resolve(null);
+    return new Promise(resolve=>{
+      const id='q'+(++askCounter),a={owner:'host',resolve,fallback:null,timer:setTimeout(()=>{asks.delete(id);resolve(null)},NET_ASK_TIMEOUT+5000)};
+      asks.set(id,a);send(guestConn,{t:'choose',id,seat,spec});
     });
   };
 

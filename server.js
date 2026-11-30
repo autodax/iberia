@@ -86,7 +86,7 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/' || pathname === '/index.html') {
     const showMockup = parsedUrl.searchParams.get('view') === 'mockup';
-    sendFile(res, path.join(ROOT, showMockup ? 'rail-mockup.html' : 'index.html'), isHead);
+    sendFile(res, path.join(ROOT, showMockup ? path.join('tools', 'rail-mockup.html') : 'index.html'), isHead);
     return;
   }
 
@@ -95,8 +95,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (pathname === '/rail-mockup.html' || pathname === '/mockup') {
-    sendFile(res, path.join(ROOT, 'rail-mockup.html'), isHead);
+  if (pathname === '/rail-mockup.html' || pathname === '/mockup' || pathname === '/tools/rail-mockup.html') {
+    sendFile(res, path.join(ROOT, 'tools', 'rail-mockup.html'), isHead);
     return;
   }
 

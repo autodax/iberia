@@ -480,7 +480,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #choiceDialog,#pawnPanel{touch-action:none}#choiceDialog:not(.mapPick) h2,#choiceDialog.mapPick,#pawnPanel{cursor:move}#choiceDialog button,#pawnPanel button{cursor:pointer}
 .winGrip{position:absolute;top:-11px;right:-11px;width:22px;height:22px;border-radius:50%;background:#f6ecd4;border:2px solid #555;color:#444;font-size:13px;line-height:18px;text-align:center;cursor:grab;z-index:3;user-select:none;touch-action:none}#choiceDialog{overflow:visible}
 #eventDialog.sideDialog{max-height:60vh;overflow:visible;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.4)}#eventDialog.sideDialog #eventForm{max-height:calc(60vh - 90px);overflow:auto}
-#choiceDialog,#pawnPanel,#eventDialog{cursor:grab}#choiceDialog:active,#pawnPanel:active,#eventDialog:active{cursor:grabbing}#choiceDialog button,#pawnPanel button,#eventDialog button,#eventDialog select,#eventDialog input{cursor:pointer}
+#choiceDialog,#pawnPanel,#eventDialog,#discardDialog{cursor:grab}#choiceDialog:active,#pawnPanel:active,#eventDialog:active,#discardDialog:active{cursor:grabbing}#choiceDialog button,#pawnPanel button,#eventDialog button,#eventDialog select,#eventDialog input{cursor:pointer}
 .cubeRow{display:flex;gap:8px;flex-wrap:wrap}.cubeBtn{position:relative;width:46px;height:46px;padding:4px;border-radius:10px;background:#fff8;border:2px solid #777}.cubeBtn img{width:100%;height:100%;object-fit:contain;pointer-events:none}.cubeBtn b{position:absolute;right:-4px;bottom:-4px;background:#f6ecd4;border:1px solid #555;border-radius:9px;font-size:11px;padding:0 4px}
 .cubeChips{display:flex;flex-wrap:wrap;gap:5px}.cubeChips .chip{display:inline-flex;align-items:center;gap:3px;background:#fff8;border:1px solid #777;border-radius:12px;padding:1px 7px 1px 3px;font-size:12px}.cubeChips .chip img{width:18px;height:18px}
 #choiceOptions .cubeBtn{flex:0 0 auto!important;width:52px;height:52px}
@@ -523,8 +523,15 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .alert.cure{max-width:none;box-sizing:border-box}
 .alert.cure h3{text-transform:none;letter-spacing:.02em;text-align:center;margin-left:auto;margin-right:auto}
 
-/* larger text in the Menu, Log and Online windows */
-#menu,#logDialog,#onlineDialog{font-size:16px}#menu p,#logDialog p,#onlineDialog p{font-size:15px}#menu h3,#logDialog h3,#onlineDialog h3{font-size:16.5px}#menu button,#logDialog button,#onlineDialog button,#menu input,#onlineDialog input,#menu select,#menu label,#onlineDialog label{font-size:15px}#logContent{font-size:15px}
+/* larger text in the Menu, Log, Discard and Online windows */
+#menu,#logDialog,#discardDialog,#onlineDialog{font-size:16px}#menu p,#logDialog p,#discardDialog p,#onlineDialog p{font-size:15px}#menu h3,#logDialog h3,#discardDialog h3,#onlineDialog h3{font-size:16.5px}#menu button,#logDialog button,#discardDialog button,#onlineDialog button,#menu input,#onlineDialog input,#menu select,#menu label,#onlineDialog label{font-size:15px}#logContent,#discardContent{font-size:15px}
+#discardDialog{width:min(420px,92vw);user-select:none}#discardDialog h2,#discardDialog .discardSub{touch-action:none}#discardContent .discardSub{margin:0 0 8px;font-size:13.5px;color:#5a4b30}
+.discardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;cursor:default}
+.discardRow{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:6px;background:#fffaf0;border:1px solid #d8c69e}
+.discardRow .dNum{min-width:24px;font-size:12.5px;font-weight:700;color:#7a6946;text-align:right}
+.discardRow .dDot{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.28)}
+.discardRow .dName{font-weight:600;color:#2b2418;flex:1}
+.discardRow .dMeta{font-size:13px;color:#6a5a3c;white-space:nowrap}
 
 /* cards that can't be used for the current action slide out of the way */
 #app.bm button.card.thumb.gone{height:calc(var(--aw,168px)*1.43);margin-top:calc(var(--aw,168px)*-1.07);margin-bottom:calc(var(--aw,168px)*-.36);visibility:hidden;pointer-events:none;box-shadow:none}

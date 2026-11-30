@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Railroad Landing &amp; Roll-Out Mock-Up · Iberia</title>
+  <style>
+    :root {
+      --bg: #aaa474;
+      --green: #2f5d46;
+      --greenHover: #244a37;
+      --greenDeep: #1d4f33;
+      --amber: #8a4b16;
+      --amberActive: #834414;
+      --parch: #ecdcb9;
+      --parchLight: #f6e8cd;
+      --tan: #e6cf9f;
+      --tanHover: #dcc08a;
+      --tanBorder: #b39463;
+      --ink: #2e4339;
+      --inkSoft: #5c6f62;
+      --warn: #a6341e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font: 13.5px/1.35 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    button, select, input { font: inherit; color: inherit; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--tanBorder);
+      background: var(--parchLight);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-weight: 600;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    button:hover { background: var(--tan); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button.primary {
+      background: var(--green);
+      color: var(--parchLight);
+      border-color: var(--greenDeep);
+    }
+    button.primary:hover { background: var(--greenHover); }
+    button.activeChip {
+      background: var(--amberActive);
+      color: #fff8eb;
+      border-color: #63310b;
+    }
+    button.activeGreen {
+      background: var(--green);
+      color: #fff8eb;
+      border-color: var(--greenDeep);
+    }
+    a.navBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      border: 1px solid var(--tanBorder);
+      background: var(--parchLight);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    a.navBtn:hover { background: var(--tan); }
+
+    .layout {
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 336px;
+      gap: 8px;
+      padding: 8px;
+    }
+    .stageCard {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--parch);
+      border: 1px solid var(--tanBorder);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    }
+    .stageHeader {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--parchLight);
+      border-bottom: 1px solid var(--tanBorder);
+    }
+    .stageTitle {
+      font-size: 15px;
+      font-weight: 700;
+      color: #2c2416;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stageControls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+    .segGroup {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .segGroup button {
+      padding: 5px 11px;
+      font-size: 13px;
+    }
+    .boardWrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      background: #2f453c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #board {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hudPill {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: rgba(246, 232, 205, 0.94);
+      border: 1px solid var(--tanBorder);
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      font-size: 12.5px;
+      color: #2d2417;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .phaseBadge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: var(--green);
+    }
+    .phaseBadge.fly { background: #a85413; }
+    .phaseBadge.hold { background: #7e1d14; }
+    .phaseBadge.roll { background: #2f5d46; }
+    .phaseBadge.done { background: #54645c; }
+    .hudMetric b { color: #6e350d; }
+
+    .sidebar {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--parch);
+      border: 1px solid var(--tanBorder);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    }
+    .sideScroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panelCard {
+      background: var(--parchLight);
+      border: 1px solid var(--tanBorder);
+      border-radius: 7px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .panelHead {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--inkSoft);
+    }
+    .btnRow3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .btnRow4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .checkRow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .checkLabel {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkLabel input { accent-color: #235ec4; cursor: pointer; }
+
+    .scrubberWrap {
+      position: relative;
+      padding-top: 16px;
+    }
+    .zeroTick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .zeroTick span {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #a62614;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .zeroTick i {
+      display: block;
+      width: 2px;
+      height: 11px;
+      background: #a62614;
+      border-radius: 1px;
+      margin-top: 1px;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: #834414;
+      cursor: pointer;
+    }
+    .stepChips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .stepChips button {
+      padding: 3px 7px;
+      font-size: 11.5px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    select.routeSelect, select.curveSelect {
+      width: 100%;
+      background: #fff9ec;
+      border: 1px solid var(--tanBorder);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .sliderBlock {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sliderTop {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .sliderVal {
+      color: #834414;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .sliderNote {
+      font-size: 11px;
+      color: var(--inkSoft);
+      line-height: 1.3;
+    }
+    .inlineSelectRow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .sideFooter {
+      flex: none;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 7px;
+      padding: 9px 10px;
+      background: var(--parchLight);
+      border-top: 1px solid var(--tanBorder);
+    }
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(280px, 1fr) auto;
+      }
+      .sidebar { max-height: 48vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <section class="stageCard">
+      <header class="stageHeader">
+        <div class="stageTitle">Railroad Landing &amp; Roll-Out Mock-Up</div>
+        <div class="stageControls">
+          <div class="segGroup" role="group" aria-label="Board zoom">
+            <button id="viewZoom" type="button" class="activeChip">Zoomed route</button>
+            <button id="viewFull" type="button">Full board</button>
+          </div>
+          <a class="navBtn" href="/">← Back to game</a>
+        </div>
+      </header>
+      <div class="boardWrap">
+        <svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="7.9 8.3 1511.9 1066.5" preserveAspectRatio="xMidYMid meet">
+          <defs id="boardDefs"></defs>
+          <image id="boardImage" href="/assets/board.jpeg" width="3910" height="2760" transform="matrix(0.3869826 -0.0003860 0.0003860 0.3869826 6.782 8.266)"/>
+          <g id="supplyPreview"></g>
+          <g id="guideLayer"></g>
+          <g id="animLayer"></g>
+          <g id="pawnLayer"></g>
+        </svg>
+        <div class="hudPill" id="hudPill">
+          <span class="phaseBadge fly" id="hudPhase">FLY-IN</span>
+          <span class="hudMetric">Time: <b id="hudTime">-1000 ms</b></span>
+          <span class="hudMetric">Morph: <b id="hudMorph">0%</b></span>
+          <span class="hudMetric">Track span: <b id="hudSpan">43 / 145 px</b></span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sideScroll">
+        <section class="panelCard">
+          <div class="panelHead">Playback</div>
+          <div class="btnRow3">
+            <button id="playBtn" type="button" class="primary">❚❚ Pause</button>
+            <button id="replayBtn" type="button">↺ Replay</button>
+            <button id="blinkBtn" type="button">Blink 0 ms</button>
+          </div>
+          <div class="btnRow4" id="speedRow">
+            <button type="button" data-speed="1" class="activeChip">1×</button>
+            <button type="button" data-speed="0.5">0.5×</button>
+            <button type="button" data-speed="0.25">0.25×</button>
+            <button type="button" data-speed="0.1">0.1×</button>
+          </div>
+          <div class="checkRow">
+            <label class="checkLabel"><input id="loopChk" type="checkbox" checked>Loop playback</label>
+            <label class="checkLabel"><input id="soundChk" type="checkbox" checked>Hammer sound</label>
+          </div>
+        </section>
+
+        <section class="panelCard">
+          <div class="panelHead">Timeline scrubber (0 ms = touchdown)</div>
+          <div class="scrubberWrap">
+            <div class="zeroTick" id="zeroTick"><span>0 ms</span><i></i></div>
+            <input id="scrubber" type="range" min="-1000" max="800" step="1" value="-1000">
+          </div>
+          <div class="stepChips">
+            <button id="stepBack" type="button">◀ -16 ms</button>
+            <button type="button" data-jump="-16">-16</button>
+            <button type="button" data-jump="0" id="jumpZero">0 ms</button>
+            <button type="button" data-jump="16">+16</button>
+            <button type="button" data-jump="48">+48</button>
+            <button id="stepFwd" type="button">+16 ms ▶</button>
+          </div>
+        </section>
+
+        <section class="panelCard">
+          <div class="panelHead">Route &amp; alignment guide</div>
+          <select id="routeSelect" class="routeSelect"></select>
+          <div class="inlineSelectRow">
+            <div>
+              <div class="sliderNote" style="margin-bottom:3px">Roll-out origin</div>
+              <select id="startMode" class="curveSelect">
+                <option value="pawn" selected>Pawn's city</option>
+                <option value="rev">Other city (reverse)</option>
+                <option value="mid">Midpoint outward</option>
+              </select>
+            </div>
+            <div>
+              <div class="sliderNote" style="margin-bottom:3px">Arrival / roll-out curves</div>
+              <select id="flyEase" class="curveSelect" title="Flight arrival curve">
+                <option value="easeout" selected>Flight: easeout</option>
+                <option value="smooth">Flight: smooth</option>
+                <option value="linear">Flight: linear</option>
+              </select>
+            </div>
+          </div>
+          <div class="checkRow">
+            <label class="checkLabel"><input id="guideChk" type="checkbox">Show finished track faintly underneath</label>
+            <label class="checkLabel"><input id="pawnChk" type="checkbox" checked>Show pawn</label>
+          </div>
+          <div class="sliderNote" id="routeNote"></div>
+        </section>
+
+        <section class="panelCard">
+          <div class="panelHead">Size &amp; handoff tuning</div>
+
+          <div class="sliderBlock">
+            <div class="sliderTop">
+              <span>Supply scale</span>
+              <span class="sliderVal" id="valScale">1.60×</span>
+            </div>
+            <input id="slScale" type="range" min="0.50" max="2.40" step="0.05" value="1.60">
+            <div class="sliderNote" id="noteScale">Morphs from 1.60× supply size to exact 11.0 px track ties at touchdown</div>
+          </div>
+
+          <div class="sliderBlock">
+            <div class="sliderTop">
+              <span>Arc lift</span>
+              <span class="sliderVal" id="valLift">0.80×</span>
+            </div>
+            <input id="slLift" type="range" min="0.00" max="1.50" step="0.05" value="0.80">
+          </div>
+
+          <div class="sliderBlock">
+            <div class="sliderTop">
+              <span>Morph ties</span>
+              <span class="sliderVal" id="valTies">6 ties</span>
+            </div>
+            <input id="slTies" type="range" min="3" max="8" step="1" value="6">
+          </div>
+
+          <div class="inlineSelectRow">
+            <div>
+              <div class="sliderNote" style="margin-bottom:3px">Morph tie spread</div>
+              <select id="morphCurve" class="curveSelect">
+                <option value="linear" selected>linear</option>
+                <option value="easeout">easeout</option>
+                <option value="smooth">smooth</option>
+              </select>
+            </div>
+            <div>
+              <div class="sliderNote" style="margin-bottom:3px">Roll-out curve</div>
+              <select id="rollEase" class="curveSelect">
+                <option value="linear" selected>linear</option>
+                <option value="easeout">easeout</option>
+                <option value="smooth">smooth</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sliderBlock">
+            <div class="sliderTop">
+              <span>Flight duration</span>
+              <span class="sliderVal" id="valFlyDur">1000 ms</span>
+            </div>
+            <input id="slFlyDur" type="range" min="200" max="2000" step="20" value="1000">
+          </div>
+
+          <div class="sliderBlock">
+            <div class="sliderTop">
+              <span>Roll-out duration</span>
+              <span class="sliderVal" id="valRollDur">800 ms</span>
+            </div>
+            <input id="slRollDur" type="range" min="200" max="2000" step="20" value="800">
+          </div>
+
+          <div class="sliderBlock">
+            <div class="sliderTop">
+              <span>Touchdown hold before roll-out</span>
+              <span class="sliderVal" id="valHold">0 ms</span>
+            </div>
+            <input id="slHold" type="range" min="0" max="400" step="10" value="0">
+          </div>
+
+          <div class="sliderBlock">
+            <div class="sliderTop">
+              <span>Crossfade overlap (0 = instant swap)</span>
+              <span class="sliderVal" id="valCross">0 ms</span>
+            </div>
+            <input id="slCross" type="range" min="0" max="200" step="5" value="0">
+          </div>
+        </section>
+      </div>
+
+      <footer class="sideFooter">
+        <button id="resetBtn" type="button">Reset to current</button>
+        <button id="copyBtn" type="button" class="primary">Copy tuned values</button>
+      </footer>
+    </aside>
+  </div>
+
+  <script src="/src/map.js"></script>
+  <script>
+    const NS = 'http://www.w3.org/2000/svg';
+    const $ = id => document.getElementById(id);
+    const BOARD_FIT = [7.9, 8.3, 1511.9, 1066.5];
+
+    const C = {};
+    for (const c of MAP.cities) C[c.id] = c;
+    const edgeKey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+
+    function svg(tag, attrs, parent) {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+
+    // Exact curve & snap definitions from src/ui.js
+    const CURVE = {
+      'c27|c25': -14, 'c28|c27': -11, 'c31|c28': -14, 'c37|c22': 16,
+      'c35|c46': 29, 'c45|c47': 19, 'c12|c14': 24, 'c15|c16': -6,
+      'c31|c32': -6, 'c24|c25': 15
+    };
+    const RAIL_SNAP = {
+      "c5|c9": [132, 582.5, 99.3], "c11|c9": [148, 822.5, 68.2], "c0|c1": [153.3, 196.3, 89.4],
+      "c1|c2": [139.2, 270.0, 108.0], "c2|c5": [137.5, 375.3, 82.0], "c41|c42": [346.0, 894.3, 172.4],
+      "c42|c44": [376.5, 936.8, 106.5], "c14|c15": [627.7, 168.1, 18.5], "c15|c16": [719.2, 167.0, -21.8],
+      "c16|c17": [775.5, 194.0, 84.8], "c17|c23": [839.7, 277.2, 31.2], "c1|c3": [219.7, 258.3, 23.9],
+      "c13|c3": [356.4, 279.5, 172.2], "c12|c13": [422.0, 206.4, -93.8], "c2|c3": [209.4, 307.6, -8.7],
+      "c2|c4": [190.6, 350.6, 29.7], "c4|c5": [199.7, 415.1, 155.2], "c4|c6": [334.0, 427.5, 27.0],
+      "c13|c6": [421.3, 367.1, -87.9], "c7|c9": [163.0, 640.7, 127.5], "c10|c9": [154.7, 742.5, 10.6],
+      "c10|c38": [257.4, 734.5, 155.0], "c38|c8": [326.8, 679.6, -54.9], "c20|c6": [460.9, 426.5, -43.3],
+      "c14|c20": [544.9, 272.0, -70.5], "c19|c20": [552.4, 345.2, -41.1], "c18|c19": [646.7, 295.5, -12.1],
+      "c15|c18": [681.9, 236.0, -105.9], "c17|c18": [738.4, 263.3, -25.3], "c18|c26": [774.4, 333.1, 31.5],
+      "c23|c26": [873.5, 347.9, -58.7], "c19|c21": [640.3, 350.1, 45.5], "c21|c26": [768.5, 388.4, -4.4],
+      "c22|c30": [668.7, 552.0, 16.8], "c29|c30": [784.9, 556.5, -19.8], "c26|c29": [841.2, 462.5, -81.8],
+      "c22|c26": [724.3, 455.1, -29.6], "c22|c37": [607.1, 614.2, -82.7], "c36|c37": [537.8, 643.5, 54.8],
+      "c37|c38": [437.1, 706.8, 176.0], "c10|c41": [258.0, 826.1, 58.7], "c38|c39": [398.1, 770.3, 28.9],
+      "c39|c42": [442.5, 856.6, 149.7], "c37|c39": [536.6, 761.3, 121.5], "c39|c40": [552.5, 813.3, -13.3],
+      "c40|c43": [615.9, 841.4, 76.0], "c43|c45": [575.7, 922.2, 140.7], "c39|c45": [512.9, 893.9, -103.9],
+      "c42|c45": [457.0, 928.4, 28.0], "c43|c46": [667.1, 914.7, -142.1], "c33|c40": [686.6, 748.2, -33.5],
+      "c30|c33": [751.9, 635.2, -101.4], "c30|c31": [817.4, 607.1, 22.6], "c31|c33": [831.0, 667.7, 157.1],
+      "c33|c37": [670.0, 696.8, 179.5], "c33|c35": [802.0, 776.7, 64.7], "c35|c46": [758.7, 880.2, 142.3],
+      "c34|c35": [858.5, 811.5, 118.3], "c31|c34": [890.7, 700.4, -87.2], "c28|c31": [935.6, 538.0, -60.7],
+      "c27|c28": [1059.9, 423.6, -16.4], "c25|c27": [1151.2, 369.4, -51.6], "c26|c27": [990.6, 397.2, 6.1],
+      "c28|c29": [912.9, 496.3, 151.4], "c5|c7": [183.8, 496.9, 53.6], "c6|c8": [385.5, 555.1, 109.1],
+      "c22|c6": [505.3, 499.1, -161.3], "c7|c8": [287.6, 598.2, 34.6], "c36|c8": [426.9, 618.1, 161.5],
+      "c20|c22": [549.2, 455.8, 57.1], "c22|c36": [550.5, 560.0, 146.4], "c45|c46": [619.5, 954.2, -1.4],
+      "c12|c14": [499, 179.6, 0]
+    };
+    const RAIL_TRACK_SNAP = { ...RAIL_SNAP, "c12|c14": [499, 183.5, 0], "c11|c41": [237, 902.5, -8.7] };
+    delete RAIL_TRACK_SNAP["c14|c15"];
+    const RAIL_CUBIC_CTRL = { "c22|c37": [618, 572, 609, 660] };
+
+    function curveH(p, q) {
+      let h = CURVE[p + '|' + q];
+      if (h != null) return h;
+      h = CURVE[q + '|' + p];
+      return h == null ? 0 : -h;
+    }
+    function edgeCtrl(p, q) {
+      const A = C[p], B = C[q], d = Math.hypot(B.x - A.x, B.y - A.y) || 1, h = curveH(p, q);
+      return [(A.x + B.x) / 2 - (B.y - A.y) / d * 2 * h, (A.y + B.y) / 2 + (B.x - A.x) / d * 2 * h];
+    }
+    function railEdgeCtrl(p, q) {
+      const A = C[p], B = C[q], s = RAIL_TRACK_SNAP[edgeKey(p, q)];
+      if (s) return [2 * s[0] - (A.x + B.x) / 2, 2 * s[1] - (A.y + B.y) / 2];
+      return edgeCtrl(p, q);
+    }
+    function railEdgePt(p, q, u) {
+      const A = C[p], B = C[q];
+      const cub = RAIL_CUBIC_CTRL[p + '|' + q] || (RAIL_CUBIC_CTRL[q + '|' + p]
+        ? [RAIL_CUBIC_CTRL[q + '|' + p][2], RAIL_CUBIC_CTRL[q + '|' + p][3], RAIL_CUBIC_CTRL[q + '|' + p][0], RAIL_CUBIC_CTRL[q + '|' + p][1]]
+        : null);
+      if (cub) {
+        const v = 1 - u;
+        return [
+          v * v * v * A.x + 3 * v * v * u * cub[0] + 3 * v * u * u * cub[2] + u * u * u * B.x,
+          v * v * v * A.y + 3 * v * v * u * cub[1] + 3 * v * u * u * cub[3] + u * u * u * B.y
+        ];
+      }
+      const [cx, cy] = railEdgeCtrl(p, q), a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+      return [a * A.x + b * cx + c * B.x, a * A.y + b * cy + c * B.y];
+    }
+    function railEdgeGeom(k) {
+      const [a, b] = k.split('|');
+      if (!C[a] || !C[b]) return null;
+      const M = 160, pts = [], cum = [0];
+      for (let i = 0; i <= M; i++) {
+        const p = railEdgePt(a, b, i / M);
+        pts.push(p);
+        if (i > 0) cum.push(cum[i - 1] + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]));
+      }
+      const totalLen = cum[M], cityTrim = 13.5, startD = cityTrim, endD = totalLen - cityTrim;
+      if (endD <= startD) return null;
+      const sampleAtDist = d => {
+        let i = 1;
+        while (i < M && cum[i] < d) i++;
+        const span = cum[i] - cum[i - 1] || 1, t = (d - cum[i - 1]) / span;
+        const x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t;
+        const y = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t;
+        const p0 = pts[Math.max(0, i - 2)], p1 = pts[Math.min(M, i + 1)];
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
+        return { x, y, tx: dx / len, ty: dy / len, nx: -dy / len, ny: dx / len };
+      };
+      const usable = endD - startD, pathPts = [], S = Math.max(24, Math.ceil(usable / 3));
+      for (let i = 0; i <= S; i++) pathPts.push(sampleAtDist(startD + usable * (i / S)));
+      return { a, b, key: edgeKey(a, b), startD, endD, usable, pathPts, sampleAtDist };
+    }
+
+    // Terrain road-erase patch (identical to src/ui.js)
+    let railBoardImg = null, railBoardPixels = null;
+    const railCurvedPatches = new Map();
+    function initBoardPixels() {
+      const im = new Image();
+      im.onload = () => {
+        railBoardImg = im;
+        railBoardPixels = null;
+        railCurvedPatches.clear();
+        rebuildScene();
+      };
+      im.src = '/assets/board.jpeg';
+    }
+    function ensureRailBoardPixels() {
+      if (!railBoardImg || !railBoardImg.naturalWidth) return null;
+      if (railBoardPixels) return railBoardPixels;
+      try {
+        const M = [0.3869826, -0.0003860, 0.0003860, 0.3869826, 6.782, 8.266];
+        const cv = document.createElement('canvas');
+        cv.width = 1522;
+        cv.height = 1080;
+        const cx = cv.getContext('2d');
+        cx.transform(M[0], M[1], M[2], M[3], M[4], M[5]);
+        cx.drawImage(railBoardImg, 0, 0, 3910, 2760);
+        railBoardPixels = cx.getImageData(0, 0, 1522, 1080).data;
+        return railBoardPixels;
+      } catch (e) {
+        return null;
+      }
+    }
+    function railSampleTerrain(px, x, y) {
+      const ix = Math.max(0, Math.min(1521, Math.round(x)));
+      const iy = Math.max(0, Math.min(1079, Math.round(y)));
+      const i = (iy * 1522 + ix) * 4;
+      return [px[i], px[i + 1], px[i + 2]];
+    }
+    function railBandTerrain(px, pathPts, idx, side) {
+      let r = 0, g = 0, b = 0, wsum = 0;
+      for (let di = -3; di <= 3; di++) {
+        const k = Math.max(0, Math.min(pathPts.length - 1, idx + di));
+        const s = pathPts[k], wt = 1 - Math.abs(di) / 4;
+        for (let off = 5.5; off <= 10.5; off += 2.5) {
+          const [tr, tg, tb] = railSampleTerrain(px, s.x + s.nx * off * side, s.y + s.ny * off * side);
+          r += tr * wt; g += tg * wt; b += tb * wt; wsum += wt;
+        }
+      }
+      return [Math.round(r / wsum), Math.round(g / wsum), Math.round(b / wsum)];
+    }
+    function railCurvedPatch(key, pathPts) {
+      const px = ensureRailBoardPixels();
+      if (!px) return null;
+      if (railCurvedPatches.has(key)) return railCurvedPatches.get(key);
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const s of pathPts) {
+        if (s.x < minX) minX = s.x;
+        if (s.y < minY) minY = s.y;
+        if (s.x > maxX) maxX = s.x;
+        if (s.y > maxY) maxY = s.y;
+      }
+      const pad = 10;
+      minX = Math.floor(minX - pad);
+      minY = Math.floor(minY - pad);
+      const w = Math.ceil(maxX + pad) - minX, h = Math.ceil(maxY + pad) - minY, scale = 2;
+      const cv = document.createElement('canvas');
+      cv.width = w * scale;
+      cv.height = h * scale;
+      const ctx = cv.getContext('2d');
+      ctx.scale(scale, scale);
+      ctx.translate(-minX, -minY);
+      const halfMask = 4.3;
+      for (let i = 0; i < pathPts.length - 1; i++) {
+        const s0 = pathPts[i], s1 = pathPts[i + 1];
+        const mx = (s0.x + s1.x) / 2, my = (s0.y + s1.y) / 2;
+        const nx = (s0.nx + s1.nx) / 2, ny = (s0.ny + s1.ny) / 2;
+        const top = railBandTerrain(px, pathPts, i, 1), bot = railBandTerrain(px, pathPts, i, -1);
+        const grad = ctx.createLinearGradient(mx + nx * halfMask, my + ny * halfMask, mx - nx * halfMask, my - ny * halfMask);
+        grad.addColorStop(0, `rgba(${top[0]},${top[1]},${top[2]},0)`);
+        grad.addColorStop(0.24, `rgba(${top[0]},${top[1]},${top[2]},1)`);
+        grad.addColorStop(0.76, `rgba(${bot[0]},${bot[1]},${bot[2]},1)`);
+        grad.addColorStop(1, `rgba(${bot[0]},${bot[1]},${bot[2]},0)`);
+        const dx = s1.x - s0.x, dy = s1.y - s0.y, dlen = Math.hypot(dx, dy) || 1;
+        const ux = (dx / dlen) * 0.45, uy = (dy / dlen) * 0.45;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(s0.x - ux + s0.nx * halfMask, s0.y - uy + s0.ny * halfMask);
+        ctx.lineTo(s1.x + ux + s1.nx * halfMask, s1.y + uy + s1.ny * halfMask);
+        ctx.lineTo(s1.x + ux - s1.nx * halfMask, s1.y + uy - s1.ny * halfMask);
+        ctx.lineTo(s0.x - ux - s0.nx * halfMask, s0.y - uy - s0.ny * halfMask);
+        ctx.closePath();
+        ctx.fill();
+      }
+      const res = { href: cv.toDataURL('image/png'), x: minX, y: minY, w, h };
+      railCurvedPatches.set(key, res);
+      return res;
+    }
+    function drawRailTrack(parent, geom) {
+      const { a, key, startD, endD, usable, pathPts, sampleAtDist } = geom;
+      const trackW = 11, railHalf = trackW * 0.27, railThick = Math.max(0.75, trackW * 0.085);
+      const tieW = Math.max(1.6, trackW * 0.19), tieLen = trackW, tieStep = trackW * 0.72;
+      const patch = railCurvedPatch(key, pathPts);
+      if (patch) svg('image', { href: patch.href, x: patch.x, y: patch.y, width: patch.w, height: patch.h }, parent);
+      const count = Math.max(3, Math.floor(usable / tieStep)), actualStep = usable / (count + 0.4);
+      for (let k = 0; k <= count; k++) {
+        const d = startD + actualStep * (k + 0.2);
+        if (d < startD + 1 || d > endD - 1) continue;
+        const s = sampleAtDist(d), ang = Math.atan2(s.ty, s.tx) * 180 / Math.PI;
+        const hJ = (((k * 73 + a.charCodeAt(1) * 19) % 7) - 3) * 0.18;
+        const tg = svg('g', { transform: `translate(${s.x.toFixed(2)} ${s.y.toFixed(2)}) rotate(${ang.toFixed(2)})` }, parent);
+        svg('rect', { x: (-tieW / 2).toFixed(2), y: (-tieLen / 2 + hJ).toFixed(2), width: tieW.toFixed(2), height: tieLen.toFixed(2), rx: '0.5', fill: '#96511e', stroke: '#2b190b', 'stroke-width': '0.35' }, tg);
+        svg('line', { x1: (-tieW * 0.18).toFixed(2), y1: (-tieLen * 0.42 + hJ).toFixed(2), x2: (-tieW * 0.18).toFixed(2), y2: (tieLen * 0.42 + hJ).toFixed(2), stroke: '#b97032', 'stroke-width': Math.max(0.5, tieW * 0.22).toFixed(2) }, tg);
+      }
+      for (const side of [-1, 1]) {
+        const railPts = pathPts.map(s => [s.x + s.nx * railHalf * side, s.y + s.ny * railHalf * side]);
+        const rd = 'M' + railPts.map(p => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' L');
+        svg('path', { d: rd, fill: 'none', stroke: '#1e1915', 'stroke-width': (railThick + 0.55).toFixed(2), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent);
+        svg('path', { d: rd, fill: 'none', stroke: '#5a524a', 'stroke-width': railThick.toFixed(2), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent);
+      }
+      for (let k = 0; k <= count; k++) {
+        const d = startD + actualStep * (k + 0.2);
+        if (d < startD + 1 || d > endD - 1) continue;
+        const s = sampleAtDist(d);
+        for (const side of [-1, 1]) {
+          svg('circle', { cx: (s.x + s.nx * railHalf * side).toFixed(2), cy: (s.y + s.ny * railHalf * side).toFixed(2), r: Math.max(0.4, railThick * 0.45).toFixed(2), fill: '#181310' }, parent);
+        }
+      }
+    }
+
+    // Exact 6-tie morph target builder & updater from src/ui.js
+    function buildRailMorphTarget(geom, fromEnd, rev, numTies) {
+      const trackW = 11, railHalf1 = trackW * 0.27, railThick1 = Math.max(0.75, trackW * 0.085);
+      const tieW1 = Math.max(1.6, trackW * 0.19), tieLen1 = trackW, tieStep = trackW * 0.72;
+      const count = Math.max(3, Math.floor(geom.usable / tieStep)), actualStep = geom.usable / (count + 0.4), allTies = [];
+      for (let k = 0; k <= count; k++) {
+        const d = geom.startD + actualStep * (k + 0.2);
+        if (d < geom.startD + 1 || d > geom.endD - 1) continue;
+        const s = geom.sampleAtDist(d), hJ = (((k * 73 + geom.a.charCodeAt(1) * 19) % 7) - 3) * 0.18;
+        allTies.push({ k, d, s, hJ });
+      }
+      const K = Math.min(numTies, allTies.length);
+      let chosen, dMin, dMax, initLen;
+      if (fromEnd) {
+        if (!rev) {
+          chosen = allTies.slice(0, K);
+          dMin = geom.startD;
+          dMax = Math.min(geom.endD, chosen[K - 1].d + actualStep * 0.45);
+          initLen = dMax - geom.startD;
+        } else {
+          chosen = allTies.slice(allTies.length - K);
+          dMin = Math.max(geom.startD, chosen[0].d - actualStep * 0.45);
+          dMax = geom.endD;
+          initLen = geom.endD - dMin;
+        }
+      } else {
+        const st = Math.max(0, Math.floor((allTies.length - K) / 2));
+        chosen = allTies.slice(st, st + K);
+        dMin = Math.max(geom.startD, chosen[0].d - actualStep * 0.45);
+        dMax = Math.min(geom.endD, chosen[K - 1].d + actualStep * 0.45);
+        initLen = dMax - dMin;
+      }
+      const midD = (dMin + dMax) / 2, midS = geom.sampleAtDist(midD);
+      let baseAng = Math.atan2(midS.ty, midS.tx) * 180 / Math.PI, flipped = false;
+      if (baseAng > 90) { baseAng -= 180; flipped = true; }
+      if (baseAng < -90) { baseAng += 180; flipped = true; }
+      const rad = baseAng * Math.PI / 180, ca = Math.cos(-rad), sa = Math.sin(-rad);
+      const toLocal = (x, y) => {
+        const dx = x - midS.x, dy = y - midS.y;
+        return [dx * ca - dy * sa, dx * sa + dy * ca];
+      };
+      const tieTargets = chosen.map(t => {
+        const [lx, ly] = toLocal(t.s.x, t.s.y);
+        const ta = Math.atan2(t.s.ty, t.s.tx) * 180 / Math.PI;
+        let da = ((ta - baseAng + 540) % 360) - 180;
+        const hJ = Math.abs(da) > 90 ? -t.hJ : t.hJ;
+        if (da > 90) da -= 180;
+        if (da < -90) da += 180;
+        return { lx, ly, da, hJ };
+      }).sort((u, v) => u.lx - v.lx);
+      const P = 14, railSamples = [];
+      for (let i = 0; i <= P; i++) {
+        const frac = flipped ? (1 - i / P) : (i / P);
+        const d = dMin + (dMax - dMin) * frac, s = geom.sampleAtDist(d);
+        const [lx, ly] = toLocal(s.x, s.y);
+        const [nx0, ny0] = toLocal(midS.x + s.nx, midS.y + s.ny);
+        const sgn = ny0 >= 0 ? 1 : -1;
+        railSamples.push({ lx, ly, nx: nx0 * sgn, ny: ny0 * sgn });
+      }
+      return { K, actualStep, initLen, x1: midS.x, y1: midS.y, baseAng, tieTargets, railSamples, tieW1, tieLen1, railHalf1, railThick1 };
+    }
+    function createRailMorphEls(parent, K) {
+      const g = svg('g', { opacity: '0' }, parent), ties = [];
+      for (let i = 0; i < K; i++) {
+        const tg = svg('g', {}, g);
+        const rect = svg('rect', { rx: '0.5', fill: '#96511e', stroke: '#2b190b', 'stroke-width': '0.35' }, tg);
+        const hi = svg('line', { stroke: '#b97032' }, tg);
+        ties.push({ tg, rect, hi });
+      }
+      const railOut = [0, 1].map(() => svg('path', { fill: 'none', stroke: '#1e1915', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g));
+      const railIn = [0, 1].map(() => svg('path', { fill: 'none', stroke: '#5a524a', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g));
+      const spikes = [];
+      for (let i = 0; i < K; i++) spikes.push([0, 1].map(() => svg('circle', { fill: '#181310' }, g)));
+      return { g, ties, railOut, railIn, spikes };
+    }
+    function updateRailMorphEls(els, ms, s0, m, px, py, rot, lift) {
+      const K = ms.K, step0 = 7.29 * s0, tieW0 = 3.18 * s0, tieLen0 = 21.09 * s0;
+      const railHalf0 = 5.77 * s0, railThick0 = 1.65 * s0, railPad0 = 3.1 * s0;
+      const tieW = tieW0 + (ms.tieW1 - tieW0) * m, tieLen = tieLen0 + (ms.tieLen1 - tieLen0) * m;
+      const railHalf = railHalf0 + (ms.railHalf1 - railHalf0) * m, railThick = railThick0 + (ms.railThick1 - railThick0) * m;
+      const railOuter = railThick + 0.55, hiStroke = Math.max(0.5, tieW * 0.22), spikeR = Math.max(0.4, railThick * 0.45);
+      const u0Start = -((K - 1) / 2) * step0 - railPad0, u0End = ((K - 1) / 2) * step0 + railPad0;
+      els.g.setAttribute('transform', `translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${lift.toFixed(3)})`);
+      for (let i = 0; i < K; i++) {
+        const t1 = ms.tieTargets[i], u0 = (i - (K - 1) / 2) * step0;
+        const lx = u0 + (t1.lx - u0) * m, ly = t1.ly * m, da = t1.da * m, hJ = t1.hJ * m, ti = els.ties[i];
+        ti.tg.setAttribute('transform', `translate(${lx.toFixed(2)} ${ly.toFixed(2)}) rotate(${da.toFixed(2)})`);
+        ti.rect.setAttribute('x', (-tieW / 2).toFixed(2));
+        ti.rect.setAttribute('y', (-tieLen / 2 + hJ).toFixed(2));
+        ti.rect.setAttribute('width', tieW.toFixed(2));
+        ti.rect.setAttribute('height', tieLen.toFixed(2));
+        ti.hi.setAttribute('x1', (-tieW * 0.18).toFixed(2));
+        ti.hi.setAttribute('y1', (-tieLen * 0.42 + hJ).toFixed(2));
+        ti.hi.setAttribute('x2', (-tieW * 0.18).toFixed(2));
+        ti.hi.setAttribute('y2', (tieLen * 0.42 + hJ).toFixed(2));
+        ti.hi.setAttribute('stroke-width', hiStroke.toFixed(2));
+        const rad = da * Math.PI / 180, nx = -Math.sin(rad), ny = Math.cos(rad);
+        for (let sIdx = 0; sIdx < 2; sIdx++) {
+          const side = sIdx === 0 ? -1 : 1, sp = els.spikes[i][sIdx];
+          sp.setAttribute('cx', (lx + nx * railHalf * side).toFixed(2));
+          sp.setAttribute('cy', (ly + ny * railHalf * side).toFixed(2));
+          sp.setAttribute('r', spikeR.toFixed(2));
+        }
+      }
+      const P = ms.railSamples.length - 1;
+      for (let sIdx = 0; sIdx < 2; sIdx++) {
+        const side = sIdx === 0 ? -1 : 1;
+        let dStr = '';
+        for (let p = 0; p <= P; p++) {
+          const rs = ms.railSamples[p], u0 = u0Start + (u0End - u0Start) * (p / P);
+          const lx = u0 + (rs.lx - u0) * m, ly = rs.ly * m;
+          const nx = rs.nx * m, ny = 1 + (rs.ny - 1) * m, nLen = Math.hypot(nx, ny) || 1;
+          dStr += (p === 0 ? 'M' : ' L') + `${(lx + (nx / nLen) * railHalf * side).toFixed(2)} ${(ly + (ny / nLen) * railHalf * side).toFixed(2)}`;
+        }
+        els.railOut[sIdx].setAttribute('d', dStr);
+        els.railOut[sIdx].setAttribute('stroke-width', railOuter.toFixed(2));
+        els.railIn[sIdx].setAttribute('d', dStr);
+        els.railIn[sIdx].setAttribute('stroke-width', railThick.toFixed(2));
+      }
+    }
+
+    // Steel Spikes hammering Web Audio synthesizer (exact copy from src/ui.js)
+    let sndCtx = null, sndMaster = null, railNoiseBuf = null;
+    function unlockAudio() {
+      try {
+        if (!sndCtx) {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (A) sndCtx = new A();
+        }
+        if (sndCtx && sndCtx.state !== 'running') sndCtx.resume().catch(() => {});
+      } catch (e) {}
+    }
+    function masterOut() {
+      if (!sndMaster || sndMaster.ctx !== sndCtx) {
+        sndMaster = sndCtx.createDynamicsCompressor();
+        sndMaster.ctx = sndCtx;
+        sndMaster.threshold.value = -8;
+        sndMaster.ratio.value = 6;
+        sndMaster.connect(sndCtx.destination);
+      }
+      return sndMaster;
+    }
+    function playRailHammer(durationMs) {
+      if (!cfg.sound) return;
+      unlockAudio();
+      if (!sndCtx || sndCtx.state !== 'running') return;
+      if (!railNoiseBuf || railNoiseBuf.sampleRate !== sndCtx.sampleRate) {
+        const len = Math.floor(sndCtx.sampleRate * 0.08);
+        railNoiseBuf = sndCtx.createBuffer(1, len, sndCtx.sampleRate);
+        const ch = railNoiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+      }
+      const now = sndCtx.currentTime + 0.01;
+      const burstDur = Math.min(Math.max(0.25, (durationMs * 0.78) / 1000), 2.4);
+      const hits = Math.max(8, Math.min(18, Math.round(burstDur / 0.105) + 1));
+      const volScale = 0.7 * 2 * 0.8;
+      for (let i = 0; i < hits; i++) {
+        const frac = i / (hits - 1);
+        const jitter = (i === 0 || i === hits - 1) ? 0 : (Math.random() - 0.5) * 0.012;
+        const t = now + frac * burstDur + jitter;
+        const pitch = 0.62 + Math.random() * 0.12 + frac * 0.04;
+        const gainVal = ((i === hits - 1) ? 0.52 : (0.30 + Math.random() * 0.10)) * volScale;
+        const ns = sndCtx.createBufferSource();
+        ns.buffer = railNoiseBuf;
+        const bp = sndCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2400 * pitch, t);
+        bp.Q.setValueAtTime(2.5, t);
+        const ng = sndCtx.createGain();
+        ng.gain.setValueAtTime(gainVal * 0.6, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+        ns.connect(bp).connect(ng).connect(masterOut());
+        ns.start(t);
+        for (const [mult, dur, amp] of [[1, 0.055, 0.35], [2.73, 0.032, 0.2]]) {
+          const osc = sndCtx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1380 * pitch * mult, t);
+          osc.frequency.exponentialRampToValueAtTime(1380 * pitch * mult * 0.92, t + dur);
+          const og = sndCtx.createGain();
+          og.gain.setValueAtTime(gainVal * amp, t);
+          og.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(og).connect(masterOut());
+          osc.start(t);
+          osc.stop(t + dur + 0.005);
+        }
+      }
+    }
+    for (const ev of ['pointerdown', 'click', 'keydown']) {
+      document.addEventListener(ev, unlockAudio, { passive: true, capture: true });
+    }
+
+    // Build curated + full route dropdown
+    const FEATURED = [
+      ['c22|c30', 'Madrid ↔ Cuenca (medium straight)'],
+      ['c22|c37', 'Madrid ↔ Ciudad Real (S-curved)'],
+      ['c12|c14', 'Gijón ↔ Santander (north coast curve)'],
+      ['c25|c27', 'Girona ↔ Barcelona (east curve)'],
+      ['c35|c46', 'Cartagena ↔ Almería (south coast curve)'],
+      ['c22|c26', 'Madrid ↔ Zaragoza (long straight)'],
+      ['c0|c1', 'A Coruña ↔ Santiago de Compostela (short)']
+    ];
+    const railRoutes = MAP.connections.filter(e => e.railway_allowed).map(e => {
+      const k = e.a + '|' + e.b;
+      const g = railEdgeGeom(k);
+      const len = g ? Math.round(g.usable) : 0;
+      const feat = FEATURED.find(([fk]) => edgeKey(fk.split('|')[0], fk.split('|')[1]) === edgeKey(e.a, e.b));
+      return {
+        k,
+        label: feat ? feat[1] : `${C[e.a].name} ↔ ${C[e.b].name} (${len} px)`,
+        featuredIdx: feat ? FEATURED.indexOf(feat) : 999
+      };
+    }).sort((x, y) => x.featuredIdx - y.featuredIdx || x.label.localeCompare(y.label));
+
+    const routeSel = $('routeSelect');
+    for (const r of railRoutes) {
+      const opt = document.createElement('option');
+      opt.value = r.k;
+      opt.textContent = r.label;
+      routeSel.appendChild(opt);
+    }
+
+    // Shipped live game defaults
+    const DEFAULTS = {
+      route: 'c22|c30',
+      startMode: 'pawn',
+      flyEase: 'easeout',
+      morphCurve: 'linear',
+      rollEase: 'linear',
+      s0: 1.60,
+      arcLift: 0.80,
+      numTies: 6,
+      flyDur: 1000,
+      rollDur: 800,
+      holdDur: 0,
+      crossfade: 0,
+      zoomed: true,
+      showGuide: false,
+      showPawn: true,
+      speed: 1,
+      loop: true,
+      sound: true
+    };
+    const cfg = { ...DEFAULTS };
+
+    // Playback state (relTime is in ms relative to 0 ms touchdown: [-flyDur, holdDur + rollDur])
+    let playing = true;
+    let blinkZero = false;
+    let blinkToggle = false;
+    let blinkTimer = null;
+    let relTime = -cfg.flyDur;
+    let lastRaf = 0;
+    let hammerFiredThisPass = false;
+
+    // SVG dynamic scene objects
+    let scene = null;
+    const SUPPLY_POS = { x: 1268, y: 303 };
+
+    function easeValue(name, t) {
+      t = Math.max(0, Math.min(1, t));
+      if (name === 'easeout') return 1 - Math.pow(1 - t, 2.2);
+      if (name === 'smooth') return t * t * (3 - 2 * t);
+      return t;
+    }
+
+    function updateViewBox() {
+      const svgEl = $('board');
+      if (!cfg.zoomed || !scene) {
+        svgEl.setAttribute('viewBox', BOARD_FIT.join(' '));
+        return;
+      }
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const pts = [...scene.geom.pathPts, C[scene.geom.a], C[scene.geom.b]];
+      for (const p of pts) {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      }
+      const span = Math.max(maxX - minX, maxY - minY);
+      const pad = Math.max(92, span * 0.52);
+      minX -= pad; maxX += pad; minY -= pad * 0.9; maxY += pad * 0.9;
+      let w = maxX - minX, h = maxY - minY;
+      const aspect = BOARD_FIT[2] / BOARD_FIT[3];
+      if (w / h < aspect) {
+        const nw = h * aspect;
+        minX -= (nw - w) / 2;
+        w = nw;
+      } else {
+        const nh = w / aspect;
+        minY -= (nh - h) / 2;
+        h = nh;
+      }
+      minX = Math.max(BOARD_FIT[0], Math.min(BOARD_FIT[0] + BOARD_FIT[2] - w, minX));
+      minY = Math.max(BOARD_FIT[1], Math.min(BOARD_FIT[1] + BOARD_FIT[3] - h, minY));
+      svgEl.setAttribute('viewBox', `${minX.toFixed(1)} ${minY.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+    }
+
+    function drawSupplyStackPreview() {
+      const g = $('supplyPreview');
+      g.replaceChildren();
+      // Subtle supply stack marker at (1268, 303) visible in Full board mode
+      const items = [
+        [8, 6, -42],
+        [4, 3, -18],
+        [0, 0, -6]
+      ];
+      for (const [dx, dy, ang] of items) {
+        svg('image', {
+          href: '/assets/railroad-transparent.png',
+          x: SUPPLY_POS.x + dx - 22,
+          y: SUPPLY_POS.y + dy - 12.5,
+          width: 44,
+          height: 25,
+          transform: `rotate(${ang} ${SUPPLY_POS.x + dx} ${SUPPLY_POS.y + dy})`,
+          opacity: '0.88'
+        }, g);
+      }
+    }
+
+    function rebuildScene() {
+      const geom = railEdgeGeom(cfg.route);
+      if (!geom) return;
+      const fromEnd = cfg.startMode !== 'mid';
+      const rev = cfg.startMode === 'rev';
+      const fromCity = fromEnd ? (rev ? geom.b : geom.a) : null;
+      const maskPts = rev ? geom.pathPts.slice().reverse() : geom.pathPts;
+
+      const defs = $('boardDefs');
+      const guideLayer = $('guideLayer');
+      const animLayer = $('animLayer');
+      const pawnLayer = $('pawnLayer');
+      defs.replaceChildren();
+      guideLayer.replaceChildren();
+      animLayer.replaceChildren();
+      pawnLayer.replaceChildren();
+
+      // Faint alignment guide if enabled
+      if (cfg.showGuide) {
+        const guideG = svg('g', { opacity: '0.32' }, guideLayer);
+        drawRailTrack(guideG, geom);
+      }
+
+      // Mask + rolling full track
+      const maskId = 'mockupRollMask';
+      const mask = svg('mask', { id: maskId, maskUnits: 'userSpaceOnUse', x: '0', y: '0', width: '1522', height: '1080' }, defs);
+      const centerD = 'M' + maskPts.map(p => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' L');
+      const maskPath = svg('path', { d: centerD, fill: 'none', stroke: 'white', 'stroke-width': '22', 'stroke-linecap': 'butt' }, mask);
+      const trackG = svg('g', { mask: `url(#${maskId})`, opacity: '0' }, animLayer);
+      drawRailTrack(trackG, geom);
+
+      const ms = buildRailMorphTarget(geom, fromEnd, rev, cfg.numTies);
+      const morphEls = createRailMorphEls(animLayer, ms.K);
+      const totalLen = maskPath.getTotalLength();
+      const initLen = Math.min(totalLen, ms.initLen);
+
+      const tok = svg('image', {
+        href: '/assets/railroad-transparent.png',
+        x: -22, y: -12.5, width: 44, height: 25, opacity: '0'
+      }, animLayer);
+
+      // Show Railwayman pawn at start city when rolling out from a city
+      if (cfg.showPawn && fromCity && C[fromCity]) {
+        const pc = C[fromCity];
+        const px = pc.x, py = pc.y - 4;
+        svg('ellipse', { cx: px, cy: py, rx: 14, ry: 5, fill: 'none', stroke: '#ffe566', 'stroke-width': 3 }, pawnLayer);
+        svg('image', { href: '/assets/pawns/pawn_railwayman.png', x: px - 15, y: py - 42, width: 30, height: 45 }, pawnLayer);
+      }
+
+      scene = { geom, fromEnd, rev, ms, morphEls, trackG, maskPath, totalLen, initLen, tok };
+      updateViewBox();
+      syncScrubberBounds();
+      renderFrame();
+
+      const fromTxt = fromCity ? `rolling from ${C[fromCity].name}` : 'rolling outward from midpoint';
+      $('routeNote').textContent = `${C[geom.a].name} ↔ ${C[geom.b].name} · ${Math.round(geom.usable)} px usable track · ${fromTxt}`;
+    }
+
+    function syncScrubberBounds() {
+      const min = -cfg.flyDur;
+      const max = cfg.holdDur + cfg.rollDur;
+      const sc = $('scrubber');
+      sc.min = min;
+      sc.max = max;
+      if (relTime < min) relTime = min;
+      if (relTime > max) relTime = max;
+      sc.value = Math.round(relTime);
+      const pct = ((0 - min) / ((max - min) || 1)) * 100;
+      $('zeroTick').style.left = pct.toFixed(2) + '%';
+    }
+
+    function renderFrame() {
+      if (!scene) return;
+      const { fromEnd, ms, morphEls, trackG, maskPath, totalLen, initLen, tok } = scene;
+      const x0 = SUPPLY_POS.x, y0 = SUPPLY_POS.y;
+      const x1 = ms.x1, y1 = ms.y1;
+      const cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 110;
+
+      // Blink 0 ms mode alternates strictly between landed morph (0 ms-) and initial roll-out (0 ms+)
+      const evalTime = blinkZero ? (blinkToggle ? 0.01 : -0.01) : relTime;
+
+      let phaseLabel = 'FLY-IN', phaseClass = 'fly', morphPct = 0, curSpan = initLen;
+
+      if (evalTime < 0) {
+        const dt = cfg.flyDur + evalTime;
+        const fr = Math.max(0, Math.min(1, dt / (cfg.flyDur || 1)));
+        const e = easeValue(cfg.flyEase, fr);
+        const m = easeValue(cfg.morphCurve, fr);
+        const u = 1 - e;
+        const px = u * u * x0 + 2 * u * e * cx + e * e * x1;
+        const py = u * u * y0 + 2 * u * e * cy + e * e * y1;
+        const lift = 1 + Math.sin(fr * Math.PI) * cfg.arcLift;
+        const rot = ms.baseAng * e;
+        const alphaIn = Math.min(1, fr * 10);
+
+        updateRailMorphEls(morphEls, ms, cfg.s0, m, px, py, rot, lift);
+        trackG.setAttribute('opacity', '0');
+
+        const rb = Math.max(0, 1 - fr / 0.16);
+        if (rb > 0.01) {
+          tok.setAttribute('transform', `translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${(cfg.s0 * lift).toFixed(3)})`);
+          tok.setAttribute('opacity', (alphaIn * rb).toFixed(3));
+          morphEls.g.setAttribute('opacity', (alphaIn * (1 - rb * 0.7)).toFixed(3));
+        } else {
+          tok.setAttribute('opacity', '0');
+          morphEls.g.setAttribute('opacity', alphaIn.toFixed(3));
+        }
+
+        morphPct = Math.round(m * 100);
+        curSpan = initLen;
+        phaseLabel = 'FLY-IN';
+        phaseClass = 'fly';
+      } else if (evalTime < cfg.holdDur) {
+        updateRailMorphEls(morphEls, ms, cfg.s0, 1, x1, y1, ms.baseAng, 1);
+        morphEls.g.setAttribute('opacity', '1');
+        tok.setAttribute('opacity', '0');
+        trackG.setAttribute('opacity', '0');
+        morphPct = 100;
+        curSpan = initLen;
+        phaseLabel = 'HOLD';
+        phaseClass = 'hold';
+      } else {
+        const rdt = evalTime - cfg.holdDur;
+        const rfrRaw = cfg.rollDur > 0 ? Math.max(0, Math.min(1, rdt / cfg.rollDur)) : 1;
+        const rfr = easeValue(cfg.rollEase, rfrRaw);
+        curSpan = initLen + (totalLen - initLen) * rfr;
+
+        maskPath.setAttribute('stroke-dasharray', `${curSpan.toFixed(2)} ${totalLen.toFixed(2)}`);
+        maskPath.setAttribute('stroke-dashoffset', fromEnd ? '0' : `${(-(totalLen - curSpan) / 2).toFixed(2)}`);
+        tok.setAttribute('opacity', '0');
+
+        if (cfg.crossfade > 0 && rdt < cfg.crossfade) {
+          const cf = Math.max(0, Math.min(1, rdt / cfg.crossfade));
+          updateRailMorphEls(morphEls, ms, cfg.s0, 1, x1, y1, ms.baseAng, 1);
+          morphEls.g.setAttribute('opacity', (1 - cf).toFixed(3));
+          trackG.setAttribute('opacity', cf.toFixed(3));
+        } else {
+          morphEls.g.setAttribute('opacity', '0');
+          trackG.setAttribute('opacity', '1');
+        }
+
+        morphPct = 100;
+        if (rfrRaw >= 1) {
+          phaseLabel = 'DONE';
+          phaseClass = 'done';
+        } else {
+          phaseLabel = 'ROLL-OUT';
+          phaseClass = 'roll';
+        }
+      }
+
+      // HUD + Scrubber sync
+      const badge = $('hudPhase');
+      badge.textContent = blinkZero ? (blinkToggle ? '0 MS TRACK' : '0 MS MORPH') : phaseLabel;
+      badge.className = 'phaseBadge ' + phaseClass;
+      const tShown = Math.round(evalTime);
+      $('hudTime').textContent = (tShown > 0 ? '+' : '') + tShown + ' ms';
+      $('hudMorph').textContent = `${morphPct}% (${ms.K} ties)`;
+      $('hudSpan').textContent = `${Math.round(curSpan)} / ${Math.round(totalLen)} px`;
+
+      $('scrubber').value = Math.round(relTime);
+      $('jumpZero').classList.toggle('activeGreen', Math.abs(relTime) < 1 && !playing);
+    }
+
+    function stepLoop(now) {
+      if (!lastRaf) lastRaf = now;
+      const dt = Math.min(60, now - lastRaf);
+      lastRaf = now;
+
+      if (playing && !blinkZero) {
+        const prev = relTime;
+        relTime += dt * cfg.speed;
+        if (prev < cfg.holdDur && relTime >= cfg.holdDur && !hammerFiredThisPass) {
+          hammerFiredThisPass = true;
+          playRailHammer(cfg.rollDur / cfg.speed);
+        }
+        const max = cfg.holdDur + cfg.rollDur;
+        if (relTime >= max) {
+          if (cfg.loop) {
+            relTime = -cfg.flyDur;
+            hammerFiredThisPass = false;
+          } else {
+            relTime = max;
+            playing = false;
+            updatePlayBtn();
+          }
+        }
+        renderFrame();
+      }
+      requestAnimationFrame(stepLoop);
+    }
+
+    function updatePlayBtn() {
+      $('playBtn').textContent = playing ? '❚❚ Pause' : '▶ Play';
+      $('playBtn').classList.toggle('primary', !playing);
+    }
+
+    function setPausedAt(ms) {
+      playing = false;
+      stopBlink();
+      const min = -cfg.flyDur, max = cfg.holdDur + cfg.rollDur;
+      relTime = Math.max(min, Math.min(max, ms));
+      hammerFiredThisPass = relTime >= cfg.holdDur;
+      updatePlayBtn();
+      renderFrame();
+    }
+
+    function startBlink() {
+      blinkZero = true;
+      playing = false;
+      relTime = 0;
+      updatePlayBtn();
+      $('blinkBtn').classList.add('activeChip');
+      clearInterval(blinkTimer);
+      blinkTimer = setInterval(() => {
+        blinkToggle = !blinkToggle;
+        renderFrame();
+      }, 420);
+      renderFrame();
+    }
+
+    function stopBlink() {
+      if (!blinkZero) return;
+      blinkZero = false;
+      clearInterval(blinkTimer);
+      blinkTimer = null;
+      $('blinkBtn').classList.remove('activeChip');
+      renderFrame();
+    }
+
+    // Wire UI controls
+    $('viewZoom').onclick = () => {
+      cfg.zoomed = true;
+      $('viewZoom').classList.add('activeChip');
+      $('viewFull').classList.remove('activeChip');
+      updateViewBox();
+    };
+    $('viewFull').onclick = () => {
+      cfg.zoomed = false;
+      $('viewFull').classList.add('activeChip');
+      $('viewZoom').classList.remove('activeChip');
+      updateViewBox();
+    };
+    $('playBtn').onclick = () => {
+      stopBlink();
+      if (!playing && relTime >= cfg.holdDur + cfg.rollDur - 1) {
+        relTime = -cfg.flyDur;
+        hammerFiredThisPass = false;
+      }
+      playing = !playing;
+      lastRaf = performance.now();
+      updatePlayBtn();
+    };
+    $('replayBtn').onclick = () => {
+      stopBlink();
+      relTime = -cfg.flyDur;
+      hammerFiredThisPass = false;
+      playing = true;
+      lastRaf = performance.now();
+      updatePlayBtn();
+      renderFrame();
+    };
+    $('blinkBtn').onclick = () => {
+      if (blinkZero) stopBlink();
+      else startBlink();
+    };
+    $('speedRow').querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        cfg.speed = Number(btn.dataset.speed);
+        $('speedRow').querySelectorAll('button').forEach(b => b.classList.toggle('activeChip', b === btn));
+      };
+    });
+    $('loopChk').onchange = () => { cfg.loop = $('loopChk').checked; };
+    $('soundChk').onchange = () => { cfg.sound = $('soundChk').checked; };
+
+    $('scrubber').oninput = () => setPausedAt(Number($('scrubber').value));
+    $('stepBack').onclick = () => setPausedAt(relTime - 16);
+    $('stepFwd').onclick = () => setPausedAt(relTime + 16);
+    document.querySelectorAll('.stepChips button[data-jump]').forEach(btn => {
+      btn.onclick = () => setPausedAt(Number(btn.dataset.jump));
+    });
+
+    routeSel.onchange = () => { cfg.route = routeSel.value; rebuildScene(); };
+    $('startMode').onchange = () => { cfg.startMode = $('startMode').value; rebuildScene(); };
+    $('flyEase').onchange = () => { cfg.flyEase = $('flyEase').value; renderFrame(); };
+    $('morphCurve').onchange = () => { cfg.morphCurve = $('morphCurve').value; renderFrame(); };
+    $('rollEase').onchange = () => { cfg.rollEase = $('rollEase').value; renderFrame(); };
+    $('guideChk').onchange = () => { cfg.showGuide = $('guideChk').checked; rebuildScene(); };
+    $('pawnChk').onchange = () => { cfg.showPawn = $('pawnChk').checked; rebuildScene(); };
+
+    function syncTuningLabels() {
+      $('valScale').textContent = cfg.s0.toFixed(2) + '×';
+      $('noteScale').textContent = `Morphs from ${cfg.s0.toFixed(2)}× supply size to exact 11.0 px track ties at touchdown`;
+      $('valLift').textContent = cfg.arcLift.toFixed(2) + '×';
+      $('valTies').textContent = `${cfg.numTies} ties`;
+      $('valFlyDur').textContent = `${cfg.flyDur} ms`;
+      $('valRollDur').textContent = `${cfg.rollDur} ms`;
+      $('valHold').textContent = `${cfg.holdDur} ms`;
+      $('valCross').textContent = `${cfg.crossfade} ms`;
+    }
+
+    $('slScale').oninput = () => { cfg.s0 = Number($('slScale').value); syncTuningLabels(); renderFrame(); };
+    $('slLift').oninput = () => { cfg.arcLift = Number($('slLift').value); syncTuningLabels(); renderFrame(); };
+    $('slTies').oninput = () => { cfg.numTies = Number($('slTies').value); syncTuningLabels(); rebuildScene(); };
+    $('slFlyDur').oninput = () => { cfg.flyDur = Number($('slFlyDur').value); syncTuningLabels(); syncScrubberBounds(); renderFrame(); };
+    $('slRollDur').oninput = () => { cfg.rollDur = Number($('slRollDur').value); syncTuningLabels(); syncScrubberBounds(); renderFrame(); };
+    $('slHold').oninput = () => { cfg.holdDur = Number($('slHold').value); syncTuningLabels(); syncScrubberBounds(); renderFrame(); };
+    $('slCross').oninput = () => { cfg.crossfade = Number($('slCross').value); syncTuningLabels(); renderFrame(); };
+
+    $('resetBtn').onclick = () => {
+      Object.assign(cfg, DEFAULTS);
+      routeSel.value = cfg.route;
+      $('startMode').value = cfg.startMode;
+      $('flyEase').value = cfg.flyEase;
+      $('morphCurve').value = cfg.morphCurve;
+      $('rollEase').value = cfg.rollEase;
+      $('slScale').value = cfg.s0;
+      $('slLift').value = cfg.arcLift;
+      $('slTies').value = cfg.numTies;
+      $('slFlyDur').value = cfg.flyDur;
+      $('slRollDur').value = cfg.rollDur;
+      $('slHold').value = cfg.holdDur;
+      $('slCross').value = cfg.crossfade;
+      $('guideChk').checked = cfg.showGuide;
+      $('pawnChk').checked = cfg.showPawn;
+      $('loopChk').checked = cfg.loop;
+      $('soundChk').checked = cfg.sound;
+      $('viewZoom').classList.add('activeChip');
+      $('viewFull').classList.remove('activeChip');
+      $('speedRow').querySelectorAll('button').forEach(b => b.classList.toggle('activeChip', Number(b.dataset.speed) === cfg.speed));
+      syncTuningLabels();
+      relTime = -cfg.flyDur;
+      hammerFiredThisPass = false;
+      playing = true;
+      stopBlink();
+      updatePlayBtn();
+      rebuildScene();
+    };
+
+    $('copyBtn').onclick = async () => {
+      const startLabel = cfg.startMode === 'pawn' ? "pawn's city" : cfg.startMode === 'rev' ? 'other city' : 'midpoint';
+      const summary = [
+        `Start: ${startLabel}`,
+        `Morph: ${cfg.numTies} ties (${cfg.morphCurve})`,
+        `Flight: ${cfg.flyDur} ms (${cfg.flyEase})`,
+        `Roll-out: ${cfg.rollDur} ms (${cfg.rollEase})`,
+        `Supply scale: ${cfg.s0.toFixed(2)}x`,
+        `Arc lift: ${cfg.arcLift.toFixed(2)}x`,
+        `Hold: ${cfg.holdDur} ms`,
+        `Crossfade: ${cfg.crossfade} ms`
+      ].join(' | ');
+      try {
+        await navigator.clipboard.writeText(summary);
+        $('copyBtn').textContent = 'Copied!';
+      } catch (e) {
+        $('copyBtn').textContent = 'Copied to console';
+        console.log(summary);
+      }
+      setTimeout(() => { $('copyBtn').textContent = 'Copy tuned values'; }, 1600);
+    };
+
+    // Init
+    drawSupplyStackPreview();
+    syncTuningLabels();
+    updatePlayBtn();
+    rebuildScene();
+    initBoardPixels();
+    requestAnimationFrame(stepLoop);
+  </script>
+</body>
+</html>

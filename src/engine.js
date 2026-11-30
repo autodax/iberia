@@ -99,12 +99,12 @@ function fullHands(s){return s.players.map((p,i)=>p.hand.length>handLimit(p)?i:-
 function railReach(s,start){let seen=new Set([start]),again=true;while(again){again=false;for(let k of s.rails){let [a,b]=k.split('|');if(seen.has(a)&&!seen.has(b)){seen.add(b);again=true}if(seen.has(b)&&!seen.has(a)){seen.add(a);again=true}}}seen.delete(start);return seen}
 function choice(ctx,options,description,labels,meta){if(options.length===1)return options[0];let v=ctx.choices[ctx.index++];if(v===undefined){let e=Error(description);e.needChoice={options,description,labels:labels||options,...(meta||{})};throw e}requireRule(options.includes(v),'Invalid choice: '+v);return v}
 function regionLabel(r){return r+' — '+R[r].adjacent_cities.map(k=>C[k].name).join(', ')}
-function placeNursePrevention(s,ctx){let q=s.players.find(p=>p.role==='nurse');if(!q||s.prevention!==null)return;let opts=C[q.city].region_ids.slice();s.prevention=choice(ctx,opts,'Nurse: choose the region for the prevention token next to '+C[q.city].name,opts.map(regionLabel),{nurse:true});s.log.push('Prevention token → '+s.prevention)}
+function placeNursePrevention(s,ctx){let ni=s.players.findIndex(p=>p.role==='nurse'),q=ni>=0?s.players[ni]:null;if(!q||s.prevention!==null)return;let opts=C[q.city].region_ids.slice();s.prevention=choice(ctx,opts,'Nurse: choose the region for the prevention token next to '+C[q.city].name,opts.map(regionLabel),{nurse:true,seat:ni});s.log.push('Prevention token → '+s.prevention)}
 // Move any pawn. The Nurse re-places her prevention token (deferred until her actions end during her own action phase); the Palliative Care Nurse may carry a cube; the Civil Engineer stands on a connection (to + a neighbour).
 function relocate(s,seat,to,ctx,withCity,allowed){let q=s.players[seat],from=q.city;
- if(q.role==='palliative_nurse'&&from&&from!==to){let ok=COLORS.filter(k=>s.cubes[from][k]>0&&s.cubes[to][k]<3);if(ok.length){let k=choice(ctx,['none',...ok],'Palliative Care Nurse: bring a disease cube along to '+C[to].name+'?',['No cube',...ok.map(c=>'Bring a '+c+' cube')]);if(k!=='none'){s.cubes[from][k]--;s.cubes[to][k]++;s.log.push('Palliative Care Nurse carries a '+k+' cube to '+C[to].name)}}}
+ if(q.role==='palliative_nurse'&&from&&from!==to){let ok=COLORS.filter(k=>s.cubes[from][k]>0&&s.cubes[to][k]<3);if(ok.length){let k=choice(ctx,['none',...ok],'Palliative Care Nurse: bring a disease cube along to '+C[to].name+'?',['No cube',...ok.map(c=>'Bring a '+c+' cube')],{seat});if(k!=='none'){s.cubes[from][k]--;s.cubes[to][k]++;s.log.push('Palliative Care Nurse carries a '+k+' cube to '+C[to].name)}}}
  q.city=to;
- if(q.role==='civil_engineer'){let o=allowed||ADJ[to];requireRule(!withCity||o.includes(withCity),'Not a valid connection');q.city2=withCity||choice(ctx,o,'Civil Engineer: stand on the connection between '+C[to].name+' and which city?',o.map(n=>C[to].name+' – '+C[n].name),{edgeFrom:to});s.log.push('Civil Engineer stands between '+C[to].name+' and '+C[q.city2].name)}
+ if(q.role==='civil_engineer'){let o=allowed||ADJ[to];requireRule(!withCity||o.includes(withCity),'Not a valid connection');q.city2=withCity||choice(ctx,o,'Civil Engineer: stand on the connection between '+C[to].name+' and which city?',o.map(n=>C[to].name+' – '+C[n].name),{edgeFrom:to,seat});s.log.push('Civil Engineer stands between '+C[to].name+' and '+C[q.city2].name)}
  if(q.role==='nurse'){s.prevention=null;if(!(s.phase==='actions'&&seat===s.active))placeNursePrevention(s,ctx)}}
 // Record a prevented cube on the alert that caused it (shown in the popup, then animated on the board).
 function placeHospital(s,color,city){s.hospitals[color]=city;
@@ -190,9 +190,9 @@ function reactStudents(s,actor,ev,ctx){s.players.forEach((q,i)=>{if(q.role!=='st
  if(!got.length)return;s.log.push('Student takes '+got.join(' and ')+' onto the role card');
  let carr=ADJ[q.city],tr=[...railReach(s,q.city)],sh=C[q.city].port?MAP.cities.filter(c=>c.port&&c.id!==q.city&&q.hand.some(k=>C[k]&&C[k].color===c.color)).map(c=>c.id):[];
  let ts=[['stay','Stay where you are']];if(carr.length)ts.push(['carriage','Carriage / boat']);if(tr.length)ts.push(['train','Train']);if(sh.length)ts.push(['ship','Ship']);
- if(ts.length<2)return;let t=choice(ctx,ts.map(x=>x[0]),'Student (took '+got.join(' and ')+'): take a free move (carriage/boat, train or ship)? It is not an action and not an extra turn.',ts.map(x=>x[1]));if(t==='stay')return;
- let tos=t==='carriage'?carr:t==='train'?tr:sh,to=choice(ctx,tos,'Student: move to which city?',tos.map(c=>C[c].name)),card;
- if(t==='ship'){let cs=q.hand.filter(k=>C[k]&&C[k].color===C[to].color);card=choice(ctx,cs,'Student: discard which City card for the ship?',cs.map(k=>C[k].name))}
+ if(ts.length<2)return;let t=choice(ctx,ts.map(x=>x[0]),'Student (took '+got.join(' and ')+'): take a free move (carriage/boat, train or ship)? It is not an action and not an extra turn.',ts.map(x=>x[1]),{seat:i});if(t==='stay')return;
+ let tos=t==='carriage'?carr:t==='train'?tr:sh,to=choice(ctx,tos,'Student: move to which city?',tos.map(c=>C[c].name),{seat:i}),card;
+ if(t==='ship'){let cs=q.hand.filter(k=>C[k]&&C[k].color===C[to].color);card=choice(ctx,cs,'Student: discard which City card for the ship?',cs.map(k=>C[k].name),{seat:i})}
  movePawn(s,i,{type:t,to,card},ctx,true)})}
 
 function buildRail(s,k){requireRule(EDGES.get(k)?.railway_allowed,'Railroads cannot be built on that connection');requireRule(!s.rails.includes(k),'Railroad already built there');requireRule(s.railSupply>0,'No railroad tokens left');s.rails.push(k);s.railSupply--}

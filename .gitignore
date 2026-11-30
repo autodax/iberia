@@ -1,10 +1,16 @@
 __pycache__/
 node_modules/
+package-lock.json
 dist/
 incoming/
 backup/
 versions/
+_reference/
+screenshots/
+Screenshot*.png
+Screen Shot*.png
+IMG_*
+.DS_Store
 k_s*.png
 '$S'/
 public/
-rail-mockup.html

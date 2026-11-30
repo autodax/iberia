@@ -33,7 +33,7 @@ function makeNetwork(){
 /* ---------- one simulated page ---------- */
 const VERSION={ui:'test',engine:E.VERSION,map:'m'};
 function makePage(nw,label,opts={}){
-  const page={label,state:initial('placeholder',4,['sailor','agronomist']),applied:0,asked:[],hist:[],answer:true,starts:0,loads:0,store:new Map(),tok:new Map()};
+  const page={label,state:initial('placeholder',4,['sailor','agronomist']),applied:0,asked:[],chosen:[],hist:[],answer:true,pickChoice:undefined,starts:0,loads:0,store:new Map(),tok:new Map()};
   const mem=m=>({getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)});
   const sum=()=>hash(JSON.stringify({...page.state,fx:undefined})).toString(16);
   const hooks={
@@ -43,6 +43,7 @@ function makePage(nw,label,opts={}){
     checksum:sum,
     onStart:g=>{page.state=initial(g.seed,g.difficulty,g.roles);page.starts++;page.game=g},
     ask:async q=>{page.asked.push(q);return page.answer},
+    choose:async s=>{page.chosen.push(s);return page.pickChoice!==undefined?page.pickChoice:s.options[0]},
     getCommands:()=>[],rewindCheck:(idx,line)=>page.noRewind?{ok:false,error:'cannot replay'}:{ok:true,label:'Turn 2'},rewind:(idx,line)=>{page.rewinds=(page.rewinds||[]).concat([[idx,line]]);return {ok:true}},
     undo:()=>{if(!page.hist.length)return null;page.state=page.hist.pop();return 'move'},undoLabel:()=>page.hist.length?'move':null
   };
@@ -302,6 +303,27 @@ const allSame=pages=>pages.every(p=>p.sum()===pages[0].sum());
     ok(await guests[0].net.askSeat(2,'Host seat: ok?')===true&&host.asked.length===1,'a seat the host plays is answered by the host');
     guests[0].answer=true;
     ok(await host.net.askSeat(0,'Host asks guest 0')===true&&guests[0].asked.length===1,'host asks a guest');
+  });
+
+  await group('remote choice prompt goes to the moved role seat (Palliative Care Nurse)',async()=>{
+    const nw=makeNetwork();const {host,guests}=await startRoom(nw,2,{players:3});
+    host.net.setSettings({roles:['sailor','palliative_nurse','railwayman']});
+    guests[0].net.claim(0);guests[1].net.claim(1);await settle();host.net.start();await settle();
+    const spec={title:'Palliative Care Nurse: bring a disease cube along to Cádiz?',options:['none','red'],labels:['No cube','Bring a red cube']};
+    guests[1].pickChoice='red';
+    ok(await guests[0].net.chooseSeat(1,spec)==='red'&&guests[1].chosen.length===1&&guests[0].chosen.length===0,'guest Sailor prompts guest Palliative Care Nurse');
+    guests[1].pickChoice=null;
+    ok(await host.net.chooseSeat(1,spec)===null&&guests[1].chosen.length===2,'host Railwayman receives null when remote nurse cancels');
+    guests[1].pickChoice='bogus';
+    ok(await guests[0].net.chooseSeat(1,spec)===null,'invalid remote choice value is rejected as null');
+    host.pickChoice='none';
+    ok(await guests[0].net.chooseSeat(2,spec)==='none'&&host.chosen.length===1,'guest can prompt host-owned seat');
+    // Verify engine tags needChoice.seat with the Palliative Care Nurse's seat when moved as a passenger
+    let st=CP(host.state);st.phase='actions';st.active=0;st.actions=4;
+    const port1=Object.keys(C).find(k=>C[k].port),port2=Object.keys(C).find(k=>C[k].port&&k!==port1);
+    st.players[0].city=port1;st.players[1].city=port1;st.cubes[port1].red=1;st.cubes[port2].red=0;
+    let nc=null;try{transact(st,{type:'ship',to:port2,passenger:1,consent:true,choices:[]})}catch(e){nc=e.needChoice}
+    ok(nc&&nc.seat===1&&nc.options.includes('red')&&nc.options.includes('none'),'engine tags Palliative Care Nurse carry choice with seat 1');
   });
 
   await group('asking to go back to an earlier turn',async()=>{
