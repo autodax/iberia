@@ -706,7 +706,7 @@ function startRailFlights(keys,starts){
  if(!keys.length)return;
  let speed=+$('fxSpeed').value;
  if(speed<0||matchMedia('(prefers-reduced-motion: reduce)').matches){keys.forEach(k=>railHide.delete(k));paint();playSound('clank');return}
- let img=railSupplyImg(),flyDur=1000,rollDur=800;
+ let img=railSupplyImg(),flyDur=1000,holdDur=160,rollDur=1060;
  keys.forEach(k=>railHide.add(k));paint();
  railPend=keys.length;drawSupply();
  let bc=$('board').getScreenCTM(),srcRect=i=>{let q=img&&document.querySelector('#cubeCounts img.rail[data-i="'+(state.railSupply+keys.length-1-i)+'"]');return q&&q.getBoundingClientRect()},cr0=srcRect(0);
@@ -728,13 +728,13 @@ function startRailFlights(keys,starts){
   let ms=buildRailMorphTarget(geom,fromEnd,rev,6);
   let morphEls=createRailMorphEls(wrap,ms.K);
   let totalLen=maskPath.getTotalLength(),initLen=Math.min(totalLen,ms.initLen);
-  let cr=srcRect(i)||cr0,x0=1268,y0=303,s0=1.60;
+  let cr=srcRect(i)||cr0,x0=1268,y0=303,s0=1.00;
   if(cr&&cr.width>4&&bc){x0=(cr.left+cr.width/2-bc.e)/bc.a;y0=(cr.top+cr.height/2-bc.f)/bc.d}
   let x1=ms.x1,y1=ms.y1,cx=(x0+x1)/2,cy=Math.min(y0,y1)-110;
   maskPath.setAttribute('stroke-dasharray',`${initLen.toFixed(2)} ${totalLen.toFixed(2)}`);
   maskPath.setAttribute('stroke-dashoffset',fromEnd?'0':`${(-(totalLen-initLen)/2).toFixed(2)}`);
   let tok=img&&ms.K===6?svg('image',{href:img,x:-22,y:-12.5,width:44,height:25,opacity:'0'},wrap):null;
-  let delay=i*(flyDur+rollDur+100);
+  let delay=i*(flyDur+holdDur+rollDur+100);
   railTimers.push(setTimeout(()=>{
     railPend=Math.max(0,railPend-1);drawSupply();
     let t0=performance.now(),burstPlayed=false;
@@ -743,7 +743,7 @@ function startRailFlights(keys,starts){
       let dt=now-t0;
       if(dt<flyDur){
         let fr=dt/flyDur,e=1-Math.pow(1-fr,2.2),u=1-e;
-        let px=u*u*x0+2*u*e*cx+e*e*x1,py=u*u*y0+2*u*e*cy+e*e*y1,lift=1+Math.sin(fr*Math.PI)*0.80,rot=ms.baseAng*e,alphaIn=Math.min(1,fr*10);
+        let px=u*u*x0+2*u*e*cx+e*e*x1,py=u*u*y0+2*u*e*cy+e*e*y1,lift=1+Math.sin(fr*Math.PI)*0.35,rot=ms.baseAng*e,alphaIn=Math.min(1,fr*10);
         updateRailMorphEls(morphEls,ms,s0,fr,px,py,rot,lift);
         let rb=tok?Math.max(0,1-fr/0.16):0;
         if(rb>0.01){
@@ -756,8 +756,15 @@ function startRailFlights(keys,starts){
         }
         requestAnimationFrame(tick);return;
       }
+      if(dt<flyDur+holdDur){
+        updateRailMorphEls(morphEls,ms,s0,1,x1,y1,ms.baseAng,1);
+        morphEls.g.setAttribute('opacity','1');
+        if(tok)tok.setAttribute('opacity','0');
+        trackG.setAttribute('opacity','0');
+        requestAnimationFrame(tick);return;
+      }
       if(!burstPlayed){burstPlayed=true;if(tok)tok.setAttribute('opacity','0');morphEls.g.setAttribute('opacity','0');trackG.setAttribute('opacity','1');playRailHammer(rollDur)}
-      let rdt=dt-flyDur,rfr=Math.min(1,rdt/rollDur);
+      let rdt=dt-flyDur-holdDur,rfr=Math.min(1,rdt/rollDur);
       let curLen=initLen+(totalLen-initLen)*rfr;
       maskPath.setAttribute('stroke-dasharray',`${curLen.toFixed(2)} ${totalLen.toFixed(2)}`);
       maskPath.setAttribute('stroke-dashoffset',fromEnd?'0':`${(-(totalLen-curLen)/2).toFixed(2)}`);
