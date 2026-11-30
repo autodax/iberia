@@ -1,4 +1,5 @@
 ## Latest
+- Fixed the Nurse's end-of-turn **Place prevention token** button overlapping the round Undo button (Undo now sits cleanly below it), and removed the redundant pop-up when clicking **Place prevention token** on the board since the adjacent regions are already highlighted to click.
 - Moved the glow and shadow behind black and yellow cubes into a layer directly below the cubes on the map only, removing them from cubes in the side panel, starting choices, and pop-up windows.
 - Removed the brief pause when a railroad token lands on the map so the track now begins rolling out immediately upon touchdown.
 - Restored the previous, stronger blue tint over purified map regions.
