@@ -100,6 +100,9 @@ dialog label{margin:8px 0}dialog p{font-size:13px;line-height:1.5}
 .alert.win h3{font-size:46px;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(100deg,#8a5a00 20%,#ffe27a 45%,#fff8d0 50%,#ffe27a 55%,#8a5a00 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:winShine 2.2s linear infinite;filter:drop-shadow(0 2px 0 #fff8)}
 .alert.win h3::before,.alert.win h3::after{content:'\2605';font-size:.5em;margin:0 .45em;vertical-align:.25em;-webkit-text-fill-color:#d9a400;color:#d9a400}
 .alert.win p{font-size:16px;font-weight:600;color:#5a3d00}
+.alert.lose{min-width:400px;padding:20px 24px 22px;color:#dfd4c0;border:7px solid transparent;border-radius:16px;background-image:radial-gradient(circle at 50% 25%,#2a2423 0%,#151212 100%),linear-gradient(180deg,rgba(255,220,180,.14) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,.6) 100%),linear-gradient(145deg,#755b43 0%,#443325 28%,#1d1612 56%,#5f4936 78%,#19130f 100%);background-origin:padding-box,border-box,border-box;background-clip:padding-box,border-box,border-box;box-shadow:inset 0 0 0 1.5px #382b20,inset 0 4px 14px rgba(0,0,0,.7),0 0 0 1.5px #0c0908,0 18px 42px rgba(0,0,0,.85)}
+.alert.lose h3{gap:12px;font-size:42px;line-height:1.1;letter-spacing:.04em;color:#c4362c;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.alert.lose p{margin:10px 0 0;font-size:15px;color:#b5a693}
 @keyframes winPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes winGlow{from{box-shadow:0 0 0 4px #fff4,0 0 30px 4px #ffd93a99,0 10px 32px #0008}to{box-shadow:0 0 0 4px #fff6,0 0 70px 20px #ffd93add,0 10px 32px #0008}}
 @keyframes winShine{from{background-position:120% 0}to{background-position:-130% 0}}

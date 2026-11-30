@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defeat Pop-up Concepts — Iberia</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 30px 24px 56px;
+    background: radial-gradient(circle at 50% 0%, #242f29 0%, #131a16 100%);
+    color: #f6e8cd;
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  header { text-align: center; max-width: 780px; }
+  h1 { margin: 0 0 6px; font: 800 26px/1.2 Georgia, serif; color: #ffefa8; }
+  header p { margin: 0; font-size: 14px; color: #cfc3ab; }
+
+  .grid {
+    width: min(1160px, 100%);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .sample {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, .28);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 14px;
+    padding: 20px 18px 22px;
+  }
+  .label {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: #e2cfa8;
+    text-align: center;
+  }
+  .note {
+    font-size: 12.5px;
+    color: #bdb099;
+    text-align: center;
+    line-height: 1.4;
+    max-width: 340px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    padding: 20px 24px 22px;
+    text-align: center;
+  }
+  .card h3 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+    font: 800 42px/1.1 Georgia, serif;
+    letter-spacing: .04em;
+  }
+  .card h3 img, .card h3 svg {
+    display: block;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    object-fit: contain;
+  }
+  .card p {
+    margin: 10px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* Current */
+  .cur {
+    color: #2e2418;
+    border: 7px solid transparent;
+    background-image:
+      radial-gradient(circle at 50% 25%, #fbf2dc 0%, #f3e2be 100%),
+      linear-gradient(180deg, rgba(255,250,214,.62) 0%, rgba(255,250,214,0) 16%, rgba(45,28,5,0) 82%, rgba(42,24,4,.55) 100%),
+      linear-gradient(145deg, #ffefa8 0%, #d9a840 18%, #875b16 44%, #f4d476 66%, #9b6c1f 84%, #66420b 100%);
+    background-origin: padding-box, border-box, border-box;
+    background-clip: padding-box, border-box, border-box;
+    box-shadow: inset 0 0 0 1.5px #6b4812, inset 0 3px 8px rgba(58,36,6,.36), 0 0 0 1.5px #452d08, 0 12px 28px rgba(0,0,0,.6);
+  }
+  .cur h3 { color: #7e1d14; font-size: 26px; letter-spacing: 0; }
+  .cur h3 img { width: 34px; height: 34px; }
+  .cur p { color: #3b2e20; font-size: 14px; }
+
+  /* Option 1: Mourning Iron & Ash Parchment */
+  .opt1 {
+    color: #24211e;
+    border: 7px solid transparent;
+    background-image:
+      radial-gradient(circle at 50% 30%, #dad3c6 0%, #b5ada0 100%),
+      linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,.45) 100%),
+      linear-gradient(145deg, #8b857c 0%, #4e4943 24%, #262320 52%, #6d675f 74%, #24211e 100%);
+    background-origin: padding-box, border-box, border-box;
+    background-clip: padding-box, border-box, border-box;
+    box-shadow: inset 0 0 0 1.5px #2e2a26, inset 0 4px 12px rgba(20,18,16,.45), 0 0 0 1.5px #141210, 0 16px 36px rgba(0,0,0,.75);
+  }
+  .opt1 h3 { color: #7a1812; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+  .opt1 p { color: #2f2b26; }
+
+  /* Option 2: Nocturne Obsidian & Crimson */
+  .opt2 {
+    color: #dfd4c0;
+    border: 7px solid transparent;
+    background-image:
+      radial-gradient(circle at 50% 25%, #2a2423 0%, #151212 100%),
+      linear-gradient(180deg, rgba(255,220,180,.14) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,.6) 100%),
+      linear-gradient(145deg, #755b43 0%, #443325 28%, #1d1612 56%, #5f4936 78%, #19130f 100%);
+    background-origin: padding-box, border-box, border-box;
+    background-clip: padding-box, border-box, border-box;
+    box-shadow: inset 0 0 0 1.5px #382b20, inset 0 4px 14px rgba(0,0,0,.7), 0 0 0 1.5px #0c0908, 0 18px 42px rgba(0,0,0,.85);
+  }
+  .opt2 h3 { color: #c4362c; text-shadow: 0 2px 6px rgba(0,0,0,.85); }
+  .opt2 p { color: #b5a693; }
+
+  /* Option 3: Funereal Slate & Tarnished Brass */
+  .opt3 {
+    color: #dcd4c4;
+    border: 7px solid transparent;
+    background-image:
+      radial-gradient(circle at 50% 28%, #313736 0%, #1d2221 100%),
+      linear-gradient(180deg, rgba(255,244,210,.16) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,.55) 100%),
+      linear-gradient(145deg, #94825a 0%, #594c33 26%, #2b2418 54%, #7a6a47 76%, #241e14 100%);
+    background-origin: padding-box, border-box, border-box;
+    background-clip: padding-box, border-box, border-box;
+    box-shadow: inset 0 0 0 1.5px #3b3221, inset 0 4px 12px rgba(0,0,0,.65), 0 0 0 1.5px #12100b, 0 16px 38px rgba(0,0,0,.82);
+  }
+  .opt3 h3 { color: #c93b30; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+  .opt3 p { color: #b4bab6; }
+
+  /* Option 4: Victorian Mourning Stationery */
+  .opt4 {
+    color: #1c1917;
+    border-radius: 10px;
+    border: 9px solid #181615;
+    background: radial-gradient(circle at 50% 30%, #e4ded2 0%, #cac2b2 100%);
+    box-shadow: inset 0 0 0 2px #5c5448, inset 0 0 24px rgba(30,24,18,.22), 0 0 0 1px #0a0908, 0 16px 40px rgba(0,0,0,.82);
+  }
+  .opt4 h3 { color: #7c1914; letter-spacing: .08em; text-transform: uppercase; font-size: 38px; }
+  .opt4 p { color: #36302a; }
+  .opt4 .rule { width: 64%; height: 1px; background: rgba(25,22,20,.28); margin: 11px auto 0; }
+
+  /* Option 5: Desaturated Sepia & Fading Ink */
+  .opt5 {
+    color: #292622;
+    border: 7px solid transparent;
+    background-image:
+      radial-gradient(circle at 50% 25%, #cfc9be 0%, #aba396 100%),
+      linear-gradient(180deg, rgba(255,250,235,.28) 0%, rgba(0,0,0,0) 18%, rgba(20,16,12,.45) 100%),
+      linear-gradient(145deg, #aba08c 0%, #736857 22%, #40382d 50%, #8f8471 72%, #362f25 100%);
+    background-origin: padding-box, border-box, border-box;
+    background-clip: padding-box, border-box, border-box;
+    box-shadow: inset 0 0 0 1.5px #423a2e, inset 0 4px 12px rgba(24,20,14,.38), 0 0 0 1.5px #1f1b15, 0 14px 32px rgba(0,0,0,.72);
+  }
+  .opt5 h3 { color: #6d1e19; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
+  .opt5 p { color: #36312a; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Defeat Pop-up · Somber Concepts</h1>
+    <p>Updated without the Continue button and with large red Defeat typography.</p>
+  </header>
+
+  <div class="grid">
+    <div class="sample">
+      <div class="label">Current</div>
+      <div class="card cur">
+        <h3><img src="../assets/outbreak.png" alt="">Defeat</h3>
+        <p>Outbreaks reached 8.</p>
+      </div>
+      <div class="note">Current cream-and-gold frame with smaller title.</div>
+    </div>
+
+    <div class="sample">
+      <div class="label">Option 1 · Mourning Iron &amp; Ash</div>
+      <div class="card opt1">
+        <h3>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#2c2825" stroke="#756e65" stroke-width="5"/>
+            <path d="M21 21L43 43M43 21L21 43" stroke="#cfc6b6" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          Defeat
+        </h3>
+        <p>Outbreaks reached 8.</p>
+      </div>
+      <div class="note">Tarnished iron rim, ash-toned parchment, and large deep-crimson title.</div>
+    </div>
+
+    <div class="sample">
+      <div class="label">Option 2 · Nocturne Obsidian &amp; Crimson</div>
+      <div class="card opt2">
+        <h3>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#4f1410" stroke="#755b43" stroke-width="5"/>
+            <path d="M32 16v20M32 45v3" stroke="#eadcc8" stroke-width="5.5" stroke-linecap="round"/>
+          </svg>
+          Defeat
+        </h3>
+        <p>Outbreaks reached 8.</p>
+      </div>
+      <div class="note">Deep obsidian interior, oxidized bronze rim, and glowing ember-red title.</div>
+    </div>
+
+    <div class="sample">
+      <div class="label">Option 3 · Funereal Slate &amp; Tarnished Brass</div>
+      <div class="card opt3">
+        <h3><img src="../assets/outbreak.png" alt="" style="filter:saturate(.5) brightness(.9)">Defeat</h3>
+        <p>Outbreaks reached 8.</p>
+      </div>
+      <div class="note">Dark slate background echoing the board's muted tones, aged brass rim, and large red title.</div>
+    </div>
+
+    <div class="sample">
+      <div class="label">Option 4 · Victorian Mourning Card</div>
+      <div class="card opt4">
+        <h3>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#191614" stroke="#6f6659" stroke-width="4"/>
+            <path d="M22 22L42 42M42 22L22 42" stroke="#dfd8ca" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+          Defeat
+        </h3>
+        <div class="rule"></div>
+        <p>Outbreaks reached 8.</p>
+      </div>
+      <div class="note">Black-edged mourning stationery with bone-gray paper and large uppercase crimson type.</div>
+    </div>
+
+    <div class="sample">
+      <div class="label">Option 5 · Desaturated Sepia &amp; Fading Ink</div>
+      <div class="card opt5">
+        <h3><img src="../assets/outbreak.png" alt="" style="filter:saturate(.38) contrast(1.05)">Defeat</h3>
+        <p>Outbreaks reached 8.</p>
+      </div>
+      <div class="note">Cold pewter frame and storm-gray parchment with large dried-blood crimson title.</div>
+    </div>
+  </div>
+</body>
+</html>
