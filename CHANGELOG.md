@@ -1,4 +1,7 @@
 ## Latest
+- Redesigned the over-hand-limit popup in the game's ivory parchment, forest-green, and crimson palette with concise two-line copy ("Discard N card(s)" with a count badge and "Click a card in hand, or play an Event.") scaled 50% larger for easy reading.
+- Removed checkmarks from selected choice buttons and card-picker boxes everywhere, and thinned the forest-green selected border from 3 px to 2 px throughout (keeping the tighter cube-to-city-name spacing).
+- Updated the four disease cubes (Red, Blue, Black, and Yellow) with a glossy acrylic finish—crisp beveled edge highlights, subtle glassy face sheen, and deeper jewel shading.
 - Arranged the four disease cube supplies (Red, Blue, Black, and Yellow) into four compact, side-by-side scattered piles above the purification and railroad piles instead of long horizontal rows, with cubes leaving from their exact pile slots and the piles expanding and contracting smoothly as cubes are taken or treated; also shifted the purification and railroad piles up slightly with tighter vertical spacing and scatter.
 - Updated the four disease research tokens (Typhus, Cholera, Malaria, and Yellow fever) to a smooth domed glass look with double-beveled golden-brass borders matching the original microscope silhouettes and disease colors.
 - Removed the redundant "Nurse: choose the region for the prevention token…" pop-up in board view so you can click a highlighted region directly without a pop-up in the way.

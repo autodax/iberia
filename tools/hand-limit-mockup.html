@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iberia — Over Hand Limit Popup Mock-up</title>
+<style>
+  :root {
+    --bg: #24332c;
+    --card: #f6e8cd;
+    --ink: #2e4339;
+    --muted: #5c6f62;
+    --border: #c9ab72;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--card);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  header {
+    max-width: 1280px;
+    margin: 0 auto 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: 20px; }
+  .sub { margin: 4px 0 0; font-size: 13px; color: #d7ccb4; }
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #2f5d46;
+    color: #f6e8cd;
+    border: 1px solid #c9ab72;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #3b7256; }
+  .grid {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card);
+    color: var(--ink);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  }
+  .panelHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .panelHead h2 { margin: 0; font-size: 15px; }
+  .panelHead span { font-size: 12px; color: var(--muted); }
+  .stageWrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 440 / 285;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid #8a7856;
+    background: #332a1e;
+  }
+  .stageWrap svg.boardBg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .deckImg {
+    position: absolute;
+    border-radius: 7px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.45);
+    object-fit: cover;
+  }
+  .popSlot {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%) scale(1.5);
+    transform-origin: center center;
+    width: 260px;
+    z-index: 4;
+  }
+
+  /* Current */
+  .pop-curr {
+    background: #f6ecd4;
+    border: 3px solid #c0392b;
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 4px 16px #000a;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #8a3b12;
+    text-align: center;
+  }
+
+  /* Option A: Clean Parchment Pill */
+  .pop-a {
+    background: #fbf4e1;
+    border: 2px solid #1f5a3a;
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.45), inset 0 0 0 1px rgba(201,171,114,.55);
+    text-align: center;
+  }
+  .pop-a .top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f5a3a;
+  }
+  .pop-a .badge {
+    background: #9c3b25;
+    color: #fbf4e1;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+  .pop-a .sub {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: #5c6f62;
+  }
+
+  /* Option B: Antique Brass & Crimson Ribbon */
+  .pop-b {
+    background: linear-gradient(180deg, #fbf4e1 0%, #f1e3c4 100%);
+    border: 1.5px solid #b39463;
+    border-left: 6px solid #9c3b25;
+    border-radius: 9px;
+    padding: 9px 13px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.45);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+  .pop-b img.pawn {
+    width: 24px;
+    height: 36px;
+    object-fit: contain;
+    flex: none;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.35));
+  }
+  .pop-b .top {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #8a2c17;
+    line-height: 1.25;
+  }
+  .pop-b .sub {
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: #2e4339;
+    line-height: 1.3;
+  }
+
+  /* Option C: Deep Forest & Antique Gold */
+  .pop-c {
+    background: linear-gradient(180deg, #2f4b3e 0%, #243b31 100%);
+    border: 2px solid #c9ab72;
+    border-radius: 11px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 22px rgba(0,0,0,.55);
+    text-align: center;
+  }
+  .pop-c .top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #f6e8cd;
+  }
+  .pop-c .badge {
+    background: #c9ab72;
+    color: #222e28;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+  .pop-c .sub {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: #d7ccb4;
+  }
+
+  /* Option D: Minimalist Two-Line Badge */
+  .pop-d {
+    background: #fbf4e1;
+    border: 2px solid #1f5a3a;
+    border-radius: 10px;
+    padding: 8px 12px;
+    box-shadow: 0 5px 18px rgba(0,0,0,.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: left;
+    width: fit-content;
+    margin: 0 auto;
+    min-width: 220px;
+  }
+  .pop-d img.pawn {
+    width: 20px;
+    height: 30px;
+    object-fit: contain;
+    flex: none;
+  }
+  .pop-d .top {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #1f5a3a;
+    white-space: nowrap;
+  }
+  .pop-d .top span {
+    font-weight: 600;
+    font-size: 12.5px;
+    color: #9c3b25;
+    margin-left: 5px;
+  }
+  .pop-d .sub {
+    margin-top: 1px;
+    font-size: 12px;
+    color: #5c6f62;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Over Hand Limit Popup — Visual Comparison</h1>
+    <p class="sub">Shown in place over the Player deck and discard area in the game's parchment, forest-green, and antique-gold palette.</p>
+  </div>
+  <div class="controls">
+    <button id="toggleOver" type="button">Over by: 1 card (8 / 7)</button>
+    <button id="toggleSeat" type="button">Seat: Active player</button>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<script>
+const SX = 1511.9 / 1478, SY = 1066.5 / 1043;
+// Crop around bottom-right plDeck [1113,813,178,240] and plDisc [1325,813,174,240]
+const CROP = { x: 1085, y: 785, w: 440, h: 285 };
+const VB = `${(7.9 + CROP.x * SX).toFixed(2)} ${(8.3 + CROP.y * SY).toFixed(2)} ${(CROP.w * SX).toFixed(2)} ${(CROP.h * SY).toFixed(2)}`;
+
+let over = 1;
+let otherSeat = false;
+
+const OPTIONS = [
+  { id: 'curr', name: 'Current', desc: '20 words · plain box with rust text' },
+  { id: 'a', name: 'Option A: Clean Parchment Pill', desc: 'Ivory parchment · 2 px forest green · crimson count badge' },
+  { id: 'b', name: 'Option B: Antique Brass & Crimson Ribbon', desc: 'Matches alert banners · gold border + crimson accent + pawn' },
+  { id: 'c', name: 'Option C: Deep Forest & Antique Gold', desc: 'Matches primary buttons · forest green + gold trim' },
+  { id: 'd', name: 'Option D: Minimalist Compact Badge', desc: 'Ultra-short · hugs content · pawn + 2 crisp lines' }
+];
+
+function makeBoardBg() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'boardBg');
+  svg.setAttribute('viewBox', VB);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+  img.setAttribute('href', '../assets/board.jpeg');
+  img.setAttribute('width', '3910');
+  img.setAttribute('height', '2760');
+  img.setAttribute('transform', 'matrix(0.3869826 -0.0003860 0.0003860 0.3869826 6.782 8.266)');
+  svg.appendChild(img);
+  return svg;
+}
+
+function addDeck(wrap, src, x, y, w, h) {
+  const im = document.createElement('img');
+  im.src = src;
+  im.className = 'deckImg';
+  im.style.left = ((x - CROP.x) / CROP.w * 100) + '%';
+  im.style.top = ((y - CROP.y) / CROP.h * 100) + '%';
+  im.style.width = (w / CROP.w * 100) + '%';
+  im.style.height = (h / CROP.h * 100) + '%';
+  wrap.appendChild(im);
+}
+
+function renderAll() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const limit = 7, count = limit + over;
+  const who = otherSeat ? 'Scientist: ' : '';
+  const s = over > 1 ? 's' : '';
+
+  for (const opt of OPTIONS) {
+    const card = document.createElement('section');
+    card.className = 'panel';
+    const head = document.createElement('div');
+    head.className = 'panelHead';
+    head.innerHTML = `<h2>${opt.name}</h2><span>${opt.desc}</span>`;
+    card.appendChild(head);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'stageWrap';
+    wrap.appendChild(makeBoardBg());
+    addDeck(wrap, '../assets/city_back.png', 1113, 813, 178, 240);
+
+    const slot = document.createElement('div');
+    slot.className = 'popSlot';
+    if (opt.id === 'curr') {
+      slot.innerHTML = `<div class="pop-curr">${who}Too many cards: discard ${over} (${count} in hand, limit ${limit}). Click a card in the hand to discard it, or play an Event.</div>`;
+    } else if (opt.id === 'a') {
+      slot.innerHTML = `<div class="pop-a"><div class="top">${who}Discard ${over} card${s}<span class="badge">${count} / ${limit}</span></div><div class="sub">Click a card in hand, or play an Event.</div></div>`;
+    } else if (opt.id === 'b') {
+      slot.innerHTML = `<div class="pop-b"><img class="pawn" src="../assets/pawns/pawn_nurse.png" alt=""><div><div class="top">${who}Hand limit · ${count} / ${limit}</div><div class="sub">Discard ${over} card${s}, or play an Event.</div></div></div>`;
+    } else if (opt.id === 'c') {
+      slot.innerHTML = `<div class="pop-c"><div class="top">${who}Discard ${over} card${s}<span class="badge">${count} / ${limit}</span></div><div class="sub">Click a card in hand, or play an Event.</div></div>`;
+    } else if (opt.id === 'd') {
+      slot.innerHTML = `<div class="pop-d"><img class="pawn" src="../assets/pawns/pawn_nurse.png" alt=""><div><div class="top">${who}Discard ${over} card${s}<span>(${count}/${limit})</span></div><div class="sub">Click a card or Event</div></div></div>`;
+    }
+    wrap.appendChild(slot);
+    card.appendChild(wrap);
+    grid.appendChild(card);
+  }
+}
+
+document.getElementById('toggleOver').onclick = (e) => {
+  over = over === 1 ? 2 : 1;
+  e.target.textContent = `Over by: ${over} card${over > 1 ? 's' : ''} (${7 + over} / 7)`;
+  renderAll();
+};
+document.getElementById('toggleSeat').onclick = (e) => {
+  otherSeat = !otherSeat;
+  e.target.textContent = otherSeat ? 'Seat: Another player' : 'Seat: Active player';
+  renderAll();
+};
+
+renderAll();
+</script>
+</body>
+</html>
