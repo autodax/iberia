@@ -977,14 +977,17 @@ let infBadgeTimer=null,infPending=[];
 const infAnim=(f,speed)=>(f.kind==='infection'||f.kind==='epidemic')&&speed>=0&&!!(f.blocked||f.preview||f.after)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function infLanded(city){let i=infPending.indexOf(city);if(i>=0){infPending.splice(i,1);paint()}}
 function infBadgeOut(){clearTimeout(infBadgeTimer);let b=document.getElementById('infBadge');if(b)b.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=()=>b.remove()}
-function infBadge(f){let g=document.getElementById('infFx');if(!g||!(f.blocked||f.kind==='epidemic'))return;let [tx,ty,tw,th]=DECK_SLOTS.infDisc,cx=tx+tw/2,cy=ty+th/2+16,W=236,bl=f.blocked||[],epi=f.kind==='epidemic';
- let rows=[];if(epi)rows.push({txt:'Infection rate: '+f.rate});let one=bl.every(x=>x.city===f.city),all=bl.reduce((a,x)=>a+x.n,0);
- for(let x of bl)rows.push({img:tokenImg(x.by==='water'?'purification':'prevention'),txt:(one?'':C[x.city].name+': ')+(x.by==='water'?(x.n>1?x.n+' purification tokens used':'Purification token used'):'Nurse\u2019s prevention token')});
- let H=14+26+rows.length*26,top=cy-H/2,bg=svg('g',{id:'infBadge',style:'transform-box:fill-box;transform-origin:center'},g);
- svg('rect',{x:cx-W/2,y:top,width:W,height:H,rx:9,fill:'#f3e6c8',stroke:'#6b5a3a','stroke-width':2},bg);svg('rect',{x:cx-W/2,y:top,width:7,height:H,rx:3,fill:epi?'#b3261e':'#d9a400'},bg);
- let t=svg('text',{x:cx+4,y:top+25,'text-anchor':'middle',style:'font:700 19px system-ui,sans-serif;fill:#2b2418;stroke:none'},bg);t.textContent=epi?'Epidemic!':f.kind==='infection'&&one?'Infection prevented':'Cubes prevented: '+all;
- rows.forEach((x,i)=>{let y=top+34+i*26+12;if(x.img)svg('image',{href:x.img,x:cx-W/2+16,y:y-12,width:24,height:24},bg);
-  let r=svg('text',{x:cx-W/2+(x.img?46:20),y:y+5,style:'font:600 14px system-ui,sans-serif;fill:#3a2e1a;stroke:none'},bg);r.textContent=x.txt;if(x.txt.length*7.4>W-60){r.setAttribute('textLength',W-60);r.setAttribute('lengthAdjust','spacingAndGlyphs')}});
+function infBadge(f){let g=document.getElementById('infFx');if(!g||!(f.blocked||f.kind==='epidemic'))return;let [tx,ty,tw,th]=DECK_SLOTS.infDisc,cx=tx+tw/2,cy=ty+th/2+16,bl=f.blocked||[],epi=f.kind==='epidemic';
+ let one=bl.every(x=>x.city===f.city),all=bl.reduce((a,x)=>a+x.n,0),bg=svg('g',{id:'infBadge',style:'transform-box:fill-box;transform-origin:center'},g);
+ let fo=svg('foreignObject',{x:cx-175,y:cy-130,width:350,height:260,style:'overflow:visible'},bg);
+ let wrap=document.createElementNS('http://www.w3.org/1999/xhtml','div');wrap.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:center';fo.appendChild(wrap);
+ let card=el('div',{className:'goldAlert',style:'min-width:0;width:270px;padding:12px 16px'},wrap);
+ if(epi){let h=el('h3',{className:'goldTitle',style:'font-size:21px'},card),rt=tokenImg('infection_rate');if(rt)el('img',{className:'ico',src:rt,alt:'',style:'width:28px;height:28px'},h);h.append('Epidemic');
+  let p=el('p',{className:'goldSub',style:'font-size:13px'},card);el('strong',{textContent:C[f.city].name},p);p.append(' +3 cubes · Rate '+f.rate);
+  if(bl.length){let bx=el('div',{style:'margin-top:8px;padding-top:6px;border-top:1px solid rgba(156,123,64,.35)'},card);
+   for(let x of bl){let r=el('div',{className:'brow',style:'margin:2px 0;font-size:12.5px;justify-content:center'},bx);el('img',{src:tokenImg(x.by==='water'?'purification':'prevention'),alt:'',style:'width:20px;height:20px'},r);let t=el('span',{},r);el('strong',{textContent:C[x.city].name+(x.n>1?' ×'+x.n:'')},t);t.append(x.by==='water'?' · Purification token':' · Prevention token')}}}
+ else{let h=el('h3',{className:'goldTitle dark',style:'font-size:19px'},card);el('img',{className:'ico',src:tokenImg(bl.every(x=>x.by==='prevention')?'prevention':'purification'),alt:'',style:'width:26px;height:26px'},h);h.append(one?'Infection Prevented':all+' Cubes Prevented');
+  for(let x of bl){let r=el('div',{className:'brow',style:'margin:5px 0 0;font-size:13px;justify-content:center'},card);el('img',{src:tokenImg(x.by==='water'?'purification':'prevention'),alt:'',style:'width:20px;height:20px'},r);let t=el('span',{},r);el('strong',{textContent:C[x.city].name+(x.n>1?' ×'+x.n:'')},t);t.append(x.by==='water'?' · Purification token':' · Prevention token')}}
  bg.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1)'}],{duration:240,easing:'ease-out',fill:'both'});
  let chimes=bl.reduce((a,x)=>a+(x.by==='water'?(x.n||1):1),0);
  for(let k=0;k<chimes;k++){if(k===0)playSound('blocked');else railTimers.push(setTimeout(()=>playSound('blocked'),k*480))}}
