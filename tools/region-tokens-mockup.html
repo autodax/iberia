@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iberia — Region Token Placement Tool</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: #2f453c;
+    color: #f6e8cd;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 8px 14px;
+    background: #24372f;
+    border-bottom: 1px solid #4d6a5c;
+    flex: none;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 15.5px;
+    color: #f1dcae;
+    white-space: nowrap;
+  }
+  .grp {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    background: rgba(255,255,255,0.06);
+    padding: 4px 8px;
+    border-radius: 7px;
+  }
+  .grp label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg button {
+    border: 1px solid #6b8577;
+    background: #354c42;
+    color: #f6e8cd;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .seg button.on {
+    background: #f1dcae;
+    color: #24372f;
+    border-color: #f1dcae;
+    font-weight: 700;
+  }
+  .actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  button.btn {
+    border: 1px solid #b39463;
+    background: #e6cf9f;
+    color: #2e4339;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button.btn:hover { background: #dcc08a; }
+  button.btn.primary {
+    background: #3d6b52;
+    color: #fff8e6;
+    border-color: #79a88e;
+  }
+  button.btn.primary:hover { background: #487d60; }
+  button.btn.subtle {
+    background: #354c42;
+    color: #f6e8cd;
+    border-color: #6b8577;
+  }
+  button.btn.subtle:hover { background: #415d51; }
+  #statusBar {
+    padding: 5px 14px;
+    background: #2a3e35;
+    border-bottom: 1px solid #3f584d;
+    font-size: 12.5px;
+    color: #d9e3da;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+  }
+  #statusText b { color: #ffe566; }
+  main {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    background: #aaa474;
+  }
+  #board {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    aspect-ratio: 1511.9 / 1066.5;
+    border-radius: 6px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .tokGroup { cursor: grab; }
+  .tokGroup:hover { filter: drop-shadow(0 0 6px rgba(255, 224, 102, 0.95)); }
+  .tokGroup.dragging { cursor: grabbing; filter: drop-shadow(0 0 10px rgba(255, 224, 102, 1)); }
+  .regLabel {
+    font: 700 11px system-ui, sans-serif;
+    fill: #fff8e6;
+    stroke: #1b2822;
+    stroke-width: 3px;
+    paint-order: stroke;
+    pointer-events: none;
+    text-anchor: middle;
+  }
+  dialog {
+    background: #f6e8cd;
+    color: #2e4339;
+    border: 2px solid #b39463;
+    border-radius: 10px;
+    padding: 16px;
+    width: min(560px, 92vw);
+  }
+  dialog textarea {
+    width: 100%;
+    height: 180px;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #b39463;
+    background: #fffaf0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Region Token Placement</h1>
+    <div class="grp seg" title="Preview how wide a stack of purification tokens gets">
+      <span>Stack size:</span>
+      <button type="button" data-stack="1" class="on">1</button>
+      <button type="button" data-stack="2">2</button>
+      <button type="button" data-stack="3">3</button>
+      <button type="button" data-stack="4">4</button>
+    </div>
+    <div class="grp">
+      <label><input type="checkbox" id="showW" checked> Purification</label>
+      <label><input type="checkbox" id="showP" checked> Prevention</label>
+      <label><input type="checkbox" id="showBounds" checked> Region lines</label>
+      <label><input type="checkbox" id="showIds"> Region IDs</label>
+      <label><input type="checkbox" id="showClearance"> City name boxes</label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn subtle" id="undoBtn" disabled>Undo drag</button>
+      <button type="button" class="btn subtle" id="resetBtn">Reset all</button>
+      <button type="button" class="btn subtle" id="importBtn">Import</button>
+      <button type="button" class="btn" id="downloadBtn">Download JSON</button>
+      <button type="button" class="btn primary" id="copyBtn">Copy positions</button>
+    </div>
+  </header>
+
+  <div id="statusBar">
+    <div id="statusText">Drag any <b>Purification</b> or <b>Prevention</b> token to place it cleanly inside its region. Changes save automatically in this browser.</div>
+    <div id="movedCount">0 of 34 regions adjusted</div>
+  </div>
+
+  <main>
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="7.9 8.3 1511.9 1066.5" preserveAspectRatio="xMidYMid meet">
+      <image id="boardImage" href="../assets/board.jpeg" width="3910" height="2760" transform="matrix(0.3869826 -0.0003860 0.0003860 0.3869826 6.782 8.266)"/>
+      <g id="regionsLayer"></g>
+      <g id="clearanceLayer" pointer-events="none"></g>
+      <g id="tokensLayer"></g>
+    </svg>
+  </main>
+</div>
+
+<dialog id="importDialog">
+  <h2 style="margin:0 0 8px;font-size:17px">Import saved positions</h2>
+  <p style="margin:0 0 8px;font-size:13px">Paste previously copied JSON below and click Load:</p>
+  <textarea id="importText" placeholder='{"r01":{"w":[245,212],"p":[290,212]}, ...}'></textarea>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+    <button type="button" class="btn subtle" id="importCancel">Cancel</button>
+    <button type="button" class="btn primary" id="importApply">Load</button>
+  </div>
+</dialog>
+
+<script>
+const MAP = {"cities": [{"id": "c0", "number": 1, "name": "A Coru\u00f1a", "color": "blue", "x": 158, "y": 164, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r01"]}, {"id": "c1", "number": 2, "name": "Santiago de Compostela", "color": "blue", "x": 153, "y": 229, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r01", "r05"]}, {"id": "c2", "number": 3, "name": "Vigo", "color": "blue", "x": 129, "y": 312, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r05", "r09", "r10"]}, {"id": "c3", "number": 4, "name": "Ourense", "color": "blue", "x": 287, "y": 286, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r01", "r05", "r09"]}, {"id": "c4", "number": 5, "name": "Braga", "color": "blue", "x": 254, "y": 386, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r09", "r10", "r15"]}, {"id": "c5", "number": 6, "name": "Porto", "color": "blue", "x": 143, "y": 439, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r10", "r15", "r19"]}, {"id": "c6", "number": 7, "name": "Salamanca", "color": "blue", "x": 415, "y": 467, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r04", "r09", "r13", "r15", "r17"]}, {"id": "c7", "number": 8, "name": "Coimbra", "color": "blue", "x": 227, "y": 553, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r15", "r19", "r24"]}, {"id": "c8", "number": 9, "name": "C\u00e1ceres", "color": "blue", "x": 350, "y": 641, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r15", "r17", "r23", "r24"]}, {"id": "c9", "number": 10, "name": "Lisboa", "color": "blue", "x": 96, "y": 726, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r19", "r24", "r29"]}, {"id": "c10", "number": 11, "name": "\u00c9vora", "color": "blue", "x": 215, "y": 752, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r24", "r28", "r29"]}, {"id": "c11", "number": 12, "name": "Albufeira", "color": "blue", "x": 173, "y": 919, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r29"]}, {"id": "c12", "number": 13, "name": "Gij\u00f3n", "color": "red", "x": 417, "y": 146, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r01", "r04"]}, {"id": "c13", "number": 14, "name": "Le\u00f3n", "color": "red", "x": 425, "y": 267, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r01", "r04", "r09"]}, {"id": "c14", "number": 15, "name": "Santander", "color": "red", "x": 583, "y": 160, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r03", "r04"]}, {"id": "c15", "number": 16, "name": "Bilbao-Bilbo", "color": "red", "x": 669, "y": 187, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r02", "r03"]}, {"id": "c16", "number": 17, "name": "San Sebasti\u00e1n-Donostia", "color": "red", "x": 769, "y": 146, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r02"]}, {"id": "c17", "number": 18, "name": "Pamplona", "color": "red", "x": 782, "y": 242, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r02", "r06"]}, {"id": "c18", "number": 19, "name": "Vitoria-Gasteiz", "color": "red", "x": 695, "y": 285, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r02", "r03", "r06", "r07"]}, {"id": "c19", "number": 20, "name": "Burgos", "color": "red", "x": 598, "y": 304, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r03", "r07", "r11"]}, {"id": "c20", "number": 21, "name": "Valladolid", "color": "red", "x": 504, "y": 383, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r03", "r04", "r11", "r13"]}, {"id": "c21", "number": 22, "name": "Soria", "color": "red", "x": 685, "y": 394, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r07", "r11"]}, {"id": "c22", "number": 23, "name": "Madrid", "color": "red", "x": 597, "y": 527, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r11", "r13", "r14", "r17", "r20", "r21"]}, {"id": "c23", "number": 24, "name": "Huesca", "color": "red", "x": 897, "y": 313, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r06", "r08"]}, {"id": "c24", "number": 25, "name": "Andorra la Vella", "color": "yellow", "x": 1068, "y": 273, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r08"]}, {"id": "c25", "number": 26, "name": "Girona", "color": "yellow", "x": 1186, "y": 340, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r08"]}, {"id": "c26", "number": 27, "name": "Zaragoza", "color": "yellow", "x": 852, "y": 384, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r06", "r07", "r08", "r11", "r12", "r14"]}, {"id": "c27", "number": 28, "name": "Barcelona", "color": "yellow", "x": 1129, "y": 412, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r08", "r12", "r16"]}, {"id": "c28", "number": 29, "name": "Tarragona", "color": "yellow", "x": 995, "y": 450, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r12", "r16", "r18"]}, {"id": "c29", "number": 30, "name": "Teruel", "color": "yellow", "x": 830, "y": 541, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r12", "r14", "r18"]}, {"id": "c30", "number": 31, "name": "Cuenca", "color": "yellow", "x": 741, "y": 575, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r14", "r18", "r21", "r22"]}, {"id": "c31", "number": 32, "name": "Valencia", "color": "yellow", "x": 895, "y": 636, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r16", "r18", "r22", "r25"]}, {"id": "c32", "number": 33, "name": "Palma de Mallorca", "color": "yellow", "x": 1132, "y": 621, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r16"]}, {"id": "c33", "number": 34, "name": "Albacete", "color": "yellow", "x": 765, "y": 695, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r21", "r22", "r25", "r27", "r30"]}, {"id": "c34", "number": 35, "name": "Alicante", "color": "yellow", "x": 890, "y": 765, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r25"]}, {"id": "c35", "number": 36, "name": "Cartagena", "color": "yellow", "x": 840, "y": 858, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r25", "r30"]}, {"id": "c36", "number": 37, "name": "Toledo", "color": "black", "x": 502, "y": 590, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r17", "r20", "r23"]}, {"id": "c37", "number": 38, "name": "Ciudad Real", "color": "black", "x": 575, "y": 696, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r20", "r21", "r23", "r26", "r27"]}, {"id": "c38", "number": 39, "name": "Badajoz", "color": "black", "x": 299, "y": 715, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r23", "r24", "r26", "r28"]}, {"id": "c39", "number": 40, "name": "C\u00f3rdoba", "color": "black", "x": 497, "y": 826, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r26", "r27", "r28", "r31", "r32"]}, {"id": "c40", "number": 41, "name": "Ja\u00e9n", "color": "black", "x": 608, "y": 801, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r27", "r30", "r31"]}, {"id": "c41", "number": 42, "name": "Huelva", "color": "black", "x": 303, "y": 899, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r28", "r29"]}, {"id": "c42", "number": 43, "name": "Sevilla", "color": "black", "x": 389, "y": 889, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r28", "r32", "r34"]}, {"id": "c43", "number": 44, "name": "Granada", "color": "black", "x": 623, "y": 882, "coordinate_status": "approved_by_user", "port": false, "region_ids": ["r30", "r31", "r33"]}, {"id": "c44", "number": 45, "name": "C\u00e1diz", "color": "black", "x": 362, "y": 984, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r34"]}, {"id": "c45", "number": 46, "name": "M\u00e1laga", "color": "black", "x": 528, "y": 962, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r31", "r32", "r33", "r34"]}, {"id": "c46", "number": 47, "name": "Almer\u00eda", "color": "black", "x": 710, "y": 949, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r30", "r33"]}, {"id": "c47", "number": 48, "name": "Gibraltar", "color": "black", "x": 441, "y": 1028, "coordinate_status": "approved_by_user", "port": true, "region_ids": ["r34"]}], "regions": [{"id": "r01", "boundary_cities": ["c0", "c12", "c13", "c3", "c1"], "adjacent_cities": ["c0", "c12", "c13", "c3", "c1"], "label_position": {"x": 287.9, "y": 196.5}}, {"id": "r02", "boundary_cities": ["c15", "c16", "c17", "c18"], "adjacent_cities": ["c15", "c16", "c17", "c18"], "label_position": {"x": 727.3, "y": 214.5}}, {"id": "r03", "boundary_cities": ["c14", "c15", "c18", "c19", "c20"], "adjacent_cities": ["c14", "c15", "c18", "c19", "c20"], "label_position": {"x": 619, "y": 236}}, {"id": "r04", "boundary_cities": ["c12", "c14", "c20", "c6", "c13"], "adjacent_cities": ["c12", "c14", "c20", "c6", "c13"], "label_position": {"x": 473.3, "y": 325}}, {"id": "r05", "boundary_cities": ["c1", "c3", "c2"], "adjacent_cities": ["c1", "c3", "c2"], "label_position": {"x": 182.4, "y": 257.5}}, {"id": "r06", "boundary_cities": ["c17", "c23", "c26", "c18"], "adjacent_cities": ["c17", "c23", "c26", "c18"], "label_position": {"x": 835.1, "y": 348.5}}, {"id": "r07", "boundary_cities": ["c19", "c18", "c26", "c21"], "adjacent_cities": ["c19", "c18", "c26", "c21"], "label_position": {"x": 712.6, "y": 344}}, {"id": "r08", "boundary_cities": ["c23", "c24", "c25", "c27", "c26"], "adjacent_cities": ["c23", "c24", "c25", "c27", "c26"], "label_position": {"x": 1017.3, "y": 362}}, {"id": "r09", "boundary_cities": ["c2", "c3", "c13", "c6", "c4"], "adjacent_cities": ["c2", "c3", "c13", "c6", "c4"], "label_position": {"x": 306.2, "y": 349}}, {"id": "r10", "boundary_cities": ["c2", "c4", "c5"], "adjacent_cities": ["c2", "c4", "c5"], "label_position": {"x": 162.3, "y": 349}}, {"id": "r11", "boundary_cities": ["c20", "c19", "c21", "c26", "c22"], "adjacent_cities": ["c20", "c19", "c21", "c26", "c22"], "label_position": {"x": 634.8, "y": 460.5}}, {"id": "r12", "boundary_cities": ["c26", "c27", "c28", "c29"], "adjacent_cities": ["c26", "c27", "c28", "c29"], "label_position": {"x": 874.4, "y": 495.5}}, {"id": "r13", "boundary_cities": ["c6", "c20", "c22"], "adjacent_cities": ["c6", "c20", "c22"], "label_position": {"x": 495.3, "y": 425}}, {"id": "r14", "boundary_cities": ["c22", "c26", "c29", "c30"], "adjacent_cities": ["c22", "c26", "c29", "c30"], "label_position": {"x": 783.2, "y": 455.5}}, {"id": "r15", "boundary_cities": ["c5", "c4", "c6", "c8", "c7"], "adjacent_cities": ["c5", "c4", "c6", "c8", "c7"], "label_position": {"x": 297.1, "y": 510}}, {"id": "r16", "boundary_cities": ["c31", "c28", "c27", "c32"], "adjacent_cities": ["c31", "c28", "c27", "c32"], "label_position": {"x": 1039.9, "y": 535.5}}, {"id": "r17", "boundary_cities": ["c6", "c22", "c36", "c8"], "adjacent_cities": ["c6", "c22", "c36", "c8"], "label_position": {"x": 465.2, "y": 558.5}}, {"id": "r18", "boundary_cities": ["c30", "c29", "c28", "c31"], "adjacent_cities": ["c30", "c29", "c28", "c31"], "label_position": {"x": 861.2, "y": 558}}, {"id": "r19", "boundary_cities": ["c5", "c7", "c9"], "adjacent_cities": ["c5", "c7", "c9"], "label_position": {"x": 135.8, "y": 639.5}}, {"id": "r20", "boundary_cities": ["c36", "c22", "c37"], "adjacent_cities": ["c36", "c22", "c37"], "label_position": {"x": 560.2, "y": 643}}, {"id": "r21", "boundary_cities": ["c22", "c30", "c33", "c37"], "adjacent_cities": ["c22", "c30", "c33", "c37"], "label_position": {"x": 668, "y": 635}}, {"id": "r22", "boundary_cities": ["c30", "c31", "c33"], "adjacent_cities": ["c30", "c31", "c33"], "label_position": {"x": 782.5, "y": 605.5}}, {"id": "r23", "boundary_cities": ["c38", "c8", "c36", "c37"], "adjacent_cities": ["c38", "c8", "c36", "c37"], "label_position": {"x": 443.6, "y": 668.5}}, {"id": "r24", "boundary_cities": ["c9", "c7", "c8", "c38", "c10"], "adjacent_cities": ["c9", "c7", "c8", "c38", "c10"], "label_position": {"x": 228.4, "y": 678}}, {"id": "r25", "boundary_cities": ["c33", "c31", "c34", "c35"], "adjacent_cities": ["c33", "c31", "c34", "c35"], "label_position": {"x": 836.2, "y": 730}}, {"id": "r26", "boundary_cities": ["c38", "c37", "c39"], "adjacent_cities": ["c38", "c37", "c39"], "label_position": {"x": 464.1, "y": 770.5}}, {"id": "r27", "boundary_cities": ["c37", "c33", "c40", "c39"], "adjacent_cities": ["c37", "c33", "c40", "c39"], "label_position": {"x": 614.6, "y": 748.5}}, {"id": "r28", "boundary_cities": ["c41", "c10", "c38", "c39", "c42"], "adjacent_cities": ["c41", "c10", "c38", "c39", "c42"], "label_position": {"x": 334.1, "y": 789}}, {"id": "r29", "boundary_cities": ["c9", "c10", "c41", "c11"], "adjacent_cities": ["c9", "c10", "c41", "c11"], "label_position": {"x": 197.3, "y": 825.5}}, {"id": "r30", "boundary_cities": ["c40", "c33", "c35", "c46", "c43"], "adjacent_cities": ["c40", "c33", "c35", "c46", "c43"], "label_position": {"x": 720.1, "y": 829.5}}, {"id": "r31", "boundary_cities": ["c39", "c40", "c43", "c45"], "adjacent_cities": ["c39", "c40", "c43", "c45"], "label_position": {"x": 560.6, "y": 854}}, {"id": "r32", "boundary_cities": ["c42", "c39", "c45"], "adjacent_cities": ["c42", "c39", "c45"], "label_position": {"x": 489.1, "y": 925.5}}, {"id": "r33", "boundary_cities": ["c43", "c46", "c45"], "adjacent_cities": ["c43", "c46", "c45"], "label_position": {"x": 624.9, "y": 915.5}}, {"id": "r34", "boundary_cities": ["c42", "c45", "c47", "c44"], "adjacent_cities": ["c42", "c45", "c47", "c44"], "label_position": {"x": 418.6, "y": 925.5}}]};
+const C = Object.fromEntries(MAP.cities.map(c => [c.id, c]));
+const R = Object.fromEntries(MAP.regions.map(r => [r.id, r]));
+const edgeKey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+const NS = 'http://www.w3.org/2000/svg';
+const STORAGE_KEY = 'iberia-region-token-spots-v1';
+const LABEL_OFF = {"c0":[-68,-38,20,-22],"c1":[18,-28,100,2],"c2":[-90,-16,-30,6],"c3":[18,6,78,22],"c4":[16,-22,58,-6],"c5":[-86,6,-20,24],"c6":[-100,2,-26,20],"c7":[18,-2,80,14],"c8":[20,2,88,20],"c9":[-64,-38,8,-20],"c10":[20,-2,64,18],"c11":[-60,26,30,44],"c12":[-40,-38,22,-18],"c13":[14,-24,52,-8],"c14":[-46,-40,42,-20],"c15":[-62,12,-6,46],"c16":[4,-28,188,-10],"c17":[22,-10,92,8],"c18":[-24,20,30,46],"c19":[-12,-38,38,-20],"c20":[18,-8,96,10],"c21":[16,6,54,22],"c22":[26,-6,78,10],"c23":[-16,-34,30,-18],"c24":[-56,22,6,54],"c25":[-24,-34,26,-16],"c26":[24,-16,94,2],"c27":[28,-10,120,12],"c28":[28,6,118,26],"c29":[-60,-28,-4,-10],"c30":[-80,6,-28,24],"c31":[22,6,104,28],"c32":[-120,-36,-10,-2],"c33":[24,-2,86,14],"c34":[20,-2,104,16],"c35":[20,6,110,26],"c36":[-68,-32,-16,-14],"c37":[20,-24,108,-6],"c38":[-70,-34,-6,-16],"c39":[-90,-6,-28,12],"c40":[16,0,52,18],"c41":[-62,26,10,44],"c42":[20,-2,72,14],"c43":[22,-4,86,12],"c44":[-88,6,-20,26],"c45":[0,16,78,38],"c46":[-40,24,40,44],"c47":[16,2,110,24]};
+const CURVE = {'c27|c25':-14,'c28|c27':-11,'c31|c28':-14,'c37|c22':16,'c35|c46':29,'c45|c47':19,'c12|c14':24,'c15|c16':-6,'c31|c32':-6,'c24|c25':15};
+const RAIL_SNAP = {"c5|c9":[132,582.5,99.3],"c11|c9":[148,822.5,68.2],"c0|c1":[153.3,196.3,89.4],"c1|c2":[139.2,270.0,108.0],"c2|c5":[137.5,375.3,82.0],"c41|c42":[346.0,894.3,172.4],"c42|c44":[376.5,936.8,106.5],"c14|c15":[627.7,168.1,18.5],"c15|c16":[719.2,167.0,-21.8],"c16|c17":[775.5,194.0,84.8],"c17|c23":[839.7,277.2,31.2],"c1|c3":[219.7,258.3,23.9],"c13|c3":[356.4,279.5,172.2],"c12|c13":[422.0,206.4,-93.8],"c2|c3":[209.4,307.6,-8.7],"c2|c4":[190.6,350.6,29.7],"c4|c5":[199.7,415.1,155.2],"c4|c6":[334.0,427.5,27.0],"c13|c6":[421.3,367.1,-87.9],"c7|c9":[163.0,640.7,127.5],"c10|c9":[154.7,742.5,10.6],"c10|c38":[257.4,734.5,155.0],"c38|c8":[326.8,679.6,-54.9],"c20|c6":[460.9,426.5,-43.3],"c14|c20":[544.9,272.0,-70.5],"c19|c20":[552.4,345.2,-41.1],"c18|c19":[646.7,295.5,-12.1],"c15|c18":[681.9,236.0,-105.9],"c17|c18":[738.4,263.3,-25.3],"c18|c26":[774.4,333.1,31.5],"c23|c26":[873.5,347.9,-58.7],"c19|c21":[640.3,350.1,45.5],"c21|c26":[768.5,388.4,-4.4],"c22|c30":[668.7,552.0,16.8],"c29|c30":[784.9,556.5,-19.8],"c26|c29":[841.2,462.5,-81.8],"c22|c26":[724.3,455.1,-29.6],"c22|c37":[607.1,614.2,-82.7],"c36|c37":[537.8,643.5,54.8],"c37|c38":[437.1,706.8,176.0],"c10|c41":[258.0,826.1,58.7],"c38|c39":[398.1,770.3,28.9],"c39|c42":[442.5,856.6,149.7],"c37|c39":[536.6,761.3,121.5],"c39|c40":[552.5,813.3,-13.3],"c40|c43":[615.9,841.4,76.0],"c43|c45":[575.7,922.2,140.7],"c39|c45":[512.9,893.9,-103.9],"c42|c45":[457.0,928.4,28.0],"c43|c46":[667.1,914.7,-142.1],"c33|c40":[686.6,748.2,-33.5],"c30|c33":[751.9,635.2,-101.4],"c30|c31":[817.4,607.1,22.6],"c31|c33":[831.0,667.7,157.1],"c33|c37":[670.0,696.8,179.5],"c33|c35":[802.0,776.7,64.7],"c35|c46":[758.7,880.2,142.3],"c34|c35":[858.5,811.5,118.3],"c31|c34":[890.7,700.4,-87.2],"c28|c31":[935.6,538.0,-60.7],"c27|c28":[1059.9,423.6,-16.4],"c25|c27":[1151.2,369.4,-51.6],"c26|c27":[990.6,397.2,6.1],"c28|c29":[912.9,496.3,151.4],"c5|c7":[183.8,496.9,53.6],"c6|c8":[385.5,555.1,109.1],"c22|c6":[505.3,499.1,-161.3],"c7|c8":[287.6,598.2,34.6],"c36|c8":[426.9,618.1,161.5],"c20|c22":[549.2,455.8,57.1],"c22|c36":[550.5,560.0,146.4],"c45|c46":[619.5,954.2,-1.4],"c12|c14":[499,179.6,0]};
+const RAIL_TRACK_SNAP = {...RAIL_SNAP,"c12|c14":[499,183.5,0],"c11|c41":[237,902.5,-8.7]};
+delete RAIL_TRACK_SNAP["c14|c15"];
+const RAIL_CUBIC_CTRL = {"c22|c37":[618,572,609,660]};
+
+function svg(tag, attrs, parent) {
+  let n = document.createElementNS(NS, tag);
+  for (let [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function curveH(p, q) {
+  let h = CURVE[p + '|' + q]; if (h != null) return h;
+  h = CURVE[q + '|' + p]; return h == null ? 0 : -h;
+}
+function edgeCtrl(p, q) {
+  let A = C[p], B = C[q], d = Math.hypot(B.x - A.x, B.y - A.y) || 1, h = curveH(p, q);
+  return [(A.x + B.x) / 2 - (B.y - A.y) / d * 2 * h, (A.y + B.y) / 2 + (B.x - A.x) / d * 2 * h];
+}
+function railEdgeCtrl(p, q) {
+  let A = C[p], B = C[q], s = RAIL_TRACK_SNAP[edgeKey(p, q)];
+  if (s) return [2 * s[0] - (A.x + B.x) / 2, 2 * s[1] - (A.y + B.y) / 2];
+  return edgeCtrl(p, q);
+}
+function railEdgePt(p, q, u) {
+  let A = C[p], B = C[q];
+  let cub = RAIL_CUBIC_CTRL[p + '|' + q] || (RAIL_CUBIC_CTRL[q + '|' + p] ? [RAIL_CUBIC_CTRL[q + '|' + p][2], RAIL_CUBIC_CTRL[q + '|' + p][3], RAIL_CUBIC_CTRL[q + '|' + p][0], RAIL_CUBIC_CTRL[q + '|' + p][1]] : null);
+  if (cub) {
+    let v = 1 - u;
+    return [v*v*v*A.x + 3*v*v*u*cub[0] + 3*v*u*u*cub[2] + u*u*u*B.x, v*v*v*A.y + 3*v*v*u*cub[1] + 3*v*u*u*cub[3] + u*u*u*B.y];
+  }
+  let [cx, cy] = railEdgeCtrl(p, q), a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+  return [a * A.x + b * cx + c * B.x, a * A.y + b * cy + c * B.y];
+}
+function regionPoly(r) {
+  let bc = r.boundary_cities, pts = [];
+  for (let i = 0; i < bc.length; i++) {
+    let a = bc[i], b = bc[(i + 1) % bc.length], A = C[a], B = C[b];
+    if (!A || !B) continue;
+    let m = railEdgePt(a, b, .5), dev = Math.hypot(m[0] - (A.x + B.x) / 2, m[1] - (A.y + B.y) / 2);
+    let steps = dev > 0.5 || RAIL_CUBIC_CTRL[a + '|' + b] || RAIL_CUBIC_CTRL[b + '|' + a] ? 20 : 1;
+    for (let s = 0; s < steps; s++) {
+      let [x, y] = s === 0 ? [A.x, A.y] : railEdgePt(a, b, s / steps);
+      pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+    }
+  }
+  return pts.join(' ');
+}
+function regionCenter(r) {
+  let pts = r.boundary_cities.map(k => [C[k].x, C[k].y]), A = 0, cx = 0, cy = 0;
+  for (let i = 0; i < pts.length; i++) {
+    let [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length], f = x1 * y2 - x2 * y1;
+    A += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f;
+  }
+  if (Math.abs(A) < 1e-6) return [pts.reduce((a, q) => a + q[0], 0) / pts.length, pts.reduce((a, q) => a + q[1], 0) / pts.length];
+  return [cx / (3 * A), cy / (3 * A)];
+}
+function ovl(a, b) {
+  let w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+function hit(r, list) {
+  let s = 0; for (let b of list) s += ovl(r, b); return s;
+}
+const LABELS = [], DOTS = [];
+for (let c of MAP.cities) {
+  let o = LABEL_OFF[c.id];
+  if (o) LABELS.push([c.x + o[0] - 2, c.y + o[1] - 2, c.x + o[2] + 2, c.y + o[3] + 2]);
+  DOTS.push([c.x - 14, c.y - 14, c.x + 14, c.y + 14]);
+}
+function defaultSpots() {
+  let out = {};
+  for (let r of MAP.regions) {
+    let rc = regionCenter(r), W = 84, best = null;
+    for (let dy = -36; dy <= 36; dy += 3) {
+      for (let dx = -36; dx <= 36; dx += 3) {
+        let b = [rc[0] + dx - W / 2, rc[1] + dy - 21, rc[0] + dx + W / 2, rc[1] + dy + 21];
+        let sc = Math.hypot(dx, dy) * 2 + hit(b, LABELS) * .05 + hit(b, DOTS) * .2;
+        if (!best || sc < best.s) best = { x: rc[0] + dx, y: rc[1] + dy, s: sc };
+      }
+    }
+    let oy = r.id === 'r03' ? -8 : 0;
+    out[r.id] = {
+      w: [Math.round(best.x - 21), Math.round(best.y + oy)],
+      p: [Math.round(best.x + 22), Math.round(best.y + oy)]
+    };
+  }
+  return out;
+}
+
+const DEFAULTS = defaultSpots();
+let spots = {};
+function loadSpots() {
+  try {
+    let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    spots = {};
+    for (let r of MAP.regions) {
+      let s = saved && saved[r.id];
+      if (s && Array.isArray(s.w) && Array.isArray(s.p)) {
+        spots[r.id] = { w: [Math.round(s.w[0]), Math.round(s.w[1])], p: [Math.round(s.p[0]), Math.round(s.p[1])] };
+      } else {
+        spots[r.id] = { w: DEFAULTS[r.id].w.slice(), p: DEFAULTS[r.id].p.slice() };
+      }
+    }
+  } catch (e) {
+    spots = JSON.parse(JSON.stringify(DEFAULTS));
+  }
+}
+function saveSpots() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(spots)); } catch (e) {}
+}
+
+let stackSize = 1;
+let undoStack = [];
+let hoverRegion = null;
+let drag = null;
+
+function regionName(rid) {
+  let r = R[rid];
+  return r ? rid + ' (' + r.adjacent_cities.map(k => C[k].name).join(' · ') + ')' : rid;
+}
+function isAdjusted(rid) {
+  let a = spots[rid], b = DEFAULTS[rid];
+  return a.w[0] !== b.w[0] || a.w[1] !== b.w[1] || a.p[0] !== b.p[0] || a.p[1] !== b.p[1];
+}
+function updateCounts() {
+  let n = MAP.regions.filter(r => isAdjusted(r.id)).length;
+  document.getElementById('movedCount').textContent = n + ' of ' + MAP.regions.length + ' regions adjusted';
+  document.getElementById('undoBtn').disabled = undoStack.length === 0;
+}
+
+function render() {
+  let RL = document.getElementById('regionsLayer');
+  let CL = document.getElementById('clearanceLayer');
+  let TL = document.getElementById('tokensLayer');
+  RL.replaceChildren(); CL.replaceChildren(); TL.replaceChildren();
+
+  let showBounds = document.getElementById('showBounds').checked;
+  let showIds = document.getElementById('showIds').checked;
+  let showClear = document.getElementById('showClearance').checked;
+  let showW = document.getElementById('showW').checked;
+  let showP = document.getElementById('showP').checked;
+
+  for (let r of MAP.regions) {
+    let active = hoverRegion === r.id;
+    let adj = isAdjusted(r.id);
+    if (showBounds || active) {
+      svg('polygon', {
+        points: regionPoly(r),
+        fill: active ? '#ffd93a' : adj ? '#4ab4ff' : 'none',
+        'fill-opacity': active ? 0.20 : adj ? 0.06 : 0,
+        stroke: active ? '#ffe566' : adj ? 'rgba(120, 200, 255, 0.55)' : 'rgba(255, 224, 102, 0.28)',
+        'stroke-width': active ? 2.5 : 1.2,
+        'stroke-linejoin': 'round'
+      }, RL);
+    }
+    if (showIds) {
+      let [cx, cy] = regionCenter(r);
+      let t = svg('text', { x: cx, y: cy - 26, class: 'regLabel' }, TL);
+      t.textContent = r.id;
+    }
+  }
+
+  if (showClear) {
+    for (let b of LABELS) {
+      svg('rect', {
+        x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1],
+        fill: 'rgba(255, 110, 90, 0.14)', stroke: 'rgba(255, 110, 90, 0.65)',
+        'stroke-width': 1, 'stroke-dasharray': '3 2'
+      }, CL);
+    }
+    for (let d of DOTS) {
+      svg('rect', {
+        x: d[0], y: d[1], width: d[2] - d[0], height: d[3] - d[1],
+        fill: 'none', stroke: 'rgba(80, 180, 255, 0.5)',
+        'stroke-width': 1, 'stroke-dasharray': '2 2'
+      }, CL);
+    }
+  }
+
+  for (let r of MAP.regions) {
+    let sp = spots[r.id];
+    if (showW) {
+      let wg = svg('g', { class: 'tokGroup' + (drag && drag.rid === r.id && drag.kind === 'w' ? ' dragging' : ''), 'data-rid': r.id, 'data-kind': 'w' }, TL);
+      let [wx, wy] = sp.w;
+      for (let q = 0; q < stackSize; q++) {
+        let ox = (q - (stackSize - 1) / 2) * 8;
+        let oy = -(q - (stackSize - 1) / 2) * 8;
+        svg('image', { href: '../assets/purification.png', x: wx - 20 + ox, y: wy - 20 + oy, width: 40, height: 40 }, wg);
+      }
+      wg.addEventListener('pointerdown', startDrag);
+      wg.addEventListener('pointerenter', () => { if (!drag) { hoverRegion = r.id; setStatus('Purification in <b>' + regionName(r.id) + '</b> — (' + sp.w[0] + ', ' + sp.w[1] + ')'); render(); } });
+      wg.addEventListener('pointerleave', () => { if (!drag) { hoverRegion = null; render(); } });
+    }
+    if (showP) {
+      let pg = svg('g', { class: 'tokGroup' + (drag && drag.rid === r.id && drag.kind === 'p' ? ' dragging' : ''), 'data-rid': r.id, 'data-kind': 'p' }, TL);
+      let [px, py] = sp.p;
+      svg('image', { href: '../assets/prevention.png', x: px - 20, y: py - 20, width: 40, height: 40 }, pg);
+      pg.addEventListener('pointerdown', startDrag);
+      pg.addEventListener('pointerenter', () => { if (!drag) { hoverRegion = r.id; setStatus('Prevention in <b>' + regionName(r.id) + '</b> — (' + sp.p[0] + ', ' + sp.p[1] + ')'); render(); } });
+      pg.addEventListener('pointerleave', () => { if (!drag) { hoverRegion = null; render(); } });
+    }
+  }
+  updateCounts();
+}
+
+function setStatus(html) {
+  document.getElementById('statusText').innerHTML = html;
+}
+function clientToBoard(e) {
+  let b = document.getElementById('board');
+  let m = b.getScreenCTM();
+  if (!m) return [0, 0];
+  return [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d];
+}
+function startDrag(e) {
+  if (e.button > 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  let g = e.currentTarget;
+  let rid = g.dataset.rid, kind = g.dataset.kind;
+  let [mx, my] = clientToBoard(e);
+  let cur = spots[rid][kind];
+  undoStack.push({ rid, kind, prev: cur.slice() });
+  if (undoStack.length > 100) undoStack.shift();
+  drag = { rid, kind, dx: cur[0] - mx, dy: cur[1] - my, start: cur.slice() };
+  hoverRegion = rid;
+  window.addEventListener('pointermove', onDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  render();
+}
+function onDrag(e) {
+  if (!drag) return;
+  let [mx, my] = clientToBoard(e);
+  let nx = Math.max(25, Math.min(1495, Math.round(mx + drag.dx)));
+  let ny = Math.max(25, Math.min(1055, Math.round(my + drag.dy)));
+  spots[drag.rid][drag.kind] = [nx, ny];
+  setStatus((drag.kind === 'w' ? 'Purification' : 'Prevention') + ' in <b>' + regionName(drag.rid) + '</b> — (' + nx + ', ' + ny + ')');
+  render();
+}
+function endDrag() {
+  if (!drag) return;
+  let cur = spots[drag.rid][drag.kind];
+  if (cur[0] === drag.start[0] && cur[1] === drag.start[1]) undoStack.pop();
+  drag = null;
+  hoverRegion = null;
+  window.removeEventListener('pointermove', onDrag);
+  window.removeEventListener('pointerup', endDrag);
+  window.removeEventListener('pointercancel', endDrag);
+  saveSpots();
+  render();
+}
+
+document.querySelectorAll('.seg button[data-stack]').forEach(b => {
+  b.onclick = () => {
+    stackSize = +b.dataset.stack;
+    document.querySelectorAll('.seg button[data-stack]').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  };
+});
+['showW', 'showP', 'showBounds', 'showIds', 'showClearance'].forEach(id => {
+  document.getElementById(id).onchange = render;
+});
+document.getElementById('undoBtn').onclick = () => {
+  let u = undoStack.pop();
+  if (!u) return;
+  spots[u.rid][u.kind] = u.prev;
+  saveSpots();
+  setStatus('Undid last move in <b>' + regionName(u.rid) + '</b>.');
+  render();
+};
+document.getElementById('resetBtn').onclick = () => {
+  if (!confirm('Reset all 34 regions back to the starting automatic positions?')) return;
+  undoStack = [];
+  spots = JSON.parse(JSON.stringify(DEFAULTS));
+  saveSpots();
+  setStatus('Reset all 34 regions to starting positions.');
+  render();
+};
+document.getElementById('copyBtn').onclick = async () => {
+  let json = JSON.stringify(spots);
+  try {
+    await navigator.clipboard.writeText(json);
+    setStatus('<b>Copied!</b> Paste the positions into chat.');
+  } catch (e) {
+    prompt('Copy these positions:', json);
+  }
+};
+document.getElementById('downloadBtn').onclick = () => {
+  let blob = new Blob([JSON.stringify(spots, null, 2)], { type: 'application/json' });
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'region-token-spots.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus('Downloaded <b>region-token-spots.json</b>.');
+};
+document.getElementById('importBtn').onclick = () => {
+  document.getElementById('importText').value = '';
+  document.getElementById('importDialog').showModal();
+};
+document.getElementById('importCancel').onclick = () => document.getElementById('importDialog').close();
+document.getElementById('importApply').onclick = () => {
+  try {
+    let parsed = JSON.parse(document.getElementById('importText').value);
+    for (let r of MAP.regions) {
+      let s = parsed[r.id];
+      if (s && Array.isArray(s.w) && Array.isArray(s.p)) {
+        spots[r.id] = { w: [Math.round(s.w[0]), Math.round(s.w[1])], p: [Math.round(s.p[0]), Math.round(s.p[1])] };
+      }
+    }
+    saveSpots();
+    document.getElementById('importDialog').close();
+    setStatus('Loaded imported positions.');
+    render();
+  } catch (e) {
+    alert('Could not read JSON: ' + e.message);
+  }
+};
+
+try {
+  loadSpots();
+  render();
+} catch (err) {
+  setStatus('Error: ' + (err && err.message || err));
+}
+</script>
+</body>
+</html>

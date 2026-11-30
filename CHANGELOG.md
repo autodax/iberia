@@ -1,4 +1,5 @@
 ## Latest
+- Placed purification tokens and the Nurse's prevention token at exact hand-tuned spots in all 34 regions so they stay clear of city names, city circles, and each other.
 - Made the entire area of each highlighted region hoverable and clickable when placing a purification token or the Nurse's prevention token, so railroads, cubes, cities, and existing tokens on the map no longer block clicks inside a region.
 - Fixed the Nurse's end-of-turn **Place prevention token** button overlapping the round Undo button (Undo now sits cleanly below it), and removed the redundant pop-up when clicking **Place prevention token** on the board since the adjacent regions are already highlighted to click.
 - Moved the glow and shadow behind black and yellow cubes into a layer directly below the cubes on the map only, removing them from cubes in the side panel, starting choices, and pop-up windows.
