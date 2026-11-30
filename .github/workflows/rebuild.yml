@@ -1,10 +1,6 @@
-# Rebuilds the game page whenever the board picture (or any other picture/sound in assets/) is replaced.
+# Manual rebuild workflow (automatic push trigger disabled since index.html is built locally).
 name: Rebuild game
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'assets/**'
   workflow_dispatch:
 permissions:
   contents: write
