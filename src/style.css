@@ -136,7 +136,6 @@ header .sndBtn.off .cross{display:inline}
 .blocked .bhead{font-weight:700;font-size:14px;margin-bottom:4px}
 .blocked .brow{display:flex;align-items:center;gap:8px;margin:3px 0}
 .blocked .brow img{width:26px;height:26px;flex:none}
-.blocked .brow.nurse img{width:24px;height:24px}
 
 .clGroup{display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px;padding:1px 6px;border-left:4px solid #98a6b0;border-bottom:1px solid var(--tanBorder)}
 .clGroup.blue{border-left-color:#3059c8}.clGroup.red{border-left-color:#b0262a}.clGroup.yellow{border-left-color:#f0bf0a}.clGroup.black{border-left-color:#2a2828}.clGroup .detail{font-weight:400}

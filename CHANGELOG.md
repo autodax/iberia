@@ -1,4 +1,6 @@
 ## Latest
+- Updated the Nurse's prevention token to a matching double-beveled golden-brass medallion with a vivid scarlet-red glass ring and center dome over aged map parchment, sized to match the new purification shield (40 px on the map and matching size in infection-prevented banners).
+- Updated the purification token to a double-beveled golden-brass shield with a glossy glass water droplet over aged map parchment, and made it 18% larger on the map (40 px) and in the Water supply pile (33 px).
 - Updated the railroad placement animation using the tuned mock-up settings: starting from the supply pile at normal size with a gentler flight arc (0.35× lift), pausing briefly (0.16 s) as the 6 ties settle onto the map, and then rolling out steadily over ~1.06 s.
 - Cleaned up Event pop-up windows: removed the generic "check the role abilities and cards in play" warning, stopped premature red error bars from showing before you finish picking options, and trimmed repeated labels, notes, and duplicate error messages across Event windows (including hiding the permission prompt on Ships Arrive when only moving yourself).
 - Clicking the Player discard pile or the Infection discard pile on the board now opens a draggable pop-up listing all discarded cards in order from most recent to oldest (click anywhere outside it to dismiss).
