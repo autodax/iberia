@@ -854,7 +854,7 @@ function epiIcon(sz=28){let id='epiRim_'+(++epiIconSeq),s=svg('svg',{class:'ico'
  return s}
 function blockedNote(f,b){let box=el('div',{className:'blocked'},b);
  let all=f.blocked.reduce((a,x)=>a+x.n,0),one=f.kind==='infection'&&f.blocked.every(x=>x.city===f.city),hd=el('div',{className:'bhead'},box);
- el('img',{src:tokenImg(f.blocked.every(x=>x.by==='prevention')?'prevention':'purification'),alt:''},hd);
+ el('img',{src:tokenImg(f.blocked.every(x=>x.by==='nurse'||x.by==='prevention')?'prevention':'purification'),alt:''},hd);
  hd.append(one?'Infection Prevented':all+' Cubes Prevented');
  for(let x of f.blocked){let p=el('p',{className:'goldSub',style:'margin:6px 0 0;text-align:center'},box);el('strong',{textContent:C[x.city].name+(x.n>1?' ×'+x.n:'')},p);
   p.append(x.by==='water'?' · Purification token':' · Prevention token')}}
@@ -980,22 +980,21 @@ let infBadgeTimer=null,infPending=[];
 const infAnim=(f,speed)=>(f.kind==='infection'||f.kind==='epidemic')&&speed>=0&&!!(f.blocked||f.preview||f.after)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function infLanded(city){let i=infPending.indexOf(city);if(i>=0){infPending.splice(i,1);paint()}}
 function infBadgeOut(){clearTimeout(infBadgeTimer);let b=document.getElementById('infBadge');if(b)b.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=()=>b.remove()}
-function infBadge(f){let g=document.getElementById('infFx');if(!g||!(f.blocked||f.kind==='epidemic'))return;let [tx,ty,tw,th]=DECK_SLOTS.infDisc,cx=tx+tw/2,cy=ty+th/2+16,bl=f.blocked||[],epi=f.kind==='epidemic';
- let one=bl.every(x=>x.city===f.city),all=bl.reduce((a,x)=>a+x.n,0),bg=svg('g',{id:'infBadge',style:'transform-box:fill-box;transform-origin:center'},g);
- let fo=svg('foreignObject',{x:cx-175,y:cy-130,width:350,height:260,style:'overflow:visible'},bg);
- let wrap=document.createElementNS('http://www.w3.org/1999/xhtml','div');wrap.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:center';fo.appendChild(wrap);
- let card=el('div',{className:'goldAlert',style:'min-width:280px;max-width:340px;width:max-content;padding:13px 20px'},wrap);
+function infBadge(f){let g=document.getElementById('infFx'),bf=$('boardFrame');if(!g||!bf||!(f.blocked||f.kind==='epidemic'))return;let oldB=document.getElementById('infBadge');if(oldB)oldB.remove();let [tx,ty,tw,th]=DECK_SLOTS.infDisc,cx=tx+tw/2,cy=ty+th/2+16,bl=f.blocked||[],epi=f.kind==='epidemic';
+ let one=bl.every(x=>x.city===f.city),all=bl.reduce((a,x)=>a+x.n,0),sc=bf.clientWidth/BOARD_FIT[2],lp=((cx-BOARD_FIT[0])/BOARD_FIT[2]*100).toFixed(4),tp=((cy-BOARD_FIT[1])/BOARD_FIT[3]*100).toFixed(4);
+ let bg=el('div',{id:'infBadge',style:`position:absolute;left:${lp}%;top:${tp}%;transform:translate(-50%,-50%) scale(${sc});transform-origin:center;pointer-events:none;z-index:5`},bf);
+ let card=el('div',{className:'goldAlert',style:'min-width:280px;max-width:340px;width:max-content;padding:13px 20px'},bg);
  if(epi){let h=el('h3',{className:'goldTitle',style:'font-size:21px'},card);h.appendChild(epiIcon(28));h.append('Epidemic');
   let p=el('p',{className:'goldSub',style:'font-size:13px'},card);el('strong',{textContent:C[f.city].name},p);p.append(' +3 cubes · Rate '+f.rate);
   if(bl.length){let bx=el('div',{style:'margin-top:8px;padding-top:6px;border-top:1px solid rgba(156,123,64,.35)'},card);
    for(let x of bl){let r=el('p',{className:'goldSub',style:'margin:4px 0 0;font-size:12.5px'},bx);el('strong',{textContent:C[x.city].name+(x.n>1?' ×'+x.n:'')},r);r.append(x.by==='water'?' · Purification token':' · Prevention token')}}}
- else{let h=el('h3',{className:'goldTitle dark',style:'font-size:20px'},card);el('img',{className:'ico',src:tokenImg(bl.every(x=>x.by==='prevention')?'prevention':'purification'),alt:'',style:'width:28px;height:28px'},h);h.append(one?'Infection Prevented':all+' Cubes Prevented');
+ else{let h=el('h3',{className:'goldTitle dark',style:'font-size:20px'},card);el('img',{className:'ico',src:tokenImg(bl.every(x=>x.by==='nurse'||x.by==='prevention')?'prevention':'purification'),alt:'',style:'width:28px;height:28px'},h);h.append(one?'Infection Prevented':all+' Cubes Prevented');
   for(let x of bl){let r=el('p',{className:'goldSub',style:'margin:6px 0 0;font-size:13.5px'},card);el('strong',{textContent:C[x.city].name+(x.n>1?' ×'+x.n:'')},r);r.append(x.by==='water'?' · Purification token':' · Prevention token')}}
- bg.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1)'}],{duration:240,easing:'ease-out',fill:'both'});
+ bg.animate([{opacity:0,transform:`translate(-50%,-50%) scale(${sc*.8})`},{opacity:1,transform:`translate(-50%,-50%) scale(${sc})`}],{duration:240,easing:'ease-out',fill:'both'});
  let chimes=bl.reduce((a,x)=>a+(x.by==='water'?(x.n||1):1),0);
  for(let k=0;k<chimes;k++){if(k===0)playSound('blocked');else railTimers.push(setTimeout(()=>playSound('blocked'),k*480))}}
-function infFxEnd(fade){let g=document.getElementById('infFx');if(!g)return;if(!fade){g.remove();return}g.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'}).onfinish=()=>{g.remove();positionPawnPanel()}}
-function infCardFlight(f){let old=document.getElementById('infFx');if(old)old.remove();let g=svg('svg',{id:'infFx',viewBox:$('board').getAttribute('viewBox'),preserveAspectRatio:'xMidYMid meet',style:'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4'},$('boardFrame'));let [dx,dy,dw,dh]=DECK_SLOTS.infDeck,[tx,ty,tw,th]=DECK_SLOTS.infDisc,sx=dx+dw/2,sy=dy+dh/2,ex=tx+tw/2,ey=ty+th/2,c=svg('g',{},g);
+function infFxEnd(fade){let g=document.getElementById('infFx'),b=document.getElementById('infBadge');if(!fade){g&&g.remove();b&&b.remove();return}if(b)infBadgeOut();if(!g)return;g.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'}).onfinish=()=>{g.remove();positionPawnPanel()}}
+function infCardFlight(f){let old=document.getElementById('infFx');if(old)old.remove();let oldB=document.getElementById('infBadge');if(oldB)oldB.remove();let g=svg('svg',{id:'infFx',viewBox:$('board').getAttribute('viewBox'),preserveAspectRatio:'xMidYMid meet',style:'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4'},$('boardFrame'));let [dx,dy,dw,dh]=DECK_SLOTS.infDeck,[tx,ty,tw,th]=DECK_SLOTS.infDisc,sx=dx+dw/2,sy=dy+dh/2,ex=tx+tw/2,ey=ty+th/2,c=svg('g',{},g);
  let zi=svg('svg',{x:-tw/2,y:-th/2,width:tw,height:th,viewBox:`${tw*.035} ${th*.035} ${tw*.93} ${th*.93}`,preserveAspectRatio:'xMidYMid slice','clip-path':'inset(0 round 10px)'},c);svg('image',{href:cardArt(f.city,true),x:0,y:0,width:tw,height:th,preserveAspectRatio:'xMidYMid slice'},zi);
  svg('rect',{x:-tw/2,y:-th/2,width:tw,height:th,rx:10,fill:'none',stroke:'#3a2a10','stroke-width':2},c);
  c.style.transform=`translate(${ex}px,${ey}px)`;

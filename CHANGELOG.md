@@ -1,4 +1,5 @@
 ## Latest
+- Fixed the Infection Prevented popup intermittently dropping its icon in Safari by rendering the board-view badge as a native HTML overlay instead of inside an SVG `<foreignObject>`, and fixed Nurse-prevented infections showing the purification icon instead of the prevention icon (`by === 'nurse'`).
 - Replaced the defeat sound with Option 3 (a somber A-minor cathedral organ progression: `Am → F → Dm → E → Am`).
 - Applied Idea A (Clean Centered Stack) to the Purification / Infection Prevented pop-ups—widening the board-view badge to fit cleanly (`280–340 px`) and removing the duplicate small token icon below so the city and token label sit centered on one balanced line—and replaced the Epidemic pop-up icon with Option 1 (Gold Biohazard Medallion).
 - Placed drawn Infection cards (`#infFx`) in an overlay SVG layer (`z-index: 4`) above the cube and token piles (`#cubeCounts`, `z-index: 3`) so cards no longer slide behind the cube piles when moving to the discard pile.
