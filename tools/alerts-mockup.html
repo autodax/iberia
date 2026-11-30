@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iberia — Redesigned Alerts Gallery</title>
+<link rel="stylesheet" href="../src/style.css">
+<style>
+  html, body {
+    height: auto !important;
+    overflow: auto !important;
+    display: block !important;
+    background: #24332c !important;
+    color: #f6e8cd;
+    padding: 20px;
+  }
+  .hdr {
+    max-width: 1380px;
+    margin: 0 auto 18px;
+  }
+  .hdr h1 { margin: 0; font-size: 22px; color: #f6e8cd; }
+  .hdr p { margin: 4px 0 0; font-size: 13.5px; color: #d7ccb4; }
+  .gallery {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 500px) { .gallery { grid-template-columns: 1fr; } }
+  .item {
+    background: #1a2620;
+    border: 1px solid rgba(201,171,114,.45);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .itemHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    border-bottom: 1px solid rgba(201,171,114,.25);
+    padding-bottom: 8px;
+  }
+  .itemHead h2 { margin: 0; font-size: 15px; color: #f6e8cd; }
+  .itemHead span { font-size: 12px; color: #c9ab72; }
+  .stage {
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(14, 22, 18, 0.78);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 3D metallic golden-brass frame matching the game tokens */
+  .goldCard {
+    background-image:
+      radial-gradient(circle at 50% 25%, #fbf2dc 0%, #f3e2be 100%),
+      linear-gradient(180deg, rgba(255,250,214,.62) 0%, rgba(255,250,214,0) 16%, rgba(45,28,5,0) 82%, rgba(42,24,4,.55) 100%),
+      linear-gradient(145deg, #ffefa8 0%, #d9a840 18%, #875b16 44%, #f4d476 66%, #9b6c1f 84%, #66420b 100%);
+    background-origin: padding-box, border-box, border-box;
+    background-clip: padding-box, border-box, border-box;
+    color: #2e2418;
+    border: 7px solid transparent;
+    border-radius: 16px;
+    padding: 14px 20px;
+    text-align: center;
+    text-wrap: balance;
+    max-width: 100%;
+    box-shadow:
+      inset 0 0 0 1.5px #6b4812,
+      inset 0 3px 8px rgba(58,36,6,.36),
+      0 0 0 1.5px #452d08,
+      0 12px 28px rgba(0,0,0,.6);
+  }
+  .goldTitle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin: 0;
+    font: 800 24px/1.15 Georgia, serif;
+    color: #7e1d14;
+    text-wrap: balance;
+    white-space: nowrap;
+  }
+  .goldTitle.green { color: #1f5a3a; }
+  .goldTitle.dark { color: #3a2a16; }
+  .goldTitle img.ico {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex: none;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.3));
+  }
+  .goldTitle img.pawn {
+    width: 22px;
+    height: 33px;
+    object-fit: contain;
+    flex: none;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.3));
+  }
+  .goldSub {
+    margin: 7px 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #3b2e20;
+    text-wrap: balance;
+  }
+  .goldSub.muted { color: #5c513e; }
+  .badgePill {
+    display: inline-block;
+    background: #9c3b25;
+    color: #fbf4e1;
+    font: 700 14px/1.2 system-ui, sans-serif;
+    padding: 3px 9px;
+    border-radius: 99px;
+    vertical-align: middle;
+  }
+  .chainTag {
+    display: inline-block;
+    background: #9c1f14;
+    color: #f6e8cd;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-size: 11.5px;
+    padding: 3px 11px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .chainPath {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin: 9px 0 2px;
+    font-size: 13.5px;
+  }
+  .chainPath .step {
+    padding: 2px 8px;
+    border: 1px solid #9c7b40;
+    border-radius: 4px;
+    background: #f9efd8;
+    font-weight: 600;
+    color: #2e2418;
+  }
+  .chainPath .arr { color: #9c1f14; font-weight: 800; }
+
+  .stage .bigCard.art {
+    width: 122px;
+    height: auto;
+    aspect-ratio: 584 / 836;
+  }
+  .stage .bigCard.art.landscape {
+    width: 178px;
+    aspect-ratio: 724 / 510;
+  }
+
+  .prevList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 9px;
+    align-items: center;
+  }
+  .prevRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    color: #2e2418;
+  }
+  .prevRow img { width: 24px; height: 24px; object-fit: contain; }
+
+  /* Keep Victory and Disease Researched as they are, with the 3D metallic gold frame added */
+  .stage .alert.cure {
+    min-width: 340px;
+    width: 100%;
+    border: 7px solid transparent !important;
+    border-radius: 16px !important;
+    background-image:
+      radial-gradient(circle at 50% 42%, #fffbe8 0%, #f6e8cd 55%, color-mix(in srgb, var(--dc) 22%, #f6e8cd) 100%),
+      linear-gradient(180deg, rgba(255,250,214,.62) 0%, rgba(255,250,214,0) 16%, rgba(45,28,5,0) 82%, rgba(42,24,4,.55) 100%),
+      linear-gradient(145deg, #ffefa8 0%, #d9a840 18%, #875b16 44%, #f4d476 66%, #9b6c1f 84%, #66420b 100%) !important;
+    background-origin: padding-box, border-box, border-box !important;
+    background-clip: padding-box, border-box, border-box !important;
+    box-shadow:
+      inset 0 0 0 1.5px #6b4812,
+      inset 0 3px 8px rgba(58,36,6,.32),
+      0 0 0 1.5px #452d08,
+      0 0 42px 6px #ffd54a88,
+      0 12px 30px rgba(0,0,0,.6) !important;
+  }
+  .stage .alert.win {
+    min-width: 340px;
+    width: 100%;
+    border: 7px solid transparent !important;
+    border-radius: 16px !important;
+    background-image:
+      radial-gradient(circle at 50% 0, #fff6c9, #f6e0a0 70%),
+      linear-gradient(180deg, rgba(255,250,214,.62) 0%, rgba(255,250,214,0) 16%, rgba(45,28,5,0) 82%, rgba(42,24,4,.55) 100%),
+      linear-gradient(145deg, #ffefa8 0%, #d9a840 18%, #875b16 44%, #f4d476 66%, #9b6c1f 84%, #66420b 100%) !important;
+    background-origin: padding-box, border-box, border-box !important;
+    background-clip: padding-box, border-box, border-box !important;
+    box-shadow:
+      inset 0 0 0 1.5px #6b4812,
+      inset 0 3px 8px rgba(58,36,6,.28),
+      0 0 0 1.5px #452d08,
+      0 0 42px 6px #ffd54a88,
+      0 12px 30px rgba(0,0,0,.6) !important;
+  }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div>
+    <h1>Iberia — Redesigned Alerts Gallery</h1>
+    <p>Centered text, balanced line breaks (no orphan words), token icons, concise copy, and 3D metallic gold-brass frames.</p>
+  </div>
+</header>
+
+<main class="gallery">
+
+  <!-- 1. Over Hand Limit (Board) -->
+  <section class="item">
+    <div class="itemHead"><h2>Over Hand Limit (Board View)</h2><span>Above Infection decks · waits 1s after Epidemic</span></div>
+    <div class="stage">
+      <div class="goldCard" style="padding:12px 18px">
+        <div class="goldTitle green" style="font-size:21px">
+          <img class="pawn" src="../assets/pawns/pawn_nurse.png" alt="">
+          Discard 1 card
+          <span class="badgePill">8 / 7</span>
+        </div>
+        <p class="goldSub muted" style="font-size:13.5px">Click a card in hand, or play an Event.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Over Hand Limit (Overlay / Another Seat) -->
+  <section class="item">
+    <div class="itemHead"><h2>Over Hand Limit (Overlay)</h2><span>Another player’s hand</span></div>
+    <div class="stage">
+      <div class="goldCard" style="padding:12px 18px">
+        <div class="goldTitle green" style="font-size:21px">
+          <img class="pawn" src="../assets/pawns/pawn_scientist.png" alt="">
+          Scientist: Discard 1 card
+          <span class="badgePill">8 / 7</span>
+        </div>
+        <p class="goldSub muted" style="font-size:13.5px">Click a card in hand, or play an Event.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Epidemic -->
+  <section class="item">
+    <div class="itemHead"><h2>Epidemic</h2><span>Rate token + cards + concise status</span></div>
+    <div class="stage">
+      <div class="goldCard">
+        <h3 class="goldTitle"><img class="ico" src="../assets/infection_rate.png" alt="">Epidemic</h3>
+        <div class="fxRow" style="justify-content:center;margin:10px 0 4px">
+          <div class="bigCard art"><img src="../assets/epidemia_card.jpeg" alt="Epidemic"></div>
+          <div class="bigCard art landscape"><img src="../assets/infection_cards/infection_madrid.jpeg" alt="Madrid"></div>
+        </div>
+        <p class="goldSub"><strong>Madrid</strong> +3 cubes · Rate 2 · Deck reshuffled</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Outbreak -->
+  <section class="item">
+    <div class="itemHead"><h2>Outbreak</h2><span>Single city outbreak</span></div>
+    <div class="stage">
+      <div class="goldCard">
+        <h3 class="goldTitle"><img class="ico" src="../assets/outbreak.png" alt="">Outbreak · Sevilla</h3>
+        <p class="goldSub">Malaria · Outbreaks <strong>2 / 8</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Chain Reaction Outbreak -->
+  <section class="item">
+    <div class="itemHead"><h2>Chain Reaction Outbreak</h2><span>No single-word wrap on title</span></div>
+    <div class="stage">
+      <div class="goldCard">
+        <div class="chainTag">Chain Reaction</div>
+        <h3 class="goldTitle"><img class="ico" src="../assets/outbreak.png" alt="">3 Outbreaks</h3>
+        <div class="chainPath">
+          <span class="step">Madrid</span><span class="arr">→</span>
+          <span class="step">Toledo</span><span class="arr">→</span>
+          <span class="step">Cuenca</span>
+        </div>
+        <p class="goldSub">Typhus · Outbreaks <strong>4 / 8</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Hospital Overrun -->
+  <section class="item">
+    <div class="itemHead"><h2>Hospital Overrun</h2><span>Influx of Patients challenge</span></div>
+    <div class="stage">
+      <div class="goldCard">
+        <h3 class="goldTitle"><img class="ico" src="../assets/hospital_red.png" alt="">Hospital Overrun</h3>
+        <p class="goldSub"><strong>Madrid</strong> · 3 patients flee · Outbreaks <strong>4 / 8</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Infection Prevented (Board Badge) -->
+  <section class="item">
+    <div class="itemHead"><h2>Infection Prevented</h2><span>Board badge &amp; alert attachment</span></div>
+    <div class="stage">
+      <div class="goldCard">
+        <h3 class="goldTitle dark" style="font-size:21px"><img class="ico" src="../assets/purification.png" alt="">2 Cubes Prevented</h3>
+        <div class="prevList">
+          <div class="prevRow"><img src="../assets/purification.png" alt=""><span><strong>Madrid</strong> · Purification token</span></div>
+          <div class="prevRow"><img src="../assets/prevention.png" alt=""><span><strong>Toledo</strong> · Prevention token</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Disease Researched (kept as is + gold frame) -->
+  <section class="item">
+    <div class="itemHead"><h2>Disease Researched</h2><span>Existing celebration + gold frame</span></div>
+    <div class="stage">
+      <div class="alert cure" style="--dc:#3059c8">
+        <div class="cureRays"></div>
+        <img class="cureTok" src="../assets/research_blue.png" alt="">
+        <h3>Cholera researched!</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Victory (kept as is + gold frame) -->
+  <section class="item">
+    <div class="itemHead"><h2>Victory</h2><span>Existing celebration + gold frame</span></div>
+    <div class="stage">
+      <div class="alert win">
+        <h3>Victory</h3>
+        <p>All four diseases researched.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Defeat -->
+  <section class="item">
+    <div class="itemHead"><h2>Defeat</h2><span>End-of-game loss banner</span></div>
+    <div class="stage">
+      <div class="goldCard">
+        <h3 class="goldTitle"><img class="ico" src="../assets/outbreak.png" alt="">Defeat</h3>
+        <p class="goldSub">8 outbreaks occurred</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Error Toast -->
+  <section class="item">
+    <div class="itemHead"><h2>Error Toast</h2><span>Brief refusal / rule reminder</span></div>
+    <div class="stage">
+      <div class="goldCard" style="padding:11px 18px">
+        <h3 class="goldTitle" style="font-size:19px"><img class="ico" src="../assets/cube_red.png" alt="" style="width:24px;height:24px">Needs 2 Actions</h3>
+        <p class="goldSub" style="font-size:13.5px">Typhus with 2+ cubes takes 2 actions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Remote Deciding & Map Prompt -->
+  <section class="item">
+    <div class="itemHead"><h2>Remote Deciding &amp; Map Prompt</h2><span>Same gold-framed parchment style</span></div>
+    <div class="stage" style="gap:14px">
+      <div class="goldCard" style="padding:10px 16px">
+        <div class="goldTitle dark" style="font-size:18px">
+          <img class="pawn" src="../assets/pawns/pawn_nurse.png" alt="" style="width:18px;height:27px">
+          Nurse is deciding
+        </div>
+        <p class="goldSub muted" style="font-size:13px">Choosing a region for the prevention token</p>
+      </div>
+      <div class="goldCard" style="padding:10px 16px">
+        <div class="goldTitle green" style="font-size:18px">
+          <img class="ico" src="../assets/purification.png" alt="" style="width:26px;height:26px">
+          Purify Water
+        </div>
+        <p class="goldSub muted" style="font-size:13px">Click a highlighted region on the map.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
