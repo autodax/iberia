@@ -992,7 +992,7 @@ function infBadge(f){let g=document.getElementById('infFx');if(!g||!(f.blocked||
  let chimes=bl.reduce((a,x)=>a+(x.by==='water'?(x.n||1):1),0);
  for(let k=0;k<chimes;k++){if(k===0)playSound('blocked');else railTimers.push(setTimeout(()=>playSound('blocked'),k*480))}}
 function infFxEnd(fade){let g=document.getElementById('infFx');if(!g)return;if(!fade){g.remove();return}g.animate([{opacity:1},{opacity:0}],{duration:380,fill:'forwards'}).onfinish=()=>{g.remove();positionPawnPanel()}}
-function infCardFlight(f){let old=document.getElementById('infFx');if(old)old.remove();let g=svg('g',{id:'infFx','pointer-events':'none'},$('board'));let [dx,dy,dw,dh]=DECK_SLOTS.infDeck,[tx,ty,tw,th]=DECK_SLOTS.infDisc,sx=dx+dw/2,sy=dy+dh/2,ex=tx+tw/2,ey=ty+th/2,c=svg('g',{},g);
+function infCardFlight(f){let old=document.getElementById('infFx');if(old)old.remove();let g=svg('svg',{id:'infFx',viewBox:$('board').getAttribute('viewBox'),preserveAspectRatio:'xMidYMid meet',style:'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4'},$('boardFrame'));let [dx,dy,dw,dh]=DECK_SLOTS.infDeck,[tx,ty,tw,th]=DECK_SLOTS.infDisc,sx=dx+dw/2,sy=dy+dh/2,ex=tx+tw/2,ey=ty+th/2,c=svg('g',{},g);
  let zi=svg('svg',{x:-tw/2,y:-th/2,width:tw,height:th,viewBox:`${tw*.035} ${th*.035} ${tw*.93} ${th*.93}`,preserveAspectRatio:'xMidYMid slice','clip-path':'inset(0 round 10px)'},c);svg('image',{href:cardArt(f.city,true),x:0,y:0,width:tw,height:th,preserveAspectRatio:'xMidYMid slice'},zi);
  svg('rect',{x:-tw/2,y:-th/2,width:tw,height:th,rx:10,fill:'none',stroke:'#3a2a10','stroke-width':2},c);
  c.style.transform=`translate(${ex}px,${ey}px)`;
