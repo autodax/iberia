@@ -5,8 +5,8 @@ const SAVE_KEY='iberia-v09-save';
 // by the transform on #boardImage, measured by matching it to the previous board. The frame is cropped to the picture.
 const BOARD_FIT=[7.9,8.3,1511.9,1066.5];
 // Track and research positions measured on the current board (centres of the printed symbols).
-const RATE_POS=[[623.5,59.5],[675.5,59.5],[728.5,59.5],[780.5,59.5],[832.5,59.5],[885.5,59.5],[938.5,59]];
-const OUT_POS=[[1396,341],[1455.5,386.5],[1396,432.5],[1457,477.5],[1396.5,522.5],[1457.5,568.5],[1396.5,614],[1457.5,659.5],[1397.5,706.5]];
+const RATE_POS=[[621.5,59],[675.5,59],[728.5,59.5],[781.5,59],[833.5,59],[886,58.5],[938.5,58]];
+const OUT_POS=[[1395.5,342],[1456.5,386.5],[1396,433],[1457,477.5],[1396,523.5],[1457.5,568.5],[1396.5,614],[1457.5,659.5],[1396,707]];
 // research markers sit on the microscope silhouettes below the disease circles: [centre x, top, bottom]
 const RESEARCH_POS={red:[817,994.5,1043.5,3.25,1.75],blue:[893,996.5,1043.5,3,1],black:[965,995.5,1043.5,5.5,1.75],yellow:[1040,997.5,1043.5,4.75,1.25]};
 // Printed city names (and port anchors) on assets/board.jpeg: [left, top, right, bottom] relative to each city, in map units.
@@ -1293,8 +1293,8 @@ if(bmOn&&canAct()&&(!mode||mode==='build')&&!mapPick&&legal.build?.length){let p
    for(let q=0;q<n;q++){let wim=svg('image',{href:tokenImg('purification'),x:x-20+(q-(n-1)/2)*st+((hashJ(r.id+q)%100)/100-.5)*2.4,y:y-20-(q-(n-1)/2)*st+((hashJ(q+r.id+'y')%100)/100-.5)*2.4,width:40,height:40,'pointer-events':'none'},P);if(q>=n-(waterHide.get(r.id)||0)){wim.setAttribute('opacity','0');wim.dataset.r=r.id+'#'+q}}}
   if(hasP)svg('image',{href:tokenImg('prevention'),x:pc[0]-20,y:pc[1]-20,width:40,height:40,'pointer-events':'none'},P)}
  // tracks
- let [rx,ry]=RATE_POS[shownRate()];$('outbreaks').textContent=shownOut()+'/8';$('rate').textContent=RATE[shownRate()];svg('image',{href:tokenImg('infection_rate'),x:rx-32,y:ry-32,width:64,height:64},P);
- let [ox,oy]=OUT_POS[Math.min(8,shownOut())];svg('image',{href:tokenImg('outbreak'),x:ox-33,y:oy-33,width:66,height:66},P);
+ let [rx,ry]=RATE_POS[shownRate()];$('outbreaks').textContent=shownOut()+'/8';$('rate').textContent=RATE[shownRate()];svg('image',{href:tokenImg('infection_rate'),x:rx-33.5,y:ry-33.5,width:67,height:67},P);
+ let [ox,oy]=OUT_POS[Math.min(8,shownOut())];svg('image',{href:tokenImg('outbreak'),x:ox-39.5,y:oy-39.5,width:79,height:79},P);
  for(let c of state.research){if(microHide.has(c))continue;let [x,t,bt,dx=1.5,dy=1]=RESEARCH_POS[c],y=(t+bt)/2,h=bt-t;let img=asset('tokens/research-'+c);if(img){let H=h*0.91;svg('image',{href:img,x:x+dx-H/2,y:t+h/2-H/2+dy,width:H,height:H,filter:'url(#researchFx)',class:'researchMark'},P)}else{svg('circle',{cx:x,cy:y,r:17,fill:DISEASE[c],stroke:'#f6e8cd','stroke-width':3},P);let t=svg('text',{x,y:y+6,'text-anchor':'middle',style:'font-size:18px'},P);t.textContent='✓'}}
  // cities: cubes, hospitals, targets
  let CV=cubeView||state.cubes;
