@@ -985,7 +985,7 @@ function infLanded(city){let i=infPending.indexOf(city);if(i>=0){infPending.spli
 function infBadgeOut(){clearTimeout(infBadgeTimer);let b=document.getElementById('infBadge');if(b)b.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=()=>b.remove()}
 function infBadge(f){let g=document.getElementById('infFx'),bf=$('boardFrame');if(!g||!bf||!(f.blocked||f.kind==='epidemic'))return;let oldB=document.getElementById('infBadge');if(oldB)oldB.remove();let [tx,ty,tw,th]=DECK_SLOTS.infDisc,cx=tx+tw/2,cy=ty+th/2+16,bl=f.blocked||[],epi=f.kind==='epidemic';
  let one=bl.every(x=>x.city===f.city),all=bl.reduce((a,x)=>a+x.n,0),sc=bf.clientWidth/BOARD_FIT[2],lp=((cx-BOARD_FIT[0])/BOARD_FIT[2]*100).toFixed(4),tp=((cy-BOARD_FIT[1])/BOARD_FIT[3]*100).toFixed(4);
- let bg=el('div',{id:'infBadge',style:`position:absolute;left:${lp}%;top:${tp}%;transform:translate(-50%,-50%) scale(${sc});transform-origin:center;pointer-events:none;z-index:5`},bf);
+ let bg=el('div',{id:'infBadge',style:`position:absolute;left:${lp}%;top:${tp}%;transform:translate(-50%,-50%) scale(${sc});transform-origin:center;pointer-events:none;z-index:25`},bf);
  let card=el('div',{className:'goldAlert',style:'min-width:280px;max-width:340px;width:max-content;padding:13px 20px'},bg);
  if(epi){let h=el('h3',{className:'goldTitle',style:'font-size:21px'},card);h.appendChild(epiIcon(28));h.append('Epidemic');
   let p=el('p',{className:'goldSub',style:'font-size:13px'},card);el('strong',{textContent:C[f.city].name},p);p.append(' +3 cubes · Rate '+f.rate);

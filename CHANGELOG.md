@@ -1,4 +1,5 @@
 ## Latest
+- Moved board-level pop-ups, alerts, floating action panels, and token tooltips to an upper layer so they always appear above the side panel instead of tucking under it.
 - Anchored the card hover preview by its right edge on the lower-right side of the board so increasing the card size setting expands the preview leftward instead of intruding onto the side panel.
 - Redesigned the Defeat pop-up with Option 2 (Nocturne Obsidian & Crimson): deep obsidian interior, oxidized bronze frame, crimson-and-bronze alert medallion, large red serif title, and muted parchment-ash subtitle; also removed the Continue button below both the Victory and Defeat pop-ups (click anywhere to dismiss).
 - Fixed the Infection Prevented popup intermittently dropping its icon in Safari by rendering the board-view badge as a native HTML overlay instead of inside an SVG `<foreignObject>`, and fixed Nurse-prevented infections showing the purification icon instead of the prevention icon (`by === 'nurse'`).
