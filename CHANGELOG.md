@@ -1,4 +1,5 @@
 ## Latest
+- Made the Dual Flags website icon full-bleed and opaque so Safari bookmarks no longer show a white square around it.
 - Added Safari-friendly PNG and `.ico` versions of the Dual Flags website icon (`favicon-32.png`, `favicon.ico`, and an embedded 32×32 PNG icon) so Mac Safari displays it reliably.
 - Moved Outbreak and Chain Reaction Outbreak pop-ups over the Infection decks (leaving the map undimmed so you can watch the outbreak on the board).
 - Added a custom website icon (favicon and Apple touch icon) showing the Portugal and Spain flags framed in burnished gold on the game's forest green.
