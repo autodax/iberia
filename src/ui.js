@@ -912,7 +912,8 @@ function nextFx(){clearTimeout(fxTimer);let box=$('fx');box.replaceChildren();bo
  let sticky=f.kind==='end'||speed===0||(f.blocked&&speed<0),ms=dur*(speed>0?speed:1);
  let sk=el('div',{className:'fxSkip'},b);let btn=(!sticky||f.kind==='end')?null:el('button',{textContent:(()=>{let n=fxQueue.filter(x=>!(x.kind==='outbreak'&&x.chainTotal>1&&x.chainIndex>1)).length;return n?'Continue ('+n+' more)':'Continue'})()},sk);if(btn)btn.onclick=e=>{e.stopPropagation();nextFx()};
  if(!sticky){let bar=el('div',{className:'fxBar',title:'Closes automatically; click to continue now'},sk);el('i',{style:'animation-duration:'+ms+'ms'},bar);fxTimer=setTimeout(nextFx,ms)}
- box.className='on';box.onclick=()=>nextFx();if(btn)setTimeout(()=>btn.focus({preventScroll:true}),0)}
+ if(bmOn&&f.kind==='outbreak'){let [ax,ay]=DECK_SLOTS.infDeck,[bx,by,bw2,bh2]=DECK_SLOTS.infDisc,cx=(ax+bx+bw2)/2,cy=Math.max(ay,by)+Math.max(DECK_SLOTS.infDeck[3],bh2)/2+18,lp=((cx-BOARD_FIT[0])/BOARD_FIT[2]*100).toFixed(4),tp=((cy-BOARD_FIT[1])/BOARD_FIT[3]*100).toFixed(4);b.style.cssText=`position:absolute;left:${lp}%;top:${tp}%;transform:translate(-50%,-50%)`;box.className='on clear'}else box.className='on';
+ box.onclick=()=>nextFx();if(btn)setTimeout(()=>btn.focus({preventScroll:true}),0)}
 // Space bar: show where every pawn is (this screen only)
 // Tapping the compass rose on the board does the same as the space bar (for the iPad): the pawns pulse so you can find them.
 const COMPASS=[1031,865,55];
