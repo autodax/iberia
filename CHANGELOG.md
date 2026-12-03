@@ -1,4 +1,5 @@
 ## Latest
+- Brightened the red disease cube token (`cube_red`) to match the vibrant crimson-scarlet color of the red city circles on the board.
 - Brightened the blue disease cube token (`cube_blue`) to match the vibrant cobalt blue of the blue city circles on the board.
 - Brightened the yellow disease cube token (`cube_yellow`) to match the sunny gold color of the yellow city circles on the board.
 - Updated all four disease cube tokens (`cube_red`, `cube_blue`, `cube_black`, `cube_yellow`) to the Artisan Wood style with organic wood grain, warm worn-wood edge highlights, and the exact sampled city colors from the map.
