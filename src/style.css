@@ -2,13 +2,13 @@
 :root{--green:#516b60;--greenDark:#3f574d;--greenDeep:#2f453c;--parch:#ecdcb9;--parchLight:#f6e8cd;--tan:#e6cf9f;--tanHover:#dcc08a;--tanBorder:#b39463;--ink:#2e4339;--inkSoft:#5c6f62;--title:#f1dcae;--accent:#4c6b5c;--big:#3d5a4b;--bigHover:#34503f;--warn:#9c3b25;--cyan:#d9a400}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPad Safari otherwise enlarges text in the narrow side panel and dialogs */
-html,body{height:100%;margin:0;overflow:hidden;background:#3d4d3a;color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+html,body{height:100%;margin:0;overflow:hidden;background:#aaa474;color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
 body{display:grid;place-items:center}
 button,select,input{font:inherit}
 button{cursor:pointer;border:1px solid var(--tanBorder);background:var(--tan);color:var(--ink);border-radius:6px;padding:6px 9px}
 button:hover{background:var(--tanHover)}button:disabled{opacity:.45;cursor:default}
 select,input{background:var(--parchLight);color:var(--ink);border:1px solid var(--tanBorder);border-radius:4px;padding:5px;max-width:100%}
-#app{position:relative;width:var(--appW,100vw);height:var(--appH,100dvh);display:grid;grid-template-rows:minmax(0,1fr);padding:6px;gap:6px;background:#3d4d3a;border-radius:9px;box-shadow:0 12px 40px #0005}
+#app{position:relative;width:var(--appW,100vw);height:var(--appH,100dvh);display:grid;grid-template-rows:minmax(0,1fr);padding:6px;gap:6px;background:#aaa474;border-radius:9px;box-shadow:0 12px 40px #0005}
 header{display:flex;gap:8px;align-items:center;min-width:0}
 header strong{font-size:15px;white-space:nowrap;color:var(--title)}
 header button{padding:4px 10px}
@@ -720,24 +720,3 @@ html.uiScale #ring button{scale:var(--ui)}html.uiScale #app.bm #rightStrip{posit
 .undoBtn svg{width:20px;height:20px;display:block;pointer-events:none}
 aside #undo svg{width:17px;height:17px}
 #cubeCounts img.gone{visibility:hidden}
-
-/* Warm Olive-Sage palette for side panel and Event boxes */
-aside,#rightStrip{background:#4a5c45;border:1px solid #8fa382;border-radius:6px;color:#fbf2dc}
-#rightStrip{padding:6px}
-aside h2,#rightStrip h2,aside .handTitle,#rightStrip .handTitle,#rightStrip #setupPanel p,aside #setupPanel p,#rightStrip .detail,aside .detail,#rightStrip #actionHint,aside #actionHint,#rightStrip #message,aside #message,#rightStrip .tokRow span.t,aside .tokRow span.t,#rightStrip label,aside label{color:#fbf2dc}
-#rightStrip #setupPanel p,aside #setupPanel p,#rightStrip .detail,aside .detail,#rightStrip #actionHint,aside #actionHint{color:#e3d8ba}
-#rightStrip #setupPanel,#rightStrip #turnBox,#rightStrip #resources,#rightStrip #cityList{background:#566b4f;border:1px solid #8fa382;border-radius:6px;padding:8px}
-#rightStrip .hand,aside .hand{background:#566b4f;border-color:#8fa382;color:#fbf2dc}
-#rightStrip .hand.active,aside .hand.active{border-color:#efe2c4;box-shadow:0 0 0 2px #efe2c4 inset}
-#rightStrip button:not(.card):not(.miniCard):not(.primary):not(#confirm):not(#begin):not(#nextPhase):not(.chosen),aside button:not(.card):not(.miniCard):not(.primary):not(#confirm):not(#begin):not(#nextPhase):not(.chosen),#eventDialog button:not(.card):not(.miniCard):not(#eventConfirm):not(.chosen){background:#657c5d;border-color:#9cb08f;color:#fbf2dc}
-#rightStrip button:not(.card):not(.miniCard):not(.primary):not(#confirm):not(#begin):not(#nextPhase):not(.chosen):hover,aside button:not(.card):not(.miniCard):not(.primary):not(#confirm):not(#begin):not(#nextPhase):not(.chosen):hover,#eventDialog button:not(.card):not(.miniCard):not(#eventConfirm):not(.chosen):hover{background:#738d6a}
-#rightStrip .action.chosen,aside .action.chosen,#eventDialog .action.chosen,#eventDialog button.chosen{background:#efe2c4;color:#2a3626;border:2px solid #fbf2dc;font-weight:700}
-#rightStrip .primary,#rightStrip #confirm,#rightStrip #begin,#rightStrip #nextPhase,aside .primary,aside #confirm,aside #begin,aside #nextPhase,#eventDialog #eventConfirm{background:#efe2c4;color:#2a3626;border-color:#fbf2dc;font-weight:700}
-#rightStrip .primary:hover,#rightStrip #confirm:hover,#rightStrip #begin:hover,#rightStrip #nextPhase:hover,aside .primary:hover,aside #confirm:hover,aside #begin:hover,aside #nextPhase:hover,#eventDialog #eventConfirm:hover{background:#f7ebd1}
-#rightStrip select,#rightStrip input,aside select,aside input,#eventDialog select,#eventDialog input{background:#3d4d3a;color:#fbf2dc;border-color:#9cb08f}
-#rightStrip #hands,aside #hands{border-bottom-color:#8fa382}
-#eventDialog,#eventDialog.sideDialog{background:#566b4f;border:2px solid #8fa382;color:#fbf2dc}
-#eventDialog h2,#eventDialog .field>.label,#eventDialog .cardPicker>.label,#eventDialog label{color:#fbf2dc}
-#eventDialog .detail,#eventDialog #eventConsent{color:#e3d8ba}
-#eventDialog .eventText{background:#3d4d3a;border-left-color:#9cb08f;color:#fbf2dc}
-#eventDialog .mapFld.picking .detail{background:#3d4d3a;border-left-color:#efe2c4;color:#fbf2dc}
