@@ -1,4 +1,5 @@
 ## Latest
+- Trimmed the extra transparent padding around all four disease cube tokens so they render at their full original size on the board and in the supply piles.
 - Gave all four disease cube tokens a crisper, more prominent wood grain (Medium Crisp Grain) while keeping their bright city-matched colors.
 - Brightened the red disease cube token (`cube_red`) to match the vibrant crimson-scarlet color of the red city circles on the board.
 - Brightened the blue disease cube token (`cube_blue`) to match the vibrant cobalt blue of the blue city circles on the board.
