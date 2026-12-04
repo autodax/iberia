@@ -1,4 +1,5 @@
 ## Latest
+- Updated the side panel, outer frame, and Event boxes to the Warm Olive-Sage palette (muted moss/olive greens with warm ivory text and cream primary buttons) to harmonize with the board.
 - Trimmed the extra transparent padding around all four disease cube tokens so they render at their full original size on the board and in the supply piles.
 - Gave all four disease cube tokens a crisper, more prominent wood grain (Medium Crisp Grain) while keeping their bright city-matched colors.
 - Brightened the red disease cube token (`cube_red`) to match the vibrant crimson-scarlet color of the red city circles on the board.
