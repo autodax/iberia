@@ -1,4 +1,5 @@
 ## Latest
+- Centered button text vertically across all floating action pills, pawn ring buttons, top bar buttons, popup Continue buttons, event/preview buttons, and dialog buttons for the Literata font.
 - Switched the interface font across all windows, pop-ups, settings, side panel, and Event boxes to Literata (embedded offline with Georgia fallback) to match the Iberia board and cards, with slightly larger, vertically centered text inside tighter buttons.
 - Removed the green outline on selected buttons throughout the game (Starting choices, side panel actions and chips, Event windows, city card pickers, and Game setup/role pickers), using a clean light cream fill and bold text instead, and extended the thin tan outline all the way around the colored left stripe on city and card buttons.
 - Trimmed the extra transparent padding around all four disease cube tokens so they render at their full original size on the board and in the supply piles.

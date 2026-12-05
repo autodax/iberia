@@ -13,18 +13,18 @@ header{display:flex;gap:8px;align-items:center;min-width:0}
 header strong{font-size:15px;white-space:nowrap;color:var(--title)}
 header button{padding:2px 9px 5px}
 #turnStatus{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--parchLight)}
-#phaseLabel{font-size:11px;background:var(--greenDeep);color:var(--parchLight);padding:3px 8px;border-radius:5px;border:1px solid #8aa596}
+#phaseLabel{font-size:11px;background:var(--greenDeep);color:var(--parchLight);padding:2px 8px 4px;border-radius:5px;border:1px solid #8aa596}
 main{min-height:0;display:grid;grid-template-columns:var(--boardW,minmax(0,1fr)) var(--sideW,292px);gap:6px}
 #playArea{display:grid;min-width:0;min-height:0;align-items:start}
 #hands{display:grid;gap:6px;min-height:0;flex:0 1 auto;align-content:start;grid-auto-rows:max-content;overflow:auto;padding-bottom:6px;border-bottom:1px solid var(--tanBorder)}
-aside.roomy{font-size:15px}aside.roomy .handTitle{font-size:16.5px;line-height:22px}aside.roomy .card{font-size:15.5px;line-height:20px;height:28px;padding:3px 9px}aside.roomy .action{font-size:15px;padding:8px 6px}aside.roomy h2{font-size:17px}aside.roomy #actionHint,aside.roomy #message,aside.roomy #resources{font-size:14px}aside.roomy #cubeSupply,aside.roomy #researchStatus,aside.roomy #flags,aside.roomy .detail{font-size:13px}aside.roomy label{font-size:14px}
+aside.roomy{font-size:15px}aside.roomy .handTitle{font-size:16.5px;line-height:22px}aside.roomy .card{font-size:15.5px;line-height:20px;height:28px;padding:2px 9px 4px}aside.roomy .action{font-size:15px;padding:5px 6px 8px;line-height:1.2}aside.roomy h2{font-size:17px}aside.roomy #actionHint,aside.roomy #message,aside.roomy #resources{font-size:14px}aside.roomy #cubeSupply,aside.roomy #researchStatus,aside.roomy #flags,aside.roomy .detail{font-size:13px}aside.roomy label{font-size:14px}
 .hand{padding:6px 8px;background:var(--parchLight);border:2px solid var(--tanBorder);border-radius:6px;min-width:0;overflow:hidden}
 .hand.active{border-color:#1f5a3a;box-shadow:0 0 0 2px #1f5a3a inset}
 .hand.over{border-color:var(--warn)}
 .handTitle{display:flex;align-items:center;gap:6px;font-size:14px;line-height:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;color:var(--ink)}
 .handTitle svg{flex:none}
 .handCards{display:flex;flex-wrap:wrap;gap:4px}
-.card{font-size:13.5px;line-height:18px;padding:2px 7px;height:24px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f3e6c8;border:1px solid #8b7a5a;border-left:9px solid #98a6b0;border-radius:4px;color:#2b2b22}
+.card{font-size:13.5px;line-height:18px;padding:1px 7px 3px;height:24px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f3e6c8;border:1px solid #8b7a5a;border-left:9px solid #98a6b0;border-radius:4px;color:#2b2b22}
 .card.blue,.miniCard.blue{border-left-color:#3059c8;--sc:#3059c8}.card.red,.miniCard.red{border-left-color:#b0262a;--sc:#b0262a}.card.yellow,.miniCard.yellow{border-left-color:#f0bf0a;--sc:#f0bf0a}.card.black,.miniCard.black{border-left-color:#2a2828;--sc:#2a2828}.miniCard.epidemic{--sc:#7e1d14}
 .card.event,.miniCard.event{border-left-color:#4f8a4a;--sc:#4f8a4a;font-style:normal;background:#eef0d8}
 .selected{outline:2px solid var(--cyan);outline-offset:0}
@@ -42,7 +42,7 @@ label{display:block;font-size:12px}label select,label input:not([type=checkbox])
 .detail{font-size:11px;line-height:1.4;color:var(--inkSoft);margin:0}
 .label{font-size:12px;margin-bottom:4px}
 .cardPicker{display:flex;gap:4px;flex-wrap:wrap}.cardPicker .label{width:100%}
-.miniCard{font-size:11px;padding:3px 6px 3px 10px;background:#f3e6c8;border:1px solid #8b7a5a;border-radius:4px;box-shadow:inset 4px 0 0 var(--sc,#aaa)}
+.miniCard{font-size:11px;padding:2px 6px 4px 10px;background:#f3e6c8;border:1px solid #8b7a5a;border-radius:4px;box-shadow:inset 4px 0 0 var(--sc,#aaa)}
 .primary,#confirm,#begin,#nextPhase,#eventConfirm{background:var(--big);color:var(--parchLight);border-color:var(--greenDeep);width:100%}
 .primary:hover,#confirm:hover,#begin:hover,#nextPhase:hover,#eventConfirm:hover{background:var(--bigHover)}
 #actionHint{font-size:12px;line-height:1.4;color:var(--inkSoft);margin:6px 0 0}
@@ -75,7 +75,7 @@ dialog label{margin:8px 0}dialog p{font-size:13px;line-height:1.5}
 .fxRow{display:flex;gap:16px;align-items:center}
 .fxCaption{background:var(--parch);border:1px solid var(--tanBorder);border-radius:6px;padding:5px 12px;font-size:14px;font-weight:600;color:var(--ink);box-shadow:0 4px 16px #0005}
 .fxSkip{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--parchLight);text-shadow:0 1px 2px #000}
-.fxSkip button{background:var(--big);color:var(--parchLight);border-color:var(--greenDeep);font-size:15px;font-weight:600;padding:7px 22px;text-shadow:none;box-shadow:0 4px 14px #0006}
+.fxSkip button{background:var(--big);color:var(--parchLight);border-color:var(--greenDeep);font-size:15px;font-weight:600;padding:5px 22px 8px;line-height:1.2;text-shadow:none;box-shadow:0 4px 14px #0006}
 .fxBar{width:160px;height:4px;border-radius:2px;background:#ffffff33;overflow:hidden}.fxBar i{display:block;height:100%;background:var(--parchLight);transform-origin:left;animation:fxbar linear forwards}
 @keyframes fxbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .bigCard{width:150px;height:210px;border-radius:10px;background:#f3e6c8;border:2px solid #8b7a5a;box-shadow:0 8px 28px #0007;display:flex;flex-direction:column;overflow:hidden;color:#2b2b22}
@@ -108,7 +108,7 @@ dialog label{margin:8px 0}dialog p{font-size:13px;line-height:1.5}
 @keyframes winGlow{from{box-shadow:0 0 0 4px #fff4,0 0 30px 4px #ffd93a99,0 10px 32px #0008}to{box-shadow:0 0 0 4px #fff6,0 0 70px 20px #ffd93add,0 10px 32px #0008}}
 @keyframes winShine{from{background-position:120% 0}to{background-position:-130% 0}}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-@media(max-height:760px){:where(html:not(.uiScale)) .action{padding:5px 4px}:where(html:not(.uiScale)) aside{padding:8px;gap:5px}:where(html:not(.uiScale)) #actionForm{gap:9px}:where(html:not(.uiScale)) button{padding:5px 8px}}
+@media(max-height:760px){:where(html:not(.uiScale)) .action{padding:3px 5px 6px}:where(html:not(.uiScale)) aside{padding:8px;gap:5px}:where(html:not(.uiScale)) #actionForm{gap:9px}:where(html:not(.uiScale)) button{padding:3px 8px 6px}}
 @media(max-width:1100px){:where(html:not(.uiScale)) header strong{font-size:13px}:where(html:not(.uiScale)) .handTitle{font-size:12.5px}:where(html:not(.uiScale)) .card{font-size:12.5px}}
 
 #setupPanel,#actionArea,#nextPhase,#message,#resources{flex:none}
@@ -170,7 +170,7 @@ aside.roomy .cardPicker .miniCard{font-size:14.5px;min-height:32px}
 #choiceOptions button.hot{outline:3px solid #e0b000}
 #choiceDialog.mapPick{left:auto;right:16px;top:250px;bottom:auto;width:340px;max-width:340px;padding:12px 14px}
 #choiceDialog.mapPick h2{font-size:16px;margin:0 0 8px}
-#choiceDialog.mapPick #choiceOptions button{font-size:13px;padding:5px 8px;text-align:left}
+#choiceDialog.mapPick #choiceOptions button{font-size:14.5px;padding:3px 8px 6px;line-height:1.2;text-align:left}
 
 /* v0.9.21 button choices instead of dropdowns */
 .field{display:block}.field>.label{font-size:13px;margin-bottom:4px}
@@ -181,7 +181,7 @@ aside.roomy .cardPicker .miniCard{font-size:14.5px;min-height:32px}
 .choiceGroup .chip.on{background:#fffaf0;color:var(--ink);border:1px solid var(--tanBorder);font-weight:700;box-shadow:none}
 .choiceGroup .chip.on:hover{background:#fffdf6}
 aside.roomy .choiceGroup .chip{font-size:15.5px;padding:3px 9px 6px}
-dialog .choiceGroup .chip{font-size:14px;padding:2px 8px 4px}
+dialog .choiceGroup .chip{font-size:14px;padding:2px 8px 5px}
 #setupPanel .choiceGroup.many{max-height:110px}
 label .choiceGroup{margin-top:3px}
 .researchMark{pointer-events:none}
@@ -278,7 +278,7 @@ aside .choiceGroup .chip.city{border:1px solid var(--tanBorder);box-shadow:inset
 #turnBox .hand.active,aside #turnBox .hand.active{border:none;box-shadow:none;background:transparent;padding:2px}
 #turnBox #actionArea{border-top:1px solid rgba(31,90,58,.35);padding-top:6px}
 .hand>.detail{margin-top:8px;padding:4px 4px 2px;line-height:2}
-.hand .detail .miniCard{display:inline-block;margin:4px 8px 4px 0;padding:5px 10px}
+.hand .detail .miniCard{display:inline-block;margin:4px 8px 4px 0;padding:3px 10px 6px}
 #actionHeading{display:none}
 .actHead{justify-content:flex-end}
 .actHead:has(#undo[hidden]){display:none}
@@ -321,7 +321,7 @@ aside #phaseLabel{display:none}
 #boardFrame{position:relative}
 #topBtns{position:absolute;left:calc(22.5% + 20px*var(--bs,1));top:2%;transform:translateX(-50%) scale(calc(.8*var(--bs,1)));transform-origin:center center;width:auto;display:flex;gap:9px;align-items:center;justify-content:center;z-index:4;padding:7px 12px;border-radius:20px;background:rgba(236,224,196,.5);box-shadow:0 2px 8px rgba(40,30,10,.25),inset 0 0 0 1px rgba(255,255,255,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #topBtns[hidden],#cubeCounts[hidden],#tokTip[hidden]{display:none}
-#topBtns .btn,#topBtns button{font-size:18px;padding:3px 12px;border-radius:15px;height:auto;white-space:nowrap}
+#topBtns .btn,#topBtns button{font-size:18px;padding:2px 12px 5px;line-height:1.2;border-radius:15px;height:auto;white-space:nowrap}
 #cubeCounts{position:absolute;left:calc(83.6% - 8px*var(--bs,1));top:20.5%;width:15.1%;display:flex;justify-content:space-around;align-items:center;z-index:3;pointer-events:none}
 #cubeCounts .cc{position:relative;width:34px;height:34px}#cubeCounts img{width:28px;height:28px;filter:drop-shadow(0 1px 2px #000a)}
 #cubeCounts b{position:absolute;right:-3px;bottom:-2px;background:#f3e6c8;color:#3a2f1c;border-radius:9px;font:700 11px var(--font);padding:0 4px;border:1px solid #6b5a3a}
@@ -359,7 +359,7 @@ aside #phaseLabel{display:none}
 
 .pileTray{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.pileTray .label{width:100%}
 #app.bm .pileTray .thumb,#app.bm .peekOne .thumb{width:56px;aspect-ratio:804/1150;height:auto;min-height:0;box-sizing:border-box;border:1px solid rgba(40,30,15,.45)!important;margin:0;padding:0;flex:none;background-size:107% auto;background-repeat:no-repeat;background-position:center;border-radius:4px;font-size:9px}
-#app.bm .peekThumbs{display:flex;gap:8px;justify-content:center;align-items:flex-start}#app.bm .peekOne{display:flex;flex-direction:column;align-items:center;gap:2px}#app.bm .peekBtns{display:flex;gap:2px;justify-content:center}#app.bm .peekBtns button{padding:0 5px;min-width:28px}
+#app.bm .peekThumbs{display:flex;gap:8px;justify-content:center;align-items:flex-start}#app.bm .peekOne{display:flex;flex-direction:column;align-items:center;gap:2px}#app.bm .peekBtns{display:flex;gap:2px;justify-content:center}#app.bm .peekBtns button{padding:0 5px 2px;min-width:28px;line-height:1.2}
 
 #app.bm.ringInf #nextPhase{display:none}
 #ringEnd.primary:not(:disabled){animation:ringPulse 1.4s ease-in-out infinite}
@@ -418,7 +418,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 
 .onHelp{margin:8px 0;background:#fff6dc;border:1px solid var(--tanBorder);border-radius:8px;padding:6px 12px}.onHelp summary{cursor:pointer;font-weight:700}.onHelp h3{margin:10px 0 4px}.onHelp ol,.onHelp ul{margin:4px 0 4px 18px;padding:0;font-size:13px;line-height:1.5}.onHelp p{margin:4px 0}
 
-.logL .rewindBtn{float:right;font-size:11.5px;padding:1px 7px;margin:-1px 0 0 8px;font-weight:600}
+.logL .rewindBtn{float:right;font-size:11.5px;padding:0 7px 3px;line-height:1.2;margin:-1px 0 0 8px;font-weight:600}
 .statsBox button+button{margin-left:6px}
 
 .alert.cure{position:relative;overflow:hidden;min-width:540px;padding:18px 26px 20px;border:7px solid transparent;border-radius:16px;background-image:radial-gradient(circle at 50% 42%,#fffbe8 0%,#f6e8cd 55%,color-mix(in srgb,var(--dc) 22%,#f6e8cd) 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,border-box,border-box;background-clip:padding-box,border-box,border-box;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.32),0 0 0 1.5px #452d08,0 0 46px 8px #ffd54acc,0 14px 40px #000a;animation:cureIn .6s cubic-bezier(.2,1.5,.4,1) both}
@@ -442,7 +442,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .alert.patient{max-width:420px}
 .alert.overrun h3,.alert.patient h3{font-size:24px}.alert.overrun img.tok,.alert.patient img.tok{width:38px;height:38px}
 
-#cardPreview .prevPlay{margin-top:8px;font-size:16px;padding:8px 18px}
+#cardPreview .prevPlay{margin-top:8px;font-size:16.5px;padding:6px 18px 9px;line-height:1.2}
 #cardPreview .prevHint{margin-top:6px;font-size:12px;color:#fffc;text-shadow:0 1px 3px #000}
 
 #cubeCounts img{filter:brightness(1.16) saturate(1) contrast(1.02) drop-shadow(0 1px 2px #000a)}
@@ -485,9 +485,9 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 @keyframes handSlide{0%{transform:translateX(-260px);opacity:0}100%{transform:none;opacity:1}}.handCards .card.slideIn{animation:handSlide .9s cubic-bezier(.2,.8,.25,1) both}@media (prefers-reduced-motion:reduce){.handCards .card.slideIn{animation:none}}
 .fxInf .bigCard.art.landscape{width:calc(var(--aw,120px)*1.46*var(--cs,1.4)*.8)}.fxInf .bigCard.landscape:not(.art){width:176px;height:120px}
 #choiceDialog.pawnAlert.withCardAlert #choiceCard{display:flex;justify-content:center;margin:0 0 8px}#choiceDialog.pawnAlert.withCardAlert #choiceCard[hidden]{display:none}#choiceDialog.pawnAlert.withCardAlert #choiceCard .bigCard.art{width:min(210px,70%)}#choiceDialog.pawnAlert.withCardAlert{width:min(280px,90vw)}
-#choiceDialog.pawnAlert.withCardAlert{width:176px;padding:6px 7px}#choiceDialog.pawnAlert.withCardAlert #choiceTitle{font-size:12px;margin:0 0 4px}#choiceDialog.pawnAlert.withCardAlert #choiceCard{margin:0 0 4px}#choiceDialog.pawnAlert.withCardAlert #choiceCard .bigCard.art{width:min(160px,100%)}#choiceDialog.pawnAlert.withCardAlert .mapHint{font-size:11.5px;margin:0 0 5px}#choiceDialog.pawnAlert.withCardAlert .dialogButtons button{padding:4px 8px;font-size:13px}
+#choiceDialog.pawnAlert.withCardAlert{width:176px;padding:6px 7px}#choiceDialog.pawnAlert.withCardAlert #choiceTitle{font-size:12px;margin:0 0 4px}#choiceDialog.pawnAlert.withCardAlert #choiceCard{margin:0 0 4px}#choiceDialog.pawnAlert.withCardAlert #choiceCard .bigCard.art{width:min(160px,100%)}#choiceDialog.pawnAlert.withCardAlert .mapHint{font-size:11.5px;margin:0 0 5px}#choiceDialog.pawnAlert.withCardAlert .dialogButtons button{padding:2px 8px 5px;font-size:14.5px;line-height:1.2}
 #pawnPanel.compact{display:flex;gap:8px;align-items:center;background:none;border:none;box-shadow:none;padding:0;width:auto;white-space:nowrap}#pawnPanel.compact #pawnNote{display:none!important}#pawnPanel.compact #actionHint{display:none}
-#pawnPanel.compact #actionForm{display:flex;margin:0;gap:0}#pawnPanel.compact .cancelMode,#pawnPanel.compact #confirm{width:auto;height:32px;margin:0;padding:0 14px;font-size:13px;line-height:1.1;border-radius:16px;border:2px solid var(--pc,#555);box-shadow:0 2px 8px #0008}#pawnPanel.compact #confirm{background:#2f5d46;color:#f6e8cd}#pawnPanel.compact .cancelMode{background:#f6e8cd;color:#222}
+#pawnPanel.compact #actionForm{display:flex;margin:0;gap:0}#pawnPanel.compact .cancelMode,#pawnPanel.compact #confirm{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:32px;height:auto;margin:0;padding:2px 14px 6px;font-size:14px;line-height:1.15;border-radius:999px;border:2px solid var(--pc,#555);box-shadow:0 2px 8px #0008}#pawnPanel.compact #confirm{background:#2f5d46;color:#f6e8cd}#pawnPanel.compact .cancelMode{background:#f6e8cd;color:#222}
 #choiceDialog.pawnAlert.btnAlert.withCardAlert{width:232px;padding:8px}#choiceDialog.pawnAlert.btnAlert.withCardAlert #choiceCard .bigCard.art{width:min(200px,100%)}#choiceDialog.pawnAlert.btnAlert.withCardAlert #choiceTitle{font-size:13px}
 #pawnPanel.compact #confirm:disabled{opacity:.6}
 #choiceDialog,#pawnPanel{touch-action:none}#choiceDialog:not(.mapPick) h2,#choiceDialog.mapPick,#pawnPanel{cursor:move}#choiceDialog button,#pawnPanel button{cursor:pointer}
@@ -495,7 +495,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #eventDialog.sideDialog{max-height:60vh;overflow:visible;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.4)}#eventDialog.sideDialog #eventForm{max-height:calc(60vh - 90px);overflow:auto}
 #choiceDialog,#pawnPanel,#eventDialog,#discardDialog{cursor:grab}#choiceDialog:active,#pawnPanel:active,#eventDialog:active,#discardDialog:active{cursor:grabbing}#choiceDialog button,#pawnPanel button,#eventDialog button,#eventDialog select,#eventDialog input{cursor:pointer}
 .cubeRow{display:flex;gap:8px;flex-wrap:wrap}.cubeBtn{position:relative;width:46px;height:46px;padding:4px;border-radius:10px;background:#fff8;border:2px solid #777}.cubeBtn img{width:100%;height:100%;object-fit:contain;pointer-events:none}.cubeBtn b{position:absolute;right:-4px;bottom:-4px;background:#f6ecd4;border:1px solid #555;border-radius:9px;font-size:11px;padding:0 4px}
-.cubeChips{display:flex;flex-wrap:wrap;gap:5px}.cubeChips .chip{display:inline-flex;align-items:center;gap:3px;background:#fff8;border:1px solid #777;border-radius:12px;padding:1px 7px 1px 3px;font-size:12px}.cubeChips .chip img{width:18px;height:18px}
+.cubeChips{display:flex;flex-wrap:wrap;gap:5px}.cubeChips .chip{display:inline-flex;align-items:center;gap:3px;background:#fff8;border:1px solid #777;border-radius:12px;padding:1px 7px 2px 3px;font-size:12px}.cubeChips .chip img{width:18px;height:18px}
 #choiceOptions .cubeBtn{flex:0 0 auto!important;width:52px;height:52px}
 
 /* setup panel: numbered steps, large text, one button style */
@@ -587,7 +587,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .challengeBox .chItem input{width:auto;margin:0}
 .challengeBox h4{font-size:17px!important}.challengeBox .chSub{font-size:15px!important}.challengeBox .chItem label.check{font-size:14px!important}
 .modeTabs{display:flex;gap:8px;padding:0;background:none}
-.modeTabs label{flex:1 1 0;justify-content:center;text-align:center;padding:11px 14px;font-size:15px;font-weight:700;color:#3a2f1c;background:#f3e6c8;border:2px solid #b79b5a;border-radius:8px;cursor:pointer;white-space:normal;margin:0}
+.modeTabs label{flex:1 1 0;justify-content:center;text-align:center;padding:9px 14px 12px;font-size:15px;line-height:1.2;font-weight:700;color:#3a2f1c;background:#f3e6c8;border:2px solid #b79b5a;border-radius:8px;cursor:pointer;white-space:normal;margin:0}
 .modeTabs label:hover{background:#ecd9a8}
 .modeTabs label.on{background:#6b4f1d;border-color:#6b4f1d;color:#fff8e6;box-shadow:inset 0 1px 3px #0005}
 .modeTabs input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
@@ -626,7 +626,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .wb>.wpart>label,.wb .seatRow{margin-top:4px}
 .wpaths{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:560px){.wpaths{grid-template-columns:1fr}}
-.wpath{text-align:left!important;display:block;width:100%;padding:8px 11px 10px!important;font-weight:700;font-size:16px;line-height:1.25;border-radius:9px!important;background:#efe1be!important;border:1px solid #c9b27f!important;color:#2f2a1e!important}
+.wpath{text-align:left!important;display:block;width:100%;padding:7px 11px 10px!important;font-weight:700;font-size:16px;line-height:1.25;border-radius:9px!important;background:#efe1be!important;border:1px solid #c9b27f!important;color:#2f2a1e!important}
 .wpath small{display:block;font-weight:400;font-size:12.5px;color:#6f6448;margin-top:3px}
 .wpath:hover{background:#e7d5a8!important}
 .wpath.on{background:#fffdf6!important;border:1px solid #c9b27f!important;color:#2f2a1e!important;box-shadow:none}.wpath.on:hover{background:#fffdf6!important}.wpath.on small{color:#5c6f62}
@@ -643,7 +643,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .roleTop{display:flex;align-items:center;gap:6px}
 .roleTop b{font-size:15px}
 .roleWho{font-size:12px;color:#6f6448;min-width:58px}
-.roleChange{margin-left:auto;width:auto!important;font-size:12.5px!important;padding:3px 9px!important}
+.roleChange{margin-left:auto;width:auto!important;font-size:12.5px!important;padding:2px 9px 5px!important;line-height:1.2}
 .roleBox .field{display:none}.roleBox.picking .field{display:block;margin-top:8px}
 .roleBox .field .label{display:none}
 .roleBox .roleText{font-size:12.5px;line-height:1.4;color:#4a4130;margin-top:4px}
@@ -663,7 +663,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #onSeatCount .choiceGroup,#onSettings .choiceGroup{margin-top:4px}
 
 /* Smaller screens (an iPad): tighter dialogs so the New game wizard and Settings fit. */
-@media (max-width:1250px),(max-height:850px){:where(html:not(.uiScale)) dialog{padding:11px 13px;width:min(600px,94vw)}:where(html:not(.uiScale)) dialog h2{font-size:16px;margin-bottom:8px}:where(html:not(.uiScale)) #menu,:where(html:not(.uiScale)) #logDialog,:where(html:not(.uiScale)) #onlineDialog{font-size:13.5px}:where(html:not(.uiScale)) #menu p,:where(html:not(.uiScale)) #logDialog p,:where(html:not(.uiScale)) #onlineDialog p{font-size:13px;line-height:1.4;margin:6px 0}:where(html:not(.uiScale)) #menu h3,:where(html:not(.uiScale)) #logDialog h3,:where(html:not(.uiScale)) #onlineDialog h3{font-size:14px;margin:10px 0 4px}:where(html:not(.uiScale)) #menu button,:where(html:not(.uiScale)) #logDialog button,:where(html:not(.uiScale)) #onlineDialog button,:where(html:not(.uiScale)) #menu input,:where(html:not(.uiScale)) #onlineDialog input,:where(html:not(.uiScale)) #menu select,:where(html:not(.uiScale)) #menu label,:where(html:not(.uiScale)) #onlineDialog label{font-size:13px}:where(html:not(.uiScale)) #logContent{font-size:13px}:where(html:not(.uiScale)) dialog button{padding:4px 8px}:where(html:not(.uiScale)) dialog .choiceGroup .chip{font-size:12px;padding:2px 7px}:where(html:not(.uiScale)) .wsec{padding:6px 10px}:where(html:not(.uiScale)) .wh{gap:8px}:where(html:not(.uiScale)) .wn{width:22px;height:22px;font-size:12px}:where(html:not(.uiScale)) .wt{font-size:14px}:where(html:not(.uiScale)) .wsum{font-size:12.5px}:where(html:not(.uiScale)) .wb{margin-top:7px}:where(html:not(.uiScale)) .wpaths{gap:6px}:where(html:not(.uiScale)) .wpath{padding:7px 10px!important;font-size:13.5px}:where(html:not(.uiScale)) .wpath small{font-size:11.5px;margin-top:2px}:where(html:not(.uiScale)) .wnext{margin-top:8px}:where(html:not(.uiScale)) .wstart>button.primary{font-size:14px;padding:8px}
+@media (max-width:1250px),(max-height:850px){:where(html:not(.uiScale)) dialog{padding:11px 13px;width:min(600px,94vw)}:where(html:not(.uiScale)) dialog h2{font-size:16px;margin-bottom:8px}:where(html:not(.uiScale)) #menu,:where(html:not(.uiScale)) #logDialog,:where(html:not(.uiScale)) #onlineDialog{font-size:13.5px}:where(html:not(.uiScale)) #menu p,:where(html:not(.uiScale)) #logDialog p,:where(html:not(.uiScale)) #onlineDialog p{font-size:13px;line-height:1.4;margin:6px 0}:where(html:not(.uiScale)) #menu h3,:where(html:not(.uiScale)) #logDialog h3,:where(html:not(.uiScale)) #onlineDialog h3{font-size:14px;margin:10px 0 4px}:where(html:not(.uiScale)) #menu button,:where(html:not(.uiScale)) #logDialog button,:where(html:not(.uiScale)) #onlineDialog button,:where(html:not(.uiScale)) #menu input,:where(html:not(.uiScale)) #onlineDialog input,:where(html:not(.uiScale)) #menu select,:where(html:not(.uiScale)) #menu label,:where(html:not(.uiScale)) #onlineDialog label{font-size:13px}:where(html:not(.uiScale)) #logContent{font-size:13px}:where(html:not(.uiScale)) dialog button{padding:2px 8px 5px}:where(html:not(.uiScale)) dialog .choiceGroup .chip{font-size:13.5px;padding:1px 7px 4px}:where(html:not(.uiScale)) .wsec{padding:6px 10px}:where(html:not(.uiScale)) .wh{gap:8px}:where(html:not(.uiScale)) .wn{width:22px;height:22px;font-size:12px}:where(html:not(.uiScale)) .wt{font-size:14px}:where(html:not(.uiScale)) .wsum{font-size:12.5px}:where(html:not(.uiScale)) .wb{margin-top:7px}:where(html:not(.uiScale)) .wpaths{gap:6px}:where(html:not(.uiScale)) .wpath{padding:6px 10px 9px!important;font-size:14.5px}:where(html:not(.uiScale)) .wpath small{font-size:11.5px;margin-top:2px}:where(html:not(.uiScale)) .wnext{margin-top:8px}:where(html:not(.uiScale)) .wstart>button.primary{font-size:15.5px;padding:6px 10px 9px}
 }
 
 /* Scaled interface (html.uiScale): the side panel and pop-ups are laid out at Mac size and scaled as a whole. */
