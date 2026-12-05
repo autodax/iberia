@@ -1,4 +1,5 @@
 ## Latest
+- Enlarged the active player's role name and pawn icon at the top of the turn box (and slightly bumped waiting players' role names) for easier reading.
 - Fixed the Nurse (and Civil Engineer) setup prompt firing a second time after clicking Begin game when you had already picked a starting city.
 - Centered button text vertically across all floating action pills, pawn ring buttons, top bar buttons, popup Continue buttons, event/preview buttons, and dialog buttons for the Literata font.
 - Switched the interface font across all windows, pop-ups, settings, side panel, and Event boxes to Literata (embedded offline with Georgia fallback) to match the Iberia board and cards, with slightly larger, vertically centered text inside tighter buttons.
