@@ -25,8 +25,8 @@ aside.roomy{font-size:15px}aside.roomy .handTitle{font-size:16.5px;line-height:2
 .handTitle svg{flex:none}
 .handCards{display:flex;flex-wrap:wrap;gap:4px}
 .card{font-size:13.5px;line-height:18px;padding:2px 7px;height:24px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f3e6c8;border:1px solid #8b7a5a;border-left:9px solid #98a6b0;border-radius:4px;color:#2b2b22}
-.card.blue,.miniCard.blue{border-left-color:#3059c8}.card.red,.miniCard.red{border-left-color:#b0262a}.card.yellow,.miniCard.yellow{border-left-color:#f0bf0a}.card.black,.miniCard.black{border-left-color:#2a2828}
-.card.event,.miniCard.event{border-left-color:#4f8a4a;font-style:normal;background:#eef0d8}
+.card.blue,.miniCard.blue{border-left-color:#3059c8;--sc:#3059c8}.card.red,.miniCard.red{border-left-color:#b0262a;--sc:#b0262a}.card.yellow,.miniCard.yellow{border-left-color:#f0bf0a;--sc:#f0bf0a}.card.black,.miniCard.black{border-left-color:#2a2828;--sc:#2a2828}.miniCard.epidemic{--sc:#7e1d14}
+.card.event,.miniCard.event{border-left-color:#4f8a4a;--sc:#4f8a4a;font-style:normal;background:#eef0d8}
 .selected{outline:2px solid var(--cyan);outline-offset:0}
 #boardFrame{position:relative;width:var(--boardW,100%);height:var(--boardH,100%);min-height:0;min-width:0;background:var(--greenDeep);border-radius:4px;overflow:visible}
 #board{display:block;width:100%;height:100%;border-radius:4px;overflow:hidden}
@@ -35,14 +35,14 @@ aside{min-height:0;min-width:0;background:var(--parch);border:1px solid var(--ta
 h2{font-size:15px;margin:0 0 6px;color:var(--ink)}
 #actionButtons{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px}
 .action{font-size:13px;padding:6px 4px}
-.action.chosen{background:#fbf4e1;color:#1c472f;border:2px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
+.action.chosen{background:#fffaf0;color:var(--ink);border:1px solid var(--tanBorder);font-weight:700;box-shadow:none}
 #actionForm{display:grid;gap:12px;margin-top:8px}#actionForm label{font-size:13px}#actionForm select{font-size:15px;padding:7px 8px;min-height:36px;margin-bottom:4px}aside.roomy #actionForm select{font-size:16px;min-height:40px}
 label{display:block;font-size:12px}label select,label input:not([type=checkbox]){display:block;width:100%;margin-top:3px}
 .check{display:flex;align-items:center;gap:6px}.check input{margin:0}
 .detail{font-size:11px;line-height:1.4;color:var(--inkSoft);margin:0}
 .label{font-size:12px;margin-bottom:4px}
 .cardPicker{display:flex;gap:4px;flex-wrap:wrap}.cardPicker .label{width:100%}
-.miniCard{font-size:11px;padding:3px 6px;background:#f3e6c8;border:1px solid #8b7a5a;border-left:4px solid #aaa;border-radius:4px}
+.miniCard{font-size:11px;padding:3px 6px 3px 10px;background:#f3e6c8;border:1px solid #8b7a5a;border-radius:4px;box-shadow:inset 4px 0 0 var(--sc,#aaa)}
 .primary,#confirm,#begin,#nextPhase,#eventConfirm{background:var(--big);color:var(--parchLight);border-color:var(--greenDeep);width:100%}
 .primary:hover,#confirm:hover,#begin:hover,#nextPhase:hover,#eventConfirm:hover{background:var(--bigHover)}
 #actionHint{font-size:12px;line-height:1.4;color:var(--inkSoft);margin:6px 0 0}
@@ -158,8 +158,8 @@ header .sndBtn.off .cross{display:inline}
 @keyframes chainShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){.alert.chain,#actionHeading.justActive,.hand.justActive{animation:none}}
 .cardPicker{gap:7px;margin:2px 0 10px}.cardPicker .label{margin-bottom:1px}
-.cardPicker .miniCard{font-size:13.5px;line-height:18px;padding:5px 10px;min-height:30px;border-left-width:8px;cursor:pointer}
-.cardPicker .miniCard.selected{background:#fbf4e1;color:#1c472f;border-top:2px solid #1f5a3a;border-right:2px solid #1f5a3a;border-bottom:2px solid #1f5a3a;border-left-width:8px;outline:none;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
+.cardPicker .miniCard{font-size:13.5px;line-height:18px;padding:5px 10px 5px 18px;min-height:30px;background:#ebd7ac;border:1px solid var(--tanBorder);box-shadow:inset 8px 0 0 var(--sc,#aaa);cursor:pointer}
+.cardPicker .miniCard.selected{background:#fffdf6;color:var(--ink);border:1px solid var(--tanBorder);outline:none;font-weight:700;box-shadow:inset 8px 0 0 var(--sc,#aaa)}
 aside.roomy .cardPicker .miniCard{font-size:14.5px;min-height:32px}
 #pieces image.cube-black{filter:url(#cubeBlackFx)}
 .logList{display:flex;flex-direction:column;gap:1px;font-size:13.5px;margin-bottom:10px}.logL.l0{font-weight:700;margin-top:8px;padding:2px 6px;background:var(--parchLight);border-left:5px solid var(--accent);border-radius:3px}.logL.l0:first-child{margin-top:0}.logL.l1{padding-left:22px}.logL.l2{padding-left:44px;color:var(--warn)}.logL.l1::before,.logL.l2::before{content:'· ';color:var(--inkSoft)}
@@ -178,8 +178,8 @@ aside.roomy .cardPicker .miniCard{font-size:14.5px;min-height:32px}
 .choiceGroup.many{max-height:132px;overflow-y:auto;padding:2px;border:1px solid var(--tanBorder);border-radius:5px;background:rgba(246,232,205,.5)}
 .choiceGroup .chip{font-size:13px;padding:4px 9px;border-radius:5px;line-height:1.25;text-align:left}
 .choiceGroup .chip:hover{background:var(--tanHover)}
-.choiceGroup .chip.on{background:#fbf4e1;color:#1c472f;border:2px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
-.choiceGroup .chip.on:hover{background:#fff9eb}
+.choiceGroup .chip.on{background:#fffaf0;color:var(--ink);border:1px solid var(--tanBorder);font-weight:700;box-shadow:none}
+.choiceGroup .chip.on:hover{background:#fffdf6}
 aside.roomy .choiceGroup .chip{font-size:14.5px;padding:5px 10px}
 dialog .choiceGroup .chip{font-size:12.5px;padding:3px 8px}
 #setupPanel .choiceGroup.many{max-height:110px}
@@ -187,8 +187,8 @@ label .choiceGroup{margin-top:3px}
 .researchMark{pointer-events:none}
 #hands{flex:0 0 auto}
 .choiceGroup.many{max-height:100px}
-.choiceGroup .chip.city{border-left:7px solid #98a6b0}.chip.city.blue{border-left-color:#3059c8}.chip.city.red{border-left-color:#b0262a}.chip.city.yellow{border-left-color:#f0bf0a}.chip.city.black{border-left-color:#2a2828}
-.choiceGroup .chip.city.on{border-left-width:9px}
+.choiceGroup .chip.city{--sc:#98a6b0;border:1px solid var(--tanBorder);padding-left:16px;box-shadow:inset 7px 0 0 var(--sc)}.chip.city.blue{--sc:#3059c8}.chip.city.red{--sc:#b0262a}.chip.city.yellow{--sc:#f0bf0a}.chip.city.black{--sc:#2a2828}
+.choiceGroup .chip.city.on{padding-left:18px;box-shadow:inset 9px 0 0 var(--sc)}
 #actionForm{gap:8px}
 
 /* online play */
@@ -241,10 +241,10 @@ aside button,aside a.btn{background:#f1e5c6;border:1px solid transparent;box-sha
 aside button:hover{background:#f8efd6}
 aside button:disabled{box-shadow:none}
 aside .primary,aside #confirm,aside #nextPhase{background:var(--big);color:var(--parchLight);border-color:transparent}
-aside .action.chosen{background:#fbf4e1;color:#1c472f;border:2px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
+aside .action.chosen{background:#fffaf0;color:var(--ink);border:1px solid rgba(90,65,25,.25);font-weight:700;box-shadow:0 1px 2px rgba(70,50,15,.16)}
 aside #nextPhase:hover,aside #confirm:hover{background:#3f5c4e}
-aside .choiceGroup .chip.on{background:#fbf4e1;color:#1c472f;border:2px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
-aside .choiceGroup .chip.on:hover{background:#fff9eb}
+aside .choiceGroup .chip.on{background:#fffaf0;color:var(--ink);border:1px solid rgba(90,65,25,.25);font-weight:700;box-shadow:0 1px 2px rgba(70,50,15,.16)}
+aside .choiceGroup .chip.on:hover{background:#fffdf6}
 aside select,aside input{border:1px solid rgba(90,65,25,.22);background:#f4ead0}
 aside .hand{background:#e8d8b2;border:1px solid rgba(90,65,25,.14)}
 aside .hand.active{border:2px solid #1f5a3a;box-shadow:0 0 0 3px #1f5a3a inset,0 0 8px rgba(31,90,58,.4)}
@@ -266,11 +266,8 @@ aside #undo{padding:4px 10px}
 
 /* active player: dark green outline; the players waiting are dimmed */
 /* a chosen city button keeps its color stripe */
-.choiceGroup .chip.city.blue.on,aside .choiceGroup .chip.city.blue.on{border-left-color:#3059c8}
-.choiceGroup .chip.city.red.on,aside .choiceGroup .chip.city.red.on{border-left-color:#b0262a}
-.choiceGroup .chip.city.yellow.on,aside .choiceGroup .chip.city.yellow.on{border-left-color:#f0bf0a}
-.choiceGroup .chip.city.black.on,aside .choiceGroup .chip.city.black.on{border-left-color:#2a2828}
-.choiceGroup .chip.city.on,aside .choiceGroup .chip.city.on{border-left-width:9px}
+aside .choiceGroup .chip.city{border:1px solid var(--tanBorder);box-shadow:inset 7px 0 0 var(--sc),0 1px 2px rgba(70,50,15,.18)}
+.choiceGroup .chip.city.on,aside .choiceGroup .chip.city.on{box-shadow:inset 9px 0 0 var(--sc);padding-left:18px}
 /* card-draw popup: who is drawing, large and plain, above the cards */
 .fxWho{display:flex;align-items:center;justify-content:center;gap:12px;font-size:30px;font-weight:700;color:#fff8e6;text-shadow:0 2px 12px #000c,0 0 3px #000;margin-bottom:14px;letter-spacing:.02em;pointer-events:none}
 .fxWho svg{filter:drop-shadow(0 2px 4px #0008)}
@@ -629,10 +626,10 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .wb>.wpart>label,.wb .seatRow{margin-top:4px}
 .wpaths{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:560px){.wpaths{grid-template-columns:1fr}}
-.wpath{text-align:left!important;display:block;width:100%;padding:10px 12px!important;font-weight:700;font-size:15px;line-height:1.25;border-radius:9px!important;background:#f7eedb!important;border:1px solid #d8c9a3!important;color:#2f2a1e!important}
+.wpath{text-align:left!important;display:block;width:100%;padding:10px 12px!important;font-weight:700;font-size:15px;line-height:1.25;border-radius:9px!important;background:#efe1be!important;border:1px solid #c9b27f!important;color:#2f2a1e!important}
 .wpath small{display:block;font-weight:400;font-size:12.5px;color:#6f6448;margin-top:3px}
-.wpath:hover{background:#efe1bd!important}
-.wpath.on{background:#fff9eb!important;border:2px solid #1f5a3a!important;color:#1c472f!important;box-shadow:0 1px 3px rgba(31,90,58,.18)}.wpath.on:hover{background:#fff9eb!important}.wpath.on small{color:#355f47}
+.wpath:hover{background:#e7d5a8!important}
+.wpath.on{background:#fffdf6!important;border:1px solid #c9b27f!important;color:#2f2a1e!important;box-shadow:none}.wpath.on:hover{background:#fffdf6!important}.wpath.on small{color:#5c6f62}
 .wnext{display:block;width:100%!important;margin-top:12px}
 .wstart{margin-top:4px}
 .wstart>button.primary{display:block;width:100%;font-size:16px;padding:11px}
@@ -699,8 +696,10 @@ html.uiScale #ring button{scale:var(--ui)}html.uiScale #app.bm #rightStrip{posit
 /* role chips: original-game roles stay parchment, added roles are tinted */
 .choiceGroup .chip.roleExtra{background:#efe0bb;border-color:#c9b27f}
 .choiceGroup .chip.roleExtra:hover{background:#e8d6a9}
-.choiceGroup .chip.roleExtra.on{background:#fbf4e1;color:#1c472f;border:2px solid #1f5a3a;font-weight:700;box-shadow:0 1px 3px rgba(31,90,58,.18)}
-.choiceGroup .chip.roleExtra.on:hover{background:#fff9eb}
+.choiceGroup .chip.roleExtra.on{background:#fffdf6;color:var(--ink);border:1px solid #c9b27f;font-weight:700;box-shadow:none}
+.choiceGroup .chip.roleExtra.on:hover{background:#ffffff}
+.choiceGroup .chip.city,#app.bm #setupPanel .choiceGroup .chip.city,#eventDialog .choiceGroup .chip.city,dialog .choiceGroup .chip.city{padding-left:16px}
+.choiceGroup .chip.city.on,#app.bm #setupPanel .choiceGroup .chip.city.on,#eventDialog .choiceGroup .chip.city.on,dialog .choiceGroup .chip.city.on{padding-left:18px}
 
 @media (prefers-reduced-motion:reduce){.alert.win,.alert.win h3{animation:none!important}.alert.win h3{background-position:50% 0}}
 .alert.win.still,.alert.win.still h3{animation:none!important}.alert.win.still h3{background-position:50% 0}
