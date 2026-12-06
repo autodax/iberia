@@ -1,4 +1,5 @@
 ## Latest
+- Extended the Fine Atlas Parchment texture to player hand boxes, the outer frame, cards, city rows, tooltips, and info boxes so no panels look flat.
 - Added the Fine Atlas Parchment texture across the side panel, turn box, buttons, windows, setup cards, and gold-framed alerts while keeping the existing color palette and Literata typography.
 - Limited the Royal Academy Scientist's "Look at top 3 cards" action to once per turn.
 - Skipped the "Hosting starts a shared game from the lobby" confirmation alert when no game has started yet (or the previous game has already ended).
