@@ -1670,7 +1670,7 @@ $('onlineDialog').querySelector('.close').onclick=()=>$('onlineDialog').close();
 $('onlineDialog').addEventListener('click',e=>{if(e.target===$('onlineDialog'))$('onlineDialog').close()});
 function onlineName(){let n=$('onName').value.trim();try{localStorage.setItem(NAME_KEY,n)}catch(e){}return n}
 async function onlineDo(btn,f){btn.disabled=true;showOnlineMsg('Connecting…');try{await f();showOnlineMsg('')}catch(e){showOnlineMsg(e.message||String(e),true)}btn.disabled=false;drawOnline()}
-$('onHost').onclick=()=>onlineDo($('onHost'),async()=>{if(!await ask('Hosting starts a shared game from the lobby. The board on this page will be replaced when you start. Continue?'))throw Error('');await Net.host(onlineName())});
+$('onHost').onclick=()=>onlineDo($('onHost'),async()=>{if(state.phase!=='setup'&&state.status==='playing'&&!await ask('Hosting starts a shared game from the lobby. The board on this page will be replaced when you start. Continue?'))throw Error('');await Net.host(onlineName())});
 $('onHostSaved').onclick=()=>$('onSaveFile').click();
 $('onSaveFile').onchange=()=>onlineDo($('onHostSaved'),async()=>{let f=$('onSaveFile').files[0];$('onSaveFile').value='';if(!f)throw Error('');let o;try{o=JSON.parse(await f.text())}catch(e){throw Error('That file is not a saved Iberia game')}checkSave(o);if(!await ask('Host this saved game (turn '+(o.state.turn??'?')+', '+o.state.players.length+' players) as a new room? The board on this page will be replaced.'))throw Error('');await Net.host(onlineName(),{state:o.state,commands:o.commands})});
 $('onJoin').onclick=()=>onlineDo($('onJoin'),async()=>{await Net.join($('onCode').value,onlineName())});
