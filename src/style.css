@@ -19,7 +19,7 @@ main{min-height:0;display:grid;grid-template-columns:var(--boardW,minmax(0,1fr))
 #hands{display:grid;gap:6px;min-height:0;flex:0 1 auto;align-content:start;grid-auto-rows:max-content;overflow:auto;padding-bottom:6px;border-bottom:1px solid var(--tanBorder)}
 aside.roomy{font-size:15px}aside.roomy .handTitle{font-size:16.5px;line-height:22px}aside.roomy .card{font-size:15.5px;line-height:20px;height:28px;padding:2px 9px 4px}aside.roomy .action{font-size:15px;padding:5px 6px 8px;line-height:1.2}aside.roomy h2{font-size:17px}aside.roomy #actionHint,aside.roomy #message,aside.roomy #resources{font-size:14px}aside.roomy #cubeSupply,aside.roomy #researchStatus,aside.roomy #flags,aside.roomy .detail{font-size:13px}aside.roomy label{font-size:14px}
 .hand{padding:6px 8px;background-color:var(--parchLight);border:2px solid var(--tanBorder);border-radius:6px;min-width:0;overflow:hidden}
-.hand.active{border-color:#1f5a3a;box-shadow:0 0 0 2px #1f5a3a inset}
+.hand.active{border-color:#1f5a3a;box-shadow:none}
 .hand.over{border-color:var(--warn)}
 .handTitle{display:flex;align-items:center;gap:6px;font-size:14px;line-height:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;color:var(--ink)}
 .handTitle svg{flex:none}
@@ -151,7 +151,7 @@ header .sndBtn.off .cross{display:inline}
 #actionHeading .tp svg{display:block}#actionHeading .sub{font-size:13px;font-weight:400;color:var(--inkSoft)}
 #actionHeading.justActive,.hand.justActive{animation:turnPulse 1.6s ease-out 2}
 @keyframes turnPulse{0%{box-shadow:0 0 0 0 rgba(217,164,0,.9)}60%{box-shadow:0 0 0 10px rgba(217,164,0,0)}100%{box-shadow:0 0 0 0 rgba(217,164,0,0)}}
-.hand.active{border-color:#1f5a3a;box-shadow:0 0 0 3px #1f5a3a inset,0 0 8px rgba(31,90,58,.4)}
+.hand.active{border-color:#1f5a3a;box-shadow:none}
 .alert.chain{animation:chainShake .5s ease-in-out 2}
 .chainTag{display:inline-block;background:#9c1f14;color:#f6e8cd;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;padding:3px 11px;border-radius:4px;margin-bottom:8px}
 .chainPath{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;margin:9px 0 2px;font-size:13.5px}.chainPath .step{padding:2px 8px;border:1px solid #9c7b40;border-radius:4px;background:#f9efd8;font-weight:600;color:#2e2418}.chainPath .step.done{opacity:.6}.chainPath .step.now{background:#9c1f14;color:#f6e8cd;border-color:#9c1f14;font-weight:700}.chainPath .arr{color:#9c1f14;font-weight:800}
@@ -247,7 +247,7 @@ aside .choiceGroup .chip.on{background-color:#fffaf0;color:var(--ink);border:1px
 aside .choiceGroup .chip.on:hover{background-color:#fffdf6}
 aside select,aside input{border:1px solid rgba(90,65,25,.22);background:#f4ead0}
 aside .hand{background-color:#e8d8b2;border:1px solid rgba(90,65,25,.14)}
-aside .hand.active{border:2px solid #1f5a3a;box-shadow:0 0 0 3px #1f5a3a inset,0 0 8px rgba(31,90,58,.4)}
+aside .hand.active{border:2px solid #1f5a3a;box-shadow:none}
 aside .hand.over{border-color:var(--warn)}
 aside .card,aside .clRow{background-color:#fbf3df;border:1px solid rgba(90,65,25,.16);border-left-width:9px}
 aside .card.blue,aside .clRow.blue{border-left-color:#3059c8}aside .card.red,aside .clRow.red{border-left-color:#b0262a}aside .card.yellow,aside .clRow.yellow{border-left-color:#f0bf0a}aside .card.black,aside .clRow.black{border-left-color:#2a2828}
@@ -273,7 +273,7 @@ aside .choiceGroup .chip.city{border:1px solid var(--tanBorder);box-shadow:inset
 .fxWho svg{filter:drop-shadow(0 2px 4px #0008)}
 
 /* The active player's hand and the available actions share one dark green box on top; the others sit below, dimmed. */
-#turnBox{--pc:#1f5a3a;border:4px solid var(--pc);border-radius:9px;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 9px color-mix(in srgb,var(--pc) 55%,transparent);background-color:#d8c697;padding:6px;display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+#turnBox{--pc:#1f5a3a;border:4px solid var(--pc);border-radius:9px;box-shadow:0 0 0 1px rgba(0,0,0,.55);background-color:#d8c697;padding:6px;display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
 #turnBox[hidden]{display:none}
 #turnBox .hand.active,aside #turnBox .hand.active{border:none;box-shadow:none;background:transparent;padding:2px}
 #turnBox .handTitle{font-size:18px;line-height:22px;font-weight:700;white-space:normal;margin-bottom:5px}
