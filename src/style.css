@@ -341,7 +341,7 @@ aside #phaseLabel{display:none}
 #app.bm #hands button.card.thumb{flex:none;width:42px;margin-left:-21px;border-radius:4px;box-shadow:0 1px 3px #0008}
 #app.bm #hands button.card.thumb:first-child{margin-left:0}
 #app.bm #hands button.card.thumb:hover{z-index:5;transform:translateY(-3px)}
-#app.bm #hands .handTitle{font-size:14px;line-height:18px}
+#app.bm #hands .handTitle{font-size:14px;line-height:18px;white-space:normal;overflow:visible;align-items:flex-start}#app.bm #hands .handTitle .roleLink,#turnBox .handTitle .roleLink{min-width:0;overflow-wrap:break-word}
 #app.bm #bar{display:none}
 
 #app.bm button.card.thumb.pick{outline:3px solid #ffd54a}
@@ -531,7 +531,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #choiceDialog.sideChoice{position:fixed;margin:0;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.4);box-sizing:border-box;max-height:calc(100vh - 16px);overflow:auto}#choiceDialog.sideChoice #choiceCard .card,#choiceDialog.sideChoice #choiceCard>*{max-width:100%}
 
 .saveName{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 8px}.saveName input{flex:1;font-size:15px;padding:5px 8px;border:1px solid #9a8a62;border-radius:6px;background:#fffaf0}
-@media(max-width:1399px){:where(html:not(.uiScale)) #app.bm #hands .handTitle{white-space:normal;line-height:16px;font-size:13.5px;align-items:flex-start}}
+@media(max-width:1399px){:where(html:not(.uiScale)) #app.bm #hands .handTitle{line-height:16px;font-size:13.5px}}
 #app.bm .pileTray button.card.thumb,#app.bm .peekOne button.card.thumb{width:56px;max-width:56px;flex:none;aspect-ratio:2/3;height:auto}
 #app.bm .pileTray{max-height:40vh;overflow:auto}
 .alert.cure{max-width:none;box-sizing:border-box}
