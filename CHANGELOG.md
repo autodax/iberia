@@ -1,4 +1,5 @@
 ## Latest
+- Limited the Royal Academy Scientist's "Look at top 3 cards" action to once per turn.
 - Skipped the "Hosting starts a shared game from the lobby" confirmation alert when no game has started yet (or the previous game has already ended).
 - Enlarged the active player's role name and pawn icon at the top of the turn box (and slightly bumped waiting players' role names) for easier reading.
 - Fixed the Nurse (and Civil Engineer) setup prompt firing a second time after clicking Begin game when you had already picked a starting city.
