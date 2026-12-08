@@ -1,4 +1,5 @@
 ## Latest
+- Styled rows in the Player discard pile and Infection discard pile popups with the curved left color tag (matching the start panel) in place of the small colored dot.
 - Balanced line wrapping across all boxes, titles, buttons, descriptions, and alerts so lines split evenly without single-word orphans.
 - Increased the font size of role descriptions and small text across all setup, side-panel, alert, and dialog boxes for easier reading.
 - Removed the glow/inset shadow on the active player box, leaving a clean solid border.

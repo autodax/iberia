@@ -542,9 +542,9 @@ h1,h2,h3,h4,p,button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCap
 #menu,#logDialog,#discardDialog,#onlineDialog{font-size:16px}#menu p,#logDialog p,#discardDialog p,#onlineDialog p{font-size:15px}#menu h3,#logDialog h3,#discardDialog h3,#onlineDialog h3{font-size:16.5px}#menu button,#logDialog button,#discardDialog button,#onlineDialog button{font-size:16px}#menu input,#onlineDialog input,#menu select,#menu label,#onlineDialog label{font-size:15px}#logContent,#discardContent{font-size:15px}
 #discardDialog{width:min(420px,92vw);user-select:none}#discardDialog h2,#discardDialog .discardSub{touch-action:none}#discardContent .discardSub{margin:0 0 8px;font-size:13.5px;color:#5a4b30}
 .discardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;cursor:default}
-.discardRow{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:6px;background-color:#fffaf0;border:1px solid #d8c69e}
+.discardRow{--sc:#8b7b5b;display:flex;align-items:center;gap:9px;padding:6px 10px 6px 18px;border-radius:9px;background-color:#fffaf0;border:1px solid var(--tanBorder);box-shadow:inset 8px 0 0 var(--sc)}
+.discardRow.blue{--sc:#3059c8}.discardRow.red{--sc:#b0262a}.discardRow.yellow{--sc:#f0bf0a}.discardRow.black{--sc:#2a2828}.discardRow.event{--sc:#4f8a4a}.discardRow.epidemic{--sc:#7e1d14}
 .discardRow .dNum{min-width:24px;font-size:13.5px;font-weight:700;color:#7a6946;text-align:right}
-.discardRow .dDot{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.28)}
 .discardRow .dName{font-weight:600;color:#2b2418;flex:1}
 .discardRow .dMeta{font-size:14px;color:#6a5a3c;white-space:nowrap}
 

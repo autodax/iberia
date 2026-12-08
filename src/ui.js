@@ -1414,13 +1414,12 @@ function showDiscardPile(slot){
   el('p',{className:'discardSub',textContent:'Most recent first'},box);
   let ol=el('ol',{className:'discardList'},box);
   cards.forEach((k,i)=>{
-   let li=el('li',{className:'discardRow'},ol);
+   let cls='discardRow',meta='';
+   if(C[k]){cls+=' '+C[k].color;meta=DISEASES[C[k].color]}
+   else if(EVENTS[k]){cls+=' event';meta='Event'}
+   else if(String(k).startsWith('epidemic')){cls+=' epidemic';meta='Epidemic'}
+   let li=el('li',{className:cls},ol);
    el('span',{className:'dNum',textContent:(i+1)+'.'},li);
-   let dot=el('span',{className:'dDot'},li),meta='';
-   if(C[k]){dot.style.background=DISEASE[C[k].color];meta=DISEASES[C[k].color]}
-   else if(EVENTS[k]){dot.style.background='#c9973b';meta='Event'}
-   else if(String(k).startsWith('epidemic')){dot.style.background='#b3261e';meta='Epidemic'}
-   else dot.style.background='#8b7b5b';
    el('span',{className:'dName',textContent:cardName(k)},li);
    if(meta)el('span',{className:'dMeta',textContent:meta},li);
   });
