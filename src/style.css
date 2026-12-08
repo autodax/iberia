@@ -3,7 +3,7 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* iPad Safari otherwise enlarges text in the narrow side panel and dialogs */
 html,body{height:100%;margin:0;overflow:hidden;background:#aaa474;color:var(--ink);font:14px var(--font)}
-body{display:grid;place-items:center}
+body{display:grid;place-items:center;text-wrap:pretty}
 button,select,input{font:inherit}
 button{cursor:pointer;border:1px solid var(--tanBorder);background-color:var(--tan);color:var(--ink);border-radius:6px;padding:3px 8px 6px;line-height:1.2}
 button:hover{background-color:var(--tanHover)}button:disabled{opacity:.45;cursor:default}
@@ -392,7 +392,8 @@ aside #phaseLabel{display:none}
 #app.bm #setupPanel h2,#app.bm #setupPanel .label{color:#2e4339}
 #app.bm #setupPanel p,#app.bm #firstHint{color:#4a5a50}
 
-button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap:balance}
+h1,h2,h3,h4,p,button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption,.handTitle,.detail,.label,label,.roleText,.rolePop,.wsum,.wt,.wpath small,.challengeBox .chDesc,.challengeBox .chRandom,.eventText,.prevText,.prevHint,#actionHint,#message,#pawnNote,.mapHint,#eventError,.overNote,.phaseStatus .t,.phaseStatus .s,.onByLabel,.notice,#discardContent .discardSub{text-wrap:balance}
+.onHelp p,.onHelp li,.logL{text-wrap:pretty}
 
 #helpCards{align-items:center;position:fixed;inset:0;z-index:60;background:#000a;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2vmin;padding:3vmin;cursor:pointer}
 #helpCards img{width:min(640px,46vw,calc(44vh*1.43));height:auto;border-radius:8px;box-shadow:0 6px 24px #000a}
