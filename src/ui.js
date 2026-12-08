@@ -1402,7 +1402,8 @@ function openEvent(seat,card,fromRole){evSeat=seat;dismissHandAlert();if(busy&&!
 
 /* ---------- wiring ---------- */
 function fitEventDialog(){let d=$('eventDialog');if(!d.open||!d.classList.contains('sideDialog'))return;let r=d.getBoundingClientRect(),t=parseFloat(d.style.top)||r.top,over=r.bottom-(innerHeight-8);if(over>0)d.style.top=Math.max(8,t-over)+'px'}
-function showDialog(id){let d=$(id);if(d.open)return;if(id==='eventDialog')setTimeout(()=>hintPend($('eventTitle').textContent+' (choosing options)',evSeat),0);if(bmOn&&id==='eventDialog'){d.classList.add('sideDialog');dragOff.ev=[0,0];d.style.translate='';d.show();let bf=$('boardFrame').getBoundingClientRect();let w=Math.min(300*uiK,bf.width-24);d.style.width=w/uiK+'px';d.style.left=(bf.right-w-12)+'px';d.style.right='auto';d.style.bottom='auto';d.style.top=Math.max(bf.top+8,Math.min(bf.top+bf.height*.36,innerHeight-Math.min(innerHeight*.6,460*uiK)-8))+'px';addGrips();requestAnimationFrame(()=>fitEventDialog())}else{d.classList.remove('sideDialog');d.showModal()}}
+let evOpenedAt=0;
+function showDialog(id){let d=$(id);if(d.open)return;if(id==='eventDialog'){evOpenedAt=Date.now();setTimeout(()=>hintPend($('eventTitle').textContent+' (choosing options)',evSeat),0)}if(bmOn&&id==='eventDialog'){d.classList.add('sideDialog');dragOff.ev=[0,0];d.style.translate='';d.show();let bf=$('boardFrame').getBoundingClientRect();let w=Math.min(300*uiK,bf.width-24);d.style.width=w/uiK+'px';d.style.left=(bf.right-w-12)+'px';d.style.right='auto';d.style.bottom='auto';d.style.top=Math.max(bf.top+8,Math.min(bf.top+bf.height*.36,innerHeight-Math.min(innerHeight*.6,460*uiK)-8))+'px';addGrips();requestAnimationFrame(()=>fitEventDialog())}else{d.classList.remove('sideDialog');d.showModal()}}
 $('eventDialog').addEventListener('close',()=>{hintPend(null,evSeat);if(!$('eventDialog').open&&mapPick&&mapPick.ev){mapPick=null;paint()}})
 function showDiscardPile(slot){
  let isInf=slot==='infDisc',raw=isInf?(infPending.length?state.infectionDiscard.filter(k=>!infPending.includes(k)):state.infectionDiscard):state.discard,cards=raw.slice().reverse();
@@ -1427,8 +1428,8 @@ function showDiscardPile(slot){
  let d=$('discardDialog');dragOff.disc=[0,0];d.style.translate='';
  showDialog('discardDialog');box.parentElement.scrollTop=0;
 }
-for(let id of ['menu','eventDialog','logDialog']){let d=$(id);d.querySelector('.close').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d&&!d.classList.contains('sideDialog'))d.close()})}
-$('discardDialog').addEventListener('click',e=>{let d=$('discardDialog');if(e.target!==d)return;let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+for(let id of ['menu','eventDialog','logDialog','discardDialog','onlineDialog']){let d=$(id);d.addEventListener('click',e=>{if(e.target!==d||d.classList.contains('sideDialog'))return;let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})}
+document.addEventListener('click',e=>{let d=$('eventDialog');if(!d.open||!d.classList.contains('sideDialog')||Date.now()-evOpenedAt<80)return;if(e.target.closest('#eventDialog,#choiceDialog,[data-arm="hit"],[data-regpick],.reachDot,.edgeCand'))return;d.close()});
 $('confirm').onclick=async()=>{let cmd=await makeCmd();if(cmd)perform(cmd)};
 $('begin').onclick=()=>perform({type:'start',...(Net.active?{}:{cities:state.players.map((_,i)=>sel['start'+i])}),first:+$('firstPlayer').value});
 $('nextPhase').onclick=async()=>{if(fxCurrent||fxQueue.length)return;if(state.phase==='actions'){let np=state.players[state.active]?.role==='nurse'&&state.prevention===null;if(state.actions>0){let tt=state.players[state.active].role==='time_traveler',n=state.actions;if(!await ask('You still have '+n+' action'+(n>1?'s':'')+' left. End your actions now and '+(np?'place your prevention token?':tt?'start the infection step?':'draw two Player cards?')))return}if(np){if(bmOn&&nurseNeedsPlace()){let p0=state.players[state.active];if(C[p0.city].region_ids.length===1){await perform({type:'nurse',region:C[p0.city].region_ids[0]});return}document.querySelectorAll('#areas [data-regpick]').forEach(el=>el.animate([{fillOpacity:.2},{fillOpacity:.55},{fillOpacity:.2}],{duration:500,iterations:2}));return}await perform({type:'nurse'});return}}perform({type:state.phase==='actions'?'draw':state.phase==='epidemic'?'epidemic':'infect'})};
@@ -1666,8 +1667,6 @@ function describeConnectionTest(r){
   return 'Problem. This network is blocking the way browsers find each other, and no relay server is set up. See the README to set one up.'+counts;
 }
 $('onTest').onclick=async()=>{let b=$('onTest'),out=$('onTestResult');b.disabled=true;out.textContent='Testing. This takes up to 10 seconds…';try{out.textContent=describeConnectionTest(await NetTransport.diagnose())}catch(e){out.textContent='The test could not run in this browser: '+(e.message||e)}b.disabled=false};
-$('onlineDialog').querySelector('.close').onclick=()=>$('onlineDialog').close();
-$('onlineDialog').addEventListener('click',e=>{if(e.target===$('onlineDialog'))$('onlineDialog').close()});
 function onlineName(){let n=$('onName').value.trim();try{localStorage.setItem(NAME_KEY,n)}catch(e){}return n}
 async function onlineDo(btn,f){btn.disabled=true;showOnlineMsg('Connecting…');try{await f();showOnlineMsg('')}catch(e){showOnlineMsg(e.message||String(e),true)}btn.disabled=false;drawOnline()}
 $('onHost').onclick=()=>onlineDo($('onHost'),async()=>{if(state.phase!=='setup'&&state.status==='playing'&&!await ask('Hosting starts a shared game from the lobby. The board on this page will be replaced when you start. Continue?'))throw Error('');await Net.host(onlineName())});
