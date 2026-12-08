@@ -1,4 +1,5 @@
 ## Latest
+- Increased the font size of role descriptions and small text across all setup, side-panel, alert, and dialog boxes for easier reading.
 - Removed the glow/inset shadow on the active player box, leaving a clean solid border.
 - Allowed player box titles (such as "Royal Academy Scientist · choose start · 4/7") to wrap cleanly onto two lines at all screen sizes instead of clipping off the right edge.
 - Extended the Fine Atlas Parchment texture to player hand boxes, the outer frame, cards, city rows, tooltips, and info boxes so no panels look flat.

@@ -13,7 +13,7 @@ header{display:flex;gap:8px;align-items:center;min-width:0}
 header strong{font-size:15px;white-space:nowrap;color:var(--title)}
 header button{padding:2px 9px 5px}
 #turnStatus{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--parchLight)}
-#phaseLabel{font-size:11px;background:var(--greenDeep);color:var(--parchLight);padding:2px 8px 4px;border-radius:5px;border:1px solid #8aa596}
+#phaseLabel{font-size:13px;background:var(--greenDeep);color:var(--parchLight);padding:2px 8px 4px;border-radius:5px;border:1px solid #8aa596}
 main{min-height:0;display:grid;grid-template-columns:var(--boardW,minmax(0,1fr)) var(--sideW,292px);gap:6px}
 #playArea{display:grid;min-width:0;min-height:0;align-items:start}
 #hands{display:grid;gap:6px;min-height:0;flex:0 1 auto;align-content:start;grid-auto-rows:max-content;overflow:auto;padding-bottom:6px;border-bottom:1px solid var(--tanBorder)}
@@ -37,22 +37,22 @@ h2{font-size:15px;margin:0 0 6px;color:var(--ink)}
 .action{font-size:15px;padding:3px 6px 6px;line-height:1.2}
 .action.chosen{background-color:#fffaf0;color:var(--ink);border:1px solid var(--tanBorder);font-weight:700;box-shadow:none}
 #actionForm{display:grid;gap:12px;margin-top:8px}#actionForm label{font-size:13px}#actionForm select{font-size:15px;padding:7px 8px;min-height:36px;margin-bottom:4px}aside.roomy #actionForm select{font-size:16px;min-height:40px}
-label{display:block;font-size:12px}label select,label input:not([type=checkbox]){display:block;width:100%;margin-top:3px}
+label{display:block;font-size:13.5px}label select,label input:not([type=checkbox]){display:block;width:100%;margin-top:3px}
 .check{display:flex;align-items:center;gap:6px}.check input{margin:0}
-.detail{font-size:11px;line-height:1.4;color:var(--inkSoft);margin:0}
-.label{font-size:12px;margin-bottom:4px}
+.detail{font-size:13px;line-height:1.4;color:var(--inkSoft);margin:0}
+.label{font-size:13.5px;margin-bottom:4px}
 .cardPicker{display:flex;gap:4px;flex-wrap:wrap}.cardPicker .label{width:100%}
-.miniCard{font-size:11px;padding:2px 6px 4px 10px;background-color:#f3e6c8;border:1px solid #8b7a5a;border-radius:4px;box-shadow:inset 4px 0 0 var(--sc,#aaa)}
+.miniCard{font-size:13px;padding:2px 6px 4px 10px;background-color:#f3e6c8;border:1px solid #8b7a5a;border-radius:4px;box-shadow:inset 4px 0 0 var(--sc,#aaa)}
 .primary,#confirm,#begin,#nextPhase,#eventConfirm{background-color:var(--big);color:var(--parchLight);border-color:var(--greenDeep);width:100%}
 .primary:hover,#confirm:hover,#begin:hover,#nextPhase:hover,#eventConfirm:hover{background-color:var(--bigHover)}
-#actionHint{font-size:12px;line-height:1.4;color:var(--inkSoft);margin:6px 0 0}
-#message{font-size:12px;color:var(--accent);line-height:1.4;min-height:16px;overflow-wrap:anywhere}
+#actionHint{font-size:13.5px;line-height:1.4;color:var(--inkSoft);margin:6px 0 0}
+#message{font-size:13.5px;color:var(--accent);line-height:1.4;min-height:16px;overflow-wrap:anywhere}
 .error{color:var(--warn)!important}
-#resources{margin-top:auto;padding-top:7px;border-top:1px solid var(--tanBorder);font-size:12px;line-height:1.6}
+#resources{margin-top:auto;padding-top:7px;border-top:1px solid var(--tanBorder);font-size:13.5px;line-height:1.6}
 .resourceGrid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
-#cubeSupply,#researchStatus,#flags{font-size:11px;color:var(--inkSoft);margin-top:2px}
+#cubeSupply,#researchStatus,#flags{font-size:13px;color:var(--inkSoft);margin-top:2px}
 #footer{font-size:10px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9e3da}
-#setupPanel label{margin-bottom:6px}#setupPanel p{font-size:12px;color:var(--inkSoft)}
+#setupPanel label{margin-bottom:6px}#setupPanel p{font-size:14px;color:var(--inkSoft)}
 dialog{border:1px solid var(--tanBorder);border-radius:10px;background-color:var(--parch);color:var(--ink);width:min(640px,94vw);max-height:88dvh;overflow:auto;padding:16px}
 dialog::backdrop{background:#1d2a2499}
 dialog h2{font-size:18px;margin:0 40px 12px 0}dialog h3{font-size:14px;margin:14px 0 6px}
@@ -153,7 +153,7 @@ header .sndBtn.off .cross{display:inline}
 @keyframes turnPulse{0%{box-shadow:0 0 0 0 rgba(217,164,0,.9)}60%{box-shadow:0 0 0 10px rgba(217,164,0,0)}100%{box-shadow:0 0 0 0 rgba(217,164,0,0)}}
 .hand.active{border-color:#1f5a3a;box-shadow:none}
 .alert.chain{animation:chainShake .5s ease-in-out 2}
-.chainTag{display:inline-block;background:#9c1f14;color:#f6e8cd;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;padding:3px 11px;border-radius:4px;margin-bottom:8px}
+.chainTag{display:inline-block;background:#9c1f14;color:#f6e8cd;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12.5px;padding:3px 11px;border-radius:4px;margin-bottom:8px}
 .chainPath{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;margin:9px 0 2px;font-size:13.5px}.chainPath .step{padding:2px 8px;border:1px solid #9c7b40;border-radius:4px;background:#f9efd8;font-weight:600;color:#2e2418}.chainPath .step.done{opacity:.6}.chainPath .step.now{background:#9c1f14;color:#f6e8cd;border-color:#9c1f14;font-weight:700}.chainPath .arr{color:#9c1f14;font-weight:800}
 @keyframes chainShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){.alert.chain,#actionHeading.justActive,.hand.justActive{animation:none}}
@@ -211,7 +211,7 @@ header #onlineButton.live{background:var(--accent);color:var(--parchLight);borde
 #cardPreview{position:fixed;right:384px;top:50%;transform:translateY(-50%);z-index:60;pointer-events:none;filter:drop-shadow(0 8px 22px rgba(0,0,0,.55));text-align:center}
 #cardPreview.pinned{pointer-events:auto}
 #cardPreview .bigCard.art{width:min(calc(var(--aw,120px)*var(--cs,1.4)),64vh)}
-#cardPreview .prevText{max-width:180px;font-size:12px;margin-top:6px;padding:6px 10px;background-color:var(--parchLight);border-radius:6px;font-size:13px;color:var(--ink);text-align:left}
+#cardPreview .prevText{max-width:180px;margin-top:6px;padding:6px 10px;background-color:var(--parchLight);border-radius:6px;font-size:14px;color:var(--ink);text-align:left}
 .roleLink{cursor:help}
 .deckArt{pointer-events:none}
 
@@ -287,7 +287,7 @@ aside .choiceGroup .chip.city{border:1px solid var(--tanBorder);box-shadow:inset
 #turnBox #actionArea{border-top:none;padding-top:0}
 
 /* The title bar and the footer line live at the top and bottom of the side panel, so the board gets the full height. */
-aside #turnStatus{font-size:12.5px;color:#5c4a2a;flex:0 0 auto}
+aside #turnStatus{font-size:13.5px;color:#5c4a2a;flex:0 0 auto}
 aside #phaseLabel{display:none}
 /* Title, buttons, version and game info sit in the green strip under the board. */
 #playArea{grid-template-rows:auto auto;align-content:start;row-gap:6px}
@@ -381,7 +381,7 @@ aside #phaseLabel{display:none}
 #app.bm .peekList{margin-bottom:16px}
 
 #app.bm #hands .handCards{align-items:flex-start}
-#app.bm .overNote{font-size:11.5px;line-height:1.3;margin-top:4px;color:var(--warn,#8a3b12)}
+#app.bm .overNote{font-size:13px;line-height:1.3;margin-top:4px;color:var(--warn,#8a3b12)}
 
 #cubeCounts .cc{width:calc(46px*var(--bs,1));height:calc(44px*var(--bs,1))}#cubeCounts img{width:calc(38px*var(--bs,1));height:calc(38px*var(--bs,1))}
 #cubeCounts b{font-size:calc(14px*var(--bs,1));padding:0 calc(6px*var(--bs,1));border-radius:calc(11px*var(--bs,1));right:calc(-4px*var(--bs,1));bottom:calc(-3px*var(--bs,1))}
@@ -405,7 +405,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #ring button.iconBtn.chosen{background:#ffe9a8}
 #ring button.iconBtn .ico{width:32px;height:32px;object-fit:contain;pointer-events:none}
 #ring button.iconBtn .badge{position:absolute;right:-5px;bottom:-5px;width:20px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
-#ring button.iconBtn:hover::after{content:attr(data-tip);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;white-space:nowrap;background:#2b2b2b;color:#f6e8cd;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600;z-index:5;pointer-events:none}
+#ring button.iconBtn:hover::after{content:attr(data-tip);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;white-space:nowrap;background:#2b2b2b;color:#f6e8cd;padding:3px 9px;border-radius:6px;font-size:13px;font-weight:600;z-index:5;pointer-events:none}
 
 /* choice popups shrink to their content; short options sit side by side when they fit */
 #choiceDialog:not(.mapPick):not(.yesno){width:fit-content;min-width:min(300px,92vw);max-width:min(560px,94vw)}
@@ -419,7 +419,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 
 .onHelp{margin:8px 0;background-color:#fff6dc;border:1px solid var(--tanBorder);border-radius:8px;padding:6px 12px}.onHelp summary{cursor:pointer;font-weight:700}.onHelp h3{margin:10px 0 4px}.onHelp ol,.onHelp ul{margin:4px 0 4px 18px;padding:0;font-size:13px;line-height:1.5}.onHelp p{margin:4px 0}
 
-.logL .rewindBtn{float:right;font-size:11.5px;padding:0 7px 3px;line-height:1.2;margin:-1px 0 0 8px;font-weight:600}
+.logL .rewindBtn{float:right;font-size:13px;padding:0 7px 3px;line-height:1.2;margin:-1px 0 0 8px;font-weight:600}
 .statsBox button+button{margin-left:6px}
 
 .alert.cure{position:relative;overflow:hidden;min-width:540px;padding:18px 26px 20px;border:7px solid transparent;border-radius:16px;background-image:var(--parchTex),radial-gradient(circle at 50% 42%,#fffbe8 0%,#f6e8cd 55%,color-mix(in srgb,var(--dc) 22%,#f6e8cd) 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-size:240px 240px,auto,auto,auto;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.32),0 0 0 1.5px #452d08,0 0 46px 8px #ffd54acc,0 14px 40px #000a;animation:cureIn .6s cubic-bezier(.2,1.5,.4,1) both}
@@ -444,7 +444,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .alert.overrun h3,.alert.patient h3{font-size:24px}.alert.overrun img.tok,.alert.patient img.tok{width:38px;height:38px}
 
 #cardPreview .prevPlay{margin-top:8px;font-size:16.5px;padding:6px 18px 9px;line-height:1.2}
-#cardPreview .prevHint{margin-top:6px;font-size:12px;color:#fffc;text-shadow:0 1px 3px #000}
+#cardPreview .prevHint{margin-top:6px;font-size:13.5px;color:#fffc;text-shadow:0 1px 3px #000}
 
 #cubeCounts img{filter:brightness(1.16) saturate(1) contrast(1.02) drop-shadow(0 1px 2px #000a)}
 #cubeSupply img{filter:brightness(1.16) saturate(1) contrast(1.02)}
@@ -460,7 +460,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #choiceCard .bigCard.art{width:min(calc(var(--aw,160px)*var(--cs,1.4)),36vh)}
 #choiceDialog.withCard #choiceOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-#pawnPanel{z-index:26;background-color:#f6ecd4;border:3px solid #555;border-radius:12px;padding:9px 10px;box-shadow:0 4px 16px #000a;box-sizing:border-box}#pawnPanel[hidden]{display:none}#pawnNote{font-size:13px;font-weight:600;line-height:1.35;color:#8a3b12;margin-bottom:6px}#pawnPanel #actionForm{margin-top:0;gap:6px}#pawnPanel #actionHint{display:block;font-size:12px;margin:6px 0 0}#app.bm:not(.inMode) #pawnPanel #actionHint{display:none}#pawnPanel #confirm{margin-top:6px}#pawnPanel .cancelMode{margin-top:6px;width:100%}#app.bm .overNote{display:none}
+#pawnPanel{z-index:26;background-color:#f6ecd4;border:3px solid #555;border-radius:12px;padding:9px 10px;box-shadow:0 4px 16px #000a;box-sizing:border-box}#pawnPanel[hidden]{display:none}#pawnNote{font-size:13.5px;font-weight:600;line-height:1.35;color:#8a3b12;margin-bottom:6px}#pawnPanel #actionForm{margin-top:0;gap:6px}#pawnPanel #actionHint{display:block;font-size:13px;margin:6px 0 0}#app.bm:not(.inMode) #pawnPanel #actionHint{display:none}#pawnPanel #confirm{margin-top:6px}#pawnPanel .cancelMode{margin-top:6px;width:100%}#app.bm .overNote{display:none}
 #pawnNote{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 0 6px}
 #pawnPanel.noteOnly{border:7px solid transparent!important;border-radius:16px;padding:12px 18px;background-image:var(--parchTex),radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-size:240px 240px,auto,auto,auto;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36),0 0 0 1.5px #452d08,0 10px 26px rgba(0,0,0,.55);cursor:default!important}
 #pawnPanel.noteOnly:active{cursor:default!important}
@@ -486,7 +486,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 @keyframes handSlide{0%{transform:translateX(-260px);opacity:0}100%{transform:none;opacity:1}}.handCards .card.slideIn{animation:handSlide .9s cubic-bezier(.2,.8,.25,1) both}@media (prefers-reduced-motion:reduce){.handCards .card.slideIn{animation:none}}
 .fxInf .bigCard.art.landscape{width:calc(var(--aw,120px)*1.46*var(--cs,1.4)*.8)}.fxInf .bigCard.landscape:not(.art){width:176px;height:120px}
 #choiceDialog.pawnAlert.withCardAlert #choiceCard{display:flex;justify-content:center;margin:0 0 8px}#choiceDialog.pawnAlert.withCardAlert #choiceCard[hidden]{display:none}#choiceDialog.pawnAlert.withCardAlert #choiceCard .bigCard.art{width:min(210px,70%)}#choiceDialog.pawnAlert.withCardAlert{width:min(280px,90vw)}
-#choiceDialog.pawnAlert.withCardAlert{width:176px;padding:6px 7px}#choiceDialog.pawnAlert.withCardAlert #choiceTitle{font-size:12px;margin:0 0 4px}#choiceDialog.pawnAlert.withCardAlert #choiceCard{margin:0 0 4px}#choiceDialog.pawnAlert.withCardAlert #choiceCard .bigCard.art{width:min(160px,100%)}#choiceDialog.pawnAlert.withCardAlert .mapHint{font-size:11.5px;margin:0 0 5px}#choiceDialog.pawnAlert.withCardAlert .dialogButtons button{padding:2px 8px 5px;font-size:14.5px;line-height:1.2}
+#choiceDialog.pawnAlert.withCardAlert{width:176px;padding:6px 7px}#choiceDialog.pawnAlert.withCardAlert #choiceTitle{font-size:13.5px;margin:0 0 4px}#choiceDialog.pawnAlert.withCardAlert #choiceCard{margin:0 0 4px}#choiceDialog.pawnAlert.withCardAlert #choiceCard .bigCard.art{width:min(160px,100%)}#choiceDialog.pawnAlert.withCardAlert .mapHint{font-size:13px;margin:0 0 5px}#choiceDialog.pawnAlert.withCardAlert .dialogButtons button{padding:2px 8px 5px;font-size:14.5px;line-height:1.2}
 #pawnPanel.compact{display:flex;gap:8px;align-items:center;background:none;border:none;box-shadow:none;padding:0;width:auto;white-space:nowrap}#pawnPanel.compact #pawnNote{display:none!important}#pawnPanel.compact #actionHint{display:none}
 #pawnPanel.compact #actionForm{display:flex;margin:0;gap:0}#pawnPanel.compact .cancelMode,#pawnPanel.compact #confirm{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:32px;height:auto;margin:0;padding:2px 14px 6px;font-size:14px;line-height:1.15;border-radius:999px;border:2px solid var(--pc,#555);box-shadow:0 2px 8px #0008}#pawnPanel.compact #confirm{background-color:#2f5d46;color:#f6e8cd}#pawnPanel.compact .cancelMode{background-color:#f6e8cd;color:#222}
 #choiceDialog.pawnAlert.btnAlert.withCardAlert{width:232px;padding:8px}#choiceDialog.pawnAlert.btnAlert.withCardAlert #choiceCard .bigCard.art{width:min(200px,100%)}#choiceDialog.pawnAlert.btnAlert.withCardAlert #choiceTitle{font-size:13px}
@@ -496,7 +496,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #eventDialog.sideDialog{max-height:60vh;overflow:visible;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.4)}#eventDialog.sideDialog #eventForm{max-height:calc(60vh - 90px);overflow:auto}
 #choiceDialog,#pawnPanel,#eventDialog,#discardDialog{cursor:grab}#choiceDialog:active,#pawnPanel:active,#eventDialog:active,#discardDialog:active{cursor:grabbing}#choiceDialog button,#pawnPanel button,#eventDialog button,#eventDialog select,#eventDialog input{cursor:pointer}
 .cubeRow{display:flex;gap:8px;flex-wrap:wrap}.cubeBtn{position:relative;width:46px;height:46px;padding:4px;border-radius:10px;background:#fff8;border:2px solid #777}.cubeBtn img{width:100%;height:100%;object-fit:contain;pointer-events:none}.cubeBtn b{position:absolute;right:-4px;bottom:-4px;background:#f6ecd4;border:1px solid #555;border-radius:9px;font-size:11px;padding:0 4px}
-.cubeChips{display:flex;flex-wrap:wrap;gap:5px}.cubeChips .chip{display:inline-flex;align-items:center;gap:3px;background:#fff8;border:1px solid #777;border-radius:12px;padding:1px 7px 2px 3px;font-size:12px}.cubeChips .chip img{width:18px;height:18px}
+.cubeChips{display:flex;flex-wrap:wrap;gap:5px}.cubeChips .chip{display:inline-flex;align-items:center;gap:3px;background:#fff8;border:1px solid #777;border-radius:12px;padding:1px 7px 2px 3px;font-size:13.5px}.cubeChips .chip img{width:18px;height:18px}
 #choiceOptions .cubeBtn{flex:0 0 auto!important;width:52px;height:52px}
 
 /* setup panel: numbered steps, large text, one button style */
@@ -542,10 +542,10 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #discardDialog{width:min(420px,92vw);user-select:none}#discardDialog h2,#discardDialog .discardSub{touch-action:none}#discardContent .discardSub{margin:0 0 8px;font-size:13.5px;color:#5a4b30}
 .discardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;cursor:default}
 .discardRow{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:6px;background-color:#fffaf0;border:1px solid #d8c69e}
-.discardRow .dNum{min-width:24px;font-size:12.5px;font-weight:700;color:#7a6946;text-align:right}
+.discardRow .dNum{min-width:24px;font-size:13.5px;font-weight:700;color:#7a6946;text-align:right}
 .discardRow .dDot{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.28)}
 .discardRow .dName{font-weight:600;color:#2b2418;flex:1}
-.discardRow .dMeta{font-size:13px;color:#6a5a3c;white-space:nowrap}
+.discardRow .dMeta{font-size:14px;color:#6a5a3c;white-space:nowrap}
 
 /* cards that can't be used for the current action slide out of the way */
 #app.bm button.card.thumb.gone{height:calc(var(--aw,168px)*1.43);margin-top:calc(var(--aw,168px)*-1.07);margin-bottom:calc(var(--aw,168px)*-.36);visibility:hidden;pointer-events:none;box-shadow:none}
@@ -558,7 +558,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 @keyframes comeBack{from{margin-bottom:calc(var(--aw,168px)*-.36)}}
 @media(prefers-reduced-motion:reduce){#app.bm button.card.thumb.goneNew,#app.bm button.card.thumb.comeBack{animation:none}}
 #cardPreview.land .bigCard.art{width:min(calc(var(--aw,120px)*var(--cs,1.4)*1.5),30vw)}
-#app.bm .handCards[data-gone]::after{content:attr(data-gone) ' other card(s)\A not usable here';white-space:pre;display:block;margin-top:6px;font-size:12px;color:#6a5a3c;text-align:center}
+#app.bm .handCards[data-gone]::after{content:attr(data-gone) ' other card(s)\A not usable here';white-space:pre;display:block;margin-top:6px;font-size:13px;color:#6a5a3c;text-align:center}
 
 .pawnHop{animation:pawnHop .95s ease-out both}
 @keyframes pawnHop{0%,100%{transform:translateY(0)}18%{transform:translateY(-34px)}36%{transform:translateY(0)}54%{transform:translateY(-20px)}72%{transform:translateY(0)}86%{transform:translateY(-7px)}}
@@ -574,16 +574,16 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #remoteNote{top:50%;left:50%;transform:translate(-50%,-50%)}
 
 
-.roleText{font-size:12.5px;line-height:1.35;color:#4a3d24;background-color:#f3e6c8;border-left:3px solid #b79b5a;border-radius:4px;padding:5px 8px;margin:-2px 0 9px}
+.roleText{font-size:14.5px;line-height:1.45;color:#4a3d24;background-color:#f3e6c8;border-left:3px solid #b79b5a;border-radius:4px;padding:6px 9px;margin:-2px 0 9px}
 .onSeat .roleText{margin:4px 0 2px}
-.leaveOut{margin:6px 0;font-size:13px}.leaveOut summary{cursor:pointer;color:#4a3d24}
+.leaveOut{margin:6px 0;font-size:14.5px}.leaveOut summary{cursor:pointer;color:#4a3d24}
 .modeTabs{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 12px;padding:8px 10px;background:#f3e6c8;border-radius:6px}
 .modeTabs label{display:flex;flex-direction:row;align-items:center;gap:8px;width:auto;margin:0;font-weight:600}.modeTabs input{width:auto;margin:0}
 .modeTabs label{white-space:nowrap;flex:none}.modeTabs{align-items:center}
 .challengeBox h4{font-size:15px;margin-bottom:6px}.challengeBox .chSub{font-size:14px;margin:8px 0 4px}
-.challengeBox label,.challengeBox .check{font-size:13.5px;font-weight:400}.challengeBox .chRandom{font-size:13px}
+.challengeBox label,.challengeBox .check{font-size:14px;font-weight:400}.challengeBox .chRandom{font-size:14px}
 .challengeBox .chList{display:flex;flex-direction:column;gap:8px}.challengeBox .chItem label{font-weight:600}
-.challengeBox .chDesc{font-size:12.5px;line-height:1.35;color:#4a3d24;margin:2px 0 0 24px}
+.challengeBox .chDesc{font-size:14px;line-height:1.4;color:#4a3d24;margin:2px 0 0 24px}
 .challengeBox .chItem label.check{font-size:14px;font-weight:600;margin:0;padding:0}.challengeBox .chItem{margin:0}.challengeBox .chList{gap:6px}
 .challengeBox .chItem input{width:auto;margin:0}
 .challengeBox h4{font-size:17px!important}.challengeBox .chSub{font-size:15px!important}.challengeBox .chItem label.check{font-size:14px!important}
@@ -598,7 +598,7 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .phaseStatus{--c:#2f8a3f;margin:2px 0 6px 0;background-color:#f3e6c8;border-radius:6px;padding:5px 10px;border-left:6px solid var(--c);box-shadow:0 0 0 1px #0001}
 .phaseStatus.g{--c:#2f8a3f}.phaseStatus.b{--c:#2b5fa8}.phaseStatus.r{--c:#b3342b}.phaseStatus.p{--c:#6a3d8f}.phaseStatus.e{--c:#d98a00}
 .phaseStatus .t{font-weight:700;font-size:14px;line-height:18px;color:#3a2f1c}
-.phaseStatus .s{display:flex;align-items:center;font-size:12.5px;color:#7a6a49;margin-top:2px}
+.phaseStatus .s{display:flex;align-items:center;font-size:13.5px;color:#7a6a49;margin-top:2px}
 .phaseStatus .pips{display:inline-flex;gap:3px;margin-right:7px}.phaseStatus .pips i{width:15px;height:7px;border-radius:4px;background:var(--c)}.phaseStatus .pips i.off{background:#0002}
 
 /* the deck the current player should draw from next */
@@ -620,15 +620,15 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .wsec.done .wn{background:#3f6a4a;font-size:0}.wsec.done .wn::before{content:"✓";font-size:14px}
 .wtt{flex:1;min-width:0;display:flex;flex-direction:column}
 .wt{font-weight:700;font-size:16px;color:#2f2a1e}
-.wsum{font-size:13.5px;color:#6f6448;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.wsum{font-size:14.5px;color:#6f6448;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .wsum:empty{display:none}
-.wchg{background:none!important;border:0!important;color:#3f6a4a!important;text-decoration:underline;font-size:13px!important;padding:2px 4px!important;width:auto!important;box-shadow:none!important;cursor:pointer;flex:none}
+.wchg{background:none!important;border:0!important;color:#3f6a4a!important;text-decoration:underline;font-size:14px!important;padding:2px 4px!important;width:auto!important;box-shadow:none!important;cursor:pointer;flex:none}
 .wb{margin-top:10px}
 .wb>.wpart>label,.wb .seatRow{margin-top:4px}
 .wpaths{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:560px){.wpaths{grid-template-columns:1fr}}
 .wpath{text-align:left!important;display:block;width:100%;padding:7px 11px 10px!important;font-weight:700;font-size:16px;line-height:1.25;border-radius:9px!important;background-color:#efe1be!important;border:1px solid #c9b27f!important;color:#2f2a1e!important}
-.wpath small{display:block;font-weight:400;font-size:12.5px;color:#6f6448;margin-top:3px}
+.wpath small{display:block;font-weight:400;font-size:14px;color:#6f6448;margin-top:3px}
 .wpath:hover{background-color:#e7d5a8!important}
 .wpath.on{background-color:#fffdf6!important;border:1px solid #c9b27f!important;color:#2f2a1e!important;box-shadow:none}.wpath.on:hover{background-color:#fffdf6!important}.wpath.on small{color:#5c6f62}
 .wnext{display:block;width:100%!important;margin-top:12px}
@@ -637,17 +637,17 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 .wstart>button.primary:disabled{opacity:.45;cursor:default}
 .wHelp{margin-top:12px;font-size:14px}.wHelp>summary{cursor:pointer;color:#6f6448}
 /* role names in a summary: click to read the ability */
-.roleTag{display:inline-flex;align-items:center;gap:4px;background:none!important;border:0!important;border-bottom:1px dotted #6f6448!important;border-radius:0!important;padding:0 1px!important;font:inherit;font-size:13.5px!important;color:#4a4130!important;width:auto!important;box-shadow:none!important;cursor:help}
-.rolePop{background:#2f2a1e;color:#f7eedb;font-size:12.5px;line-height:1.4;border-radius:8px;padding:8px 10px;margin:8px 0 0 36px}
+.roleTag{display:inline-flex;align-items:center;gap:4px;background:none!important;border:0!important;border-bottom:1px dotted #6f6448!important;border-radius:0!important;padding:0 1px!important;font:inherit;font-size:14.5px!important;color:#4a4130!important;width:auto!important;box-shadow:none!important;cursor:help}
+.rolePop{background:#2f2a1e;color:#f7eedb;font-size:14px;line-height:1.45;border-radius:8px;padding:8px 10px;margin:8px 0 0 36px}
 /* one box per player: pawn, role name, ability; the full role list opens on "Change" */
 .roleBox{background-color:#fffaf0;border:1px solid #d8c9a3;border-radius:9px;padding:8px 10px;margin:0 0 8px}
 .roleTop{display:flex;align-items:center;gap:6px}
-.roleTop b{font-size:15px}
-.roleWho{font-size:12px;color:#6f6448;min-width:58px}
-.roleChange{margin-left:auto;width:auto!important;font-size:12.5px!important;padding:2px 9px 5px!important;line-height:1.2}
+.roleTop b{font-size:15.5px}
+.roleWho{font-size:13.5px;color:#6f6448;min-width:62px}
+.roleChange{margin-left:auto;width:auto!important;font-size:13.5px!important;padding:2px 9px 5px!important;line-height:1.2}
 .roleBox .field{display:none}.roleBox.picking .field{display:block;margin-top:8px}
 .roleBox .field .label{display:none}
-.roleBox .roleText{font-size:12.5px;line-height:1.4;color:#4a4130;margin-top:4px}
+.roleBox .roleText{font-size:14.5px;line-height:1.45;color:#4a4130;margin-top:6px}
 
 /* Civil Engineer choosing a connection: the candidate tracks glow and pulse */
 .ceEdge .edgeGlow{opacity:1;animation:cePulse 1.3s ease-in-out infinite}
@@ -660,11 +660,11 @@ button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCaption{text-wrap
 #onSeats .onSeat.roleBox{display:block;border-bottom:1px solid #d8c9a3;padding:8px 10px}
 #onSeats .seatRoles{margin-top:8px}
 #onSeats .onBy{margin-top:8px;border-top:1px dashed #d8c9a3;padding-top:6px}
-.onByLabel{font-size:12px;color:#6f6448;width:100%}
+.onByLabel{font-size:13.5px;color:#6f6448;width:100%}
 #onSeatCount .choiceGroup,#onSettings .choiceGroup{margin-top:4px}
 
 /* Smaller screens (an iPad): tighter dialogs so the New game wizard and Settings fit. */
-@media (max-width:1250px),(max-height:850px){:where(html:not(.uiScale)) dialog{padding:11px 13px;width:min(600px,94vw)}:where(html:not(.uiScale)) dialog h2{font-size:16px;margin-bottom:8px}:where(html:not(.uiScale)) #menu,:where(html:not(.uiScale)) #logDialog,:where(html:not(.uiScale)) #onlineDialog{font-size:13.5px}:where(html:not(.uiScale)) #menu p,:where(html:not(.uiScale)) #logDialog p,:where(html:not(.uiScale)) #onlineDialog p{font-size:13px;line-height:1.4;margin:6px 0}:where(html:not(.uiScale)) #menu h3,:where(html:not(.uiScale)) #logDialog h3,:where(html:not(.uiScale)) #onlineDialog h3{font-size:14px;margin:10px 0 4px}:where(html:not(.uiScale)) #menu button,:where(html:not(.uiScale)) #logDialog button,:where(html:not(.uiScale)) #onlineDialog button,:where(html:not(.uiScale)) #menu input,:where(html:not(.uiScale)) #onlineDialog input,:where(html:not(.uiScale)) #menu select,:where(html:not(.uiScale)) #menu label,:where(html:not(.uiScale)) #onlineDialog label{font-size:13px}:where(html:not(.uiScale)) #logContent{font-size:13px}:where(html:not(.uiScale)) dialog button{padding:2px 8px 5px}:where(html:not(.uiScale)) dialog .choiceGroup .chip{font-size:13.5px;padding:1px 7px 4px}:where(html:not(.uiScale)) .wsec{padding:6px 10px}:where(html:not(.uiScale)) .wh{gap:8px}:where(html:not(.uiScale)) .wn{width:22px;height:22px;font-size:12px}:where(html:not(.uiScale)) .wt{font-size:14px}:where(html:not(.uiScale)) .wsum{font-size:12.5px}:where(html:not(.uiScale)) .wb{margin-top:7px}:where(html:not(.uiScale)) .wpaths{gap:6px}:where(html:not(.uiScale)) .wpath{padding:6px 10px 9px!important;font-size:14.5px}:where(html:not(.uiScale)) .wpath small{font-size:11.5px;margin-top:2px}:where(html:not(.uiScale)) .wnext{margin-top:8px}:where(html:not(.uiScale)) .wstart>button.primary{font-size:15.5px;padding:6px 10px 9px}
+@media (max-width:1250px),(max-height:850px){:where(html:not(.uiScale)) dialog{padding:11px 13px;width:min(600px,94vw)}:where(html:not(.uiScale)) dialog h2{font-size:16px;margin-bottom:8px}:where(html:not(.uiScale)) #menu,:where(html:not(.uiScale)) #logDialog,:where(html:not(.uiScale)) #onlineDialog{font-size:14.5px}:where(html:not(.uiScale)) #menu p,:where(html:not(.uiScale)) #logDialog p,:where(html:not(.uiScale)) #onlineDialog p{font-size:14px;line-height:1.4;margin:6px 0}:where(html:not(.uiScale)) #menu h3,:where(html:not(.uiScale)) #logDialog h3,:where(html:not(.uiScale)) #onlineDialog h3{font-size:15px;margin:10px 0 4px}:where(html:not(.uiScale)) #menu button,:where(html:not(.uiScale)) #logDialog button,:where(html:not(.uiScale)) #onlineDialog button,:where(html:not(.uiScale)) #menu input,:where(html:not(.uiScale)) #onlineDialog input,:where(html:not(.uiScale)) #menu select,:where(html:not(.uiScale)) #menu label,:where(html:not(.uiScale)) #onlineDialog label{font-size:14px}:where(html:not(.uiScale)) #logContent{font-size:14px}:where(html:not(.uiScale)) dialog button{padding:2px 8px 5px}:where(html:not(.uiScale)) dialog .choiceGroup .chip{font-size:14px;padding:1px 7px 4px}:where(html:not(.uiScale)) .wsec{padding:6px 10px}:where(html:not(.uiScale)) .wh{gap:8px}:where(html:not(.uiScale)) .wn{width:22px;height:22px;font-size:12.5px}:where(html:not(.uiScale)) .wt{font-size:15px}:where(html:not(.uiScale)) .wsum{font-size:13.5px}:where(html:not(.uiScale)) .wb{margin-top:7px}:where(html:not(.uiScale)) .wpaths{gap:6px}:where(html:not(.uiScale)) .wpath{padding:6px 10px 9px!important;font-size:15px}:where(html:not(.uiScale)) .wpath small{font-size:13px;margin-top:2px}:where(html:not(.uiScale)) .wnext{margin-top:8px}:where(html:not(.uiScale)) .wstart>button.primary{font-size:15.5px;padding:6px 10px 9px}
 }
 
 /* Scaled interface (html.uiScale): the side panel and pop-ups are laid out at Mac size and scaled as a whole. */
@@ -705,7 +705,7 @@ html.uiScale #ring button{scale:var(--ui)}html.uiScale #app.bm #rightStrip{posit
 @media (prefers-reduced-motion:reduce){.alert.win,.alert.win h3{animation:none!important}.alert.win h3{background-position:50% 0}}
 .alert.win.still,.alert.win.still h3{animation:none!important}.alert.win.still h3{background-position:50% 0}
 
-#choiceNote{font-size:12px;line-height:1.35;color:#5d4a26;margin:10px 2px 0;text-align:center;text-wrap:balance}
+#choiceNote{font-size:13.5px;line-height:1.35;color:#5d4a26;margin:10px 2px 0;text-align:center;text-wrap:balance}
 #choiceNote[hidden]{display:none}
 
 #eventError{margin:6px 0 0;padding:6px 8px;border-left:4px solid #b3261e;background:#f9dedc;color:#601410;font-size:13px;line-height:1.35;border-radius:4px}
