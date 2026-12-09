@@ -1,4 +1,5 @@
 ## Latest
+- Fixed iPad Safari's "AudioSession category is not compatible with audio capture" error by switching the audio session to play-and-record while video chat is active.
 - Added a **Self Off / Self On** toggle button so self-view is off by default (keeping the other player full-width) and appears as a small corner thumbnail over their frame when turned on.
 - Removed the self-view webcam tile and made a single remote player's video frame span the full width of the right panel (automatically switching to 2 columns if more players join video).
 - Added built-in multiplayer webcam and voice chat (powered by Cloudflare Realtime SFU) in a dedicated strip at the top of the right panel with Join/Leave, Mic, and Camera controls.

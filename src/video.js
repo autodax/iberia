@@ -44,6 +44,7 @@ const Video=(()=>{
     sessionId='';localTracks={audio:'',video:''};remoteSubs.clear();midMap.clear();
     joined=false;joining=false;hasCam=false;needGesture=false;
     if(!keepErr)errMsg='';
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     if(typeof Net!=='undefined'&&Net.active)Net.setVideo(null);
     render();
   }
@@ -109,6 +110,7 @@ const Video=(()=>{
       errMsg='This browser does not support camera or microphone chat.';render();return;
     }
     joining=true;errMsg='';micOn=true;camOn=true;const myGen=++gen;render();
+    try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
     try{
       try{
         localStream=await navigator.mediaDevices.getUserMedia({
@@ -306,5 +308,5 @@ const Video=(()=>{
     }
   });
   window.addEventListener('pagehide',()=>{if(joined)teardown(false)});
-  return {join,leave:()=>teardown(false),onLobby,render};
+  return {join,leave:()=>teardown(false),onLobby,render,active:()=>joined||joining};
 })();
