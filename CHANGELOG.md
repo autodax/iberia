@@ -1,4 +1,5 @@
 ## Latest
+- Replaced the video control buttons with a subtle single-row slim pill icon bar below the video frame (Mic, Camera, Self-view, Leave) using muted Iberia green, cream, and terracotta states.
 - Added a 20-minute inactivity timeout to video chat so an unattended browser tab automatically disconnects and never wastes Cloudflare bandwidth.
 - Fixed iPad Safari's "AudioSession category is not compatible with audio capture" error by switching the audio session to play-and-record while video chat is active.
 - Added a **Self Off / Self On** toggle button so self-view is off by default (keeping the other player full-width) and appears as a small corner thumbnail over their frame when turned on.

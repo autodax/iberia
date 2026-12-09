@@ -237,6 +237,19 @@ const Video=(()=>{
     document.querySelectorAll('#videoGrid video').forEach(v=>{if(!v.muted)v.play().catch(()=>{})});
     render();
   }
+  const ICO={
+    micOn:'<svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+    micOff:'<svg viewBox="0 0 24 24"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+    camOn:'<svg viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.934a.5.5 0 0 0-.777-.416L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+    camOff:'<svg viewBox="0 0 24 24"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
+    selfOn:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="13" y="10" width="6" height="5" rx="1" fill="currentColor" stroke="none"/></svg>',
+    selfOff:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
+    leave:'<svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="22" y1="2" x2="2" y2="22"/></svg>'
+  };
+  function icoBtn(cls,svg,tip,fn,parent){
+    const b=el('button',{type:'button',className:cls,title:tip,'aria-label':tip,innerHTML:svg},parent);
+    b.onclick=fn;return b;
+  }
   function personSeatColor(pid){
     if(typeof Net==='undefined'||!Net.lobby||!state||!state.players)return '#4c6b5c';
     const idx=Net.lobby.seats.indexOf(pid);
@@ -252,28 +265,27 @@ const Video=(()=>{
     const bar=$('videoBar'),grid=$('videoGrid'),msg=$('videoMsg');
     if(!bar||!grid||!msg)return;
     bar.replaceChildren();
+    bar.classList.toggle('pill',joined);
     const others=((Net.lobby&&Net.lobby.people)||[]).filter(p=>p.id!==Net.myId&&p.connected&&p.video);
     if(!joined){
       const b=el('button',{type:'button',className:'vidJoin',textContent:joining?'Connecting…':'Join Video',disabled:joining},bar);
       b.onclick=join;
       if(others.length)el('span',{className:'vidHint',textContent:others.length+' in video'},bar);
     }else{
-      const m=el('button',{type:'button',className:'vidBtn'+(micOn?' on':' off'),textContent:micOn?'Mic On':'Muted'},bar);
-      m.onclick=toggleMic;
+      icoBtn('vidIco '+(micOn?'on':'off'),micOn?ICO.micOn:ICO.micOff,micOn?'Mute microphone':'Unmute microphone',toggleMic,bar);
       if(hasCam){
-        const c=el('button',{type:'button',className:'vidBtn'+(camOn?' on':' off'),textContent:camOn?'Cam On':'Cam Off'},bar);
-        c.onclick=toggleCam;
-        const sv=el('button',{type:'button',className:'vidBtn'+(showSelf?' on':' off'),textContent:showSelf?'Self On':'Self Off'},bar);
-        sv.onclick=toggleSelf;
+        icoBtn('vidIco '+(camOn?'on':'off'),camOn?ICO.camOn:ICO.camOff,camOn?'Turn camera off':'Turn camera on',toggleCam,bar);
+        icoBtn('vidIco '+(showSelf?'on':'off'),showSelf?ICO.selfOn:ICO.selfOff,showSelf?'Hide self-view':'Show self-view',toggleSelf,bar);
       }
-      if(needGesture){
-        const u=el('button',{type:'button',className:'vidBtn warn',textContent:'Tap for sound'},bar);
-        u.onclick=resumeAudio;
-      }
-      const l=el('button',{type:'button',className:'vidBtn leave',textContent:'Leave'},bar);
-      l.onclick=()=>teardown(false);
+      icoBtn('vidIco leave',ICO.leave,'Leave video',()=>teardown(false),bar);
     }
-    msg.hidden=!errMsg;msg.textContent=errMsg;
+    msg.hidden=!errMsg&&!needGesture&&!(joined&&!others.length);
+    if(errMsg)msg.textContent=errMsg;
+    else if(needGesture){
+      msg.replaceChildren();
+      const u=el('button',{type:'button',className:'vidBtn warn',textContent:'Tap for sound'},msg);
+      u.onclick=resumeAudio;
+    }else if(joined&&!others.length)msg.textContent='Waiting for other player…';
     // Show remote players (full width for 1 remote player); optional self-view sits as PiP over 1 remote tile
     const people=(Net.lobby&&Net.lobby.people)||[];
     const remotes=[];
@@ -288,7 +300,7 @@ const Video=(()=>{
       const me=people.find(p=>p.id===Net.myId)||{id:Net.myId,name:Net.name||'You'};
       tiles.push({pid:me.id,name:'You',self:true,pip:pipSelf,stream:localStream,micOn,camOn:hasCam&&camOn});
     }
-    if(joined&&!remotes.length)el('span',{className:'vidHint',textContent:'Waiting for other player…'},bar);
+    if(joined&&!remotes.length){}
     grid.classList.toggle('one',remotes.length===1||(remotes.length===0&&tiles.length===1));
     grid.hidden=!tiles.length;
     if(!tiles.length){grid.replaceChildren();return}

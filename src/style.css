@@ -731,13 +731,18 @@ aside #undo svg{width:17px;height:17px}
 #stripResizer:hover::after,#stripResizer.drag::after{background:rgba(31,90,58,.75);height:72px}
 #videoStrip{padding:6px 8px;background-color:var(--parchLight);border:2px solid var(--tanBorder);border-radius:6px;display:flex;flex-direction:column;gap:6px}
 #videoBar{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-#videoBar button{flex:1 1 auto;width:auto;font-size:13.5px;font-weight:600;padding:3px 9px 6px;line-height:1.2;border-radius:999px}
-#videoBar .vidJoin{background-color:#2f5d46;color:#f6e8cd;border-color:#1d4f33}
+#videoBar.pill{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background-color:#e6cf9f;padding:3px;border-radius:999px;border:1px solid var(--tanBorder)}
+#videoBar .vidJoin{flex:1 1 auto;width:auto;font-size:13.5px;font-weight:600;padding:3px 9px 6px;line-height:1.2;border-radius:999px;background-color:#2f5d46;color:#f6e8cd;border-color:#1d4f33}
 #videoBar .vidJoin:hover{background-color:#34503f}
-#videoBar .vidBtn.on{background-color:#2f5d46;color:#f6e8cd;border-color:#1d4f33}
-#videoBar .vidBtn.off{background-color:#e6cf9f;color:#2e4339}
-#videoBar .vidBtn.warn{background-color:#b3261e;color:#f6e8cd;border-color:#7e1d14}
-#videoBar .vidBtn.leave{background-color:#f3e6c8;color:#7e1d14;border-color:#b39463}
+#videoBar .vidIco{height:27px;padding:0;margin:0;border:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background-image:none}
+#videoBar .vidIco svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#videoBar .vidIco.on{background-color:#516b60;color:#f6e8cd}
+#videoBar .vidIco.on:hover{background-color:#445c52}
+#videoBar .vidIco.off{background-color:#f6e8cd;color:#8c4f38}
+#videoBar .vidIco.off:hover{background-color:#ecdcb9}
+#videoBar .vidIco.leave{background-color:#a65346;color:#f6e8cd}
+#videoBar .vidIco.leave:hover{background-color:#8e4135}
+#videoMsg .vidBtn.warn{width:100%;font-size:13px;font-weight:600;padding:3px 9px 5px;border-radius:999px;background-color:#b3261e;color:#f6e8cd;border-color:#7e1d14}
 .vidHint{font-size:12.5px;font-weight:600;color:#1f5a3a;white-space:nowrap}
 #videoGrid{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 #videoGrid.one{grid-template-columns:1fr}

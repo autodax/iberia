@@ -485,7 +485,7 @@ function setBoardMode(on){if(on===bmOn)return;bmOn=on;let app=$('app'),main=docu
   let endDrag=()=>{if(!drag)return;drag=null;rz.classList.remove('drag')};
   rz.addEventListener('pointerup',endDrag);rz.addEventListener('pointercancel',endDrag);
   rz.addEventListener('dblclick',()=>{saveStripW(0);fitLayout()});
-  let vs=el('section',{id:'videoStrip',hidden:true},R);el('div',{id:'videoBar'},vs);el('div',{id:'videoGrid',hidden:true},vs);el('p',{id:'videoMsg',hidden:true},vs);
+  let vs=el('section',{id:'videoStrip',hidden:true},R);el('div',{id:'videoGrid',hidden:true},vs);el('div',{id:'videoBar'},vs);el('p',{id:'videoMsg',hidden:true},vs);
  }
  app.classList.toggle('bm',on);$('ringToggle').onclick=toggleRing;
  let tb=$('topBtns'),bf=$('boardFrame');if(!tb){tb=el('div',{id:'topBtns'},bf);el('div',{id:'cubeCounts'},bf);el('div',{id:'tokTip',hidden:true},bf);el('div',{id:'verTag',innerHTML:'v'+UI_VERSION+'<br>built __BUILD__'},bf);svg('svg',{id:'ringLines'},ring)}
