@@ -46,11 +46,13 @@ async function handleSfu(req, env, url) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req) });
   if (!originAllowed(req)) return jsonResp(req, { error: 'Not allowed from this page' }, 403);
 
+  const appId = env.SFU_ID || env.REALTIME_SFU_APP_ID;
+  const token = env.SFU_TOKEN || env.REALTIME_SFU_BEARER_TOKEN;
   const path = url.pathname;
   if (path === '/sfu/status' && req.method === 'GET') {
-    return jsonResp(req, { ok: true, sfu: !!(env.REALTIME_SFU_APP_ID && env.REALTIME_SFU_BEARER_TOKEN) });
+    return jsonResp(req, { ok: true, sfu: !!(appId && token) });
   }
-  if (!env.REALTIME_SFU_APP_ID || !env.REALTIME_SFU_BEARER_TOKEN) {
+  if (!appId || !token) {
     return jsonResp(req, { error: 'Video chat is not configured on this relay yet.' }, 503);
   }
 
@@ -69,7 +71,7 @@ async function handleSfu(req, env, url) {
   }
   if (!target) return jsonResp(req, { error: 'Unknown video route' }, 404);
 
-  const headers = { Authorization: `Bearer ${env.REALTIME_SFU_BEARER_TOKEN}` };
+  const headers = { Authorization: `Bearer ${token}` };
   let body = undefined;
   if (req.method !== 'GET') {
     const raw = await req.text();
@@ -78,7 +80,7 @@ async function handleSfu(req, env, url) {
       body = raw;
     }
   }
-  const upstream = await fetch(`${SFU_BASE}/${env.REALTIME_SFU_APP_ID}${target}`, {
+  const upstream = await fetch(`${SFU_BASE}/${appId}${target}`, {
     method: req.method,
     headers,
     body,
