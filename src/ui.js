@@ -447,9 +447,12 @@ async function ask(q){return (await choose(q,['yes','no'],['Yes — agreed','No'
 const UISCALE=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('scale')}catch(e){}try{if(q==='1')localStorage.removeItem('iberiaScale');if(q==='0')localStorage.setItem('iberiaScale','0');return q==='0'?false:q==='1'?true:localStorage.getItem('iberiaScale')!=='0'}catch(e){return q!=='0'}})();   // on by default; ?scale=0 turns it off (remembered), ?scale=1 turns it back on
 if(UISCALE)document.documentElement.classList.add('uiScale');
 const REF_W=1710,REF_H=1040,REF_PANEL=210,REF_PANEL_MAX=270;let uiK=1;   // uiK: pop-up scale (1 when scaling is off)
+let customStripW=(()=>{try{let v=+localStorage.getItem('iberiaStripW');return v>=190&&v<=480?v:0}catch(e){return 0}})();
+function saveStripW(w){customStripW=w;try{if(w)localStorage.setItem('iberiaStripW',String(Math.round(w)));else localStorage.removeItem('iberiaStripW')}catch(e){}}
 function fitScaled(W,H,pad,gap){pad=2;gap=3;let A=BOARD_FIT[2]/BOARD_FIT[3],u=Math.max(.3,Math.min(H/REF_H,W/REF_W)),minP=REF_PANEL*u;
- let boardH=Math.max(200,H-2*pad),boardW=boardH*A;if(boardW>W-2*pad-gap-minP){boardW=Math.max(200,W-2*pad-gap-minP);boardH=boardW/A}
- let P=Math.floor(W-2*pad-gap-boardW),p=Math.min(P/REF_PANEL,u),iw=Math.min(P/p,REF_PANEL_MAX);P=Math.floor(iw*p);let ih=(H-2*pad)/p,aw=Math.max(84,Math.min(168,iw-46,(ih-330)/3.6));uiK=u;
+ let wantP=customStripW?Math.max(minP,Math.min(480,W-2*pad-gap-320,customStripW)):minP;
+ let boardH=Math.max(200,H-2*pad),boardW=boardH*A;if(boardW>W-2*pad-gap-wantP){boardW=Math.max(200,W-2*pad-gap-wantP);boardH=boardW/A}
+ let P=Math.floor(W-2*pad-gap-boardW),p=Math.min(P/REF_PANEL,u),maxIW=customStripW?Math.max(REF_PANEL_MAX,wantP/p):REF_PANEL_MAX,iw=Math.min(P/p,maxIW);P=Math.floor(iw*p);let ih=(H-2*pad)/p,aw=Math.max(84,Math.min(168,iw-46,(ih-330)/3.6));uiK=u;
  let v={'--boardW':boardW+'px','--boardH':boardH+'px','--stripW':P+'px','--appW':W+'px','--appH':H+'px','--aw':aw+'px','--pw':iw+'px','--ph':ih+'px','--ps':String(p),'--ui':String(u),'--bs':String(+(boardW/1478).toFixed(4))};
  for(let st of [$('app').style,document.documentElement.style])for(let [k,x] of Object.entries(v))st.setProperty(k,x);setBoardMode(true)}
 function fitLayout(){let W=document.documentElement.clientWidth,H=innerHeight,pad=6,gap=6,bar=34,minSide=W>=1600?370:W>=1200?322:290,maxSide=560;
@@ -457,8 +460,8 @@ function fitLayout(){let W=document.documentElement.clientWidth,H=innerHeight,pa
  // Wide windows (a Mac): the board fills the height and the hands live in strips on both sides.
  let free=W-2*pad-2*gap-boardW,wantBM=!LEGACY_SIDEBAR_LAYOUT;
  if(wantBM&&UISCALE){fitScaled(W,H,pad,gap);return}
- if(wantBM){let strip=214;if(state.phase!=='setup'){let bw=(H-2*pad)*BOARD_FIT[2]/BOARD_FIT[3];strip=Math.max(111,Math.min(214,Math.floor(W-2*pad-gap-bw)))}boardH=Math.max(200,H-2*pad);boardW=boardH*BOARD_FIT[2]/BOARD_FIT[3];if(boardW>W-2*pad-gap-strip){boardW=W-2*pad-gap-strip;boardH=boardW*BOARD_FIT[3]/BOARD_FIT[2]}
-  let stripW=Math.floor(Math.min(270,W-2*pad-gap-boardW)),aw=Math.max(84,Math.min(168,stripW-46,(H-330)/3.6)),st2=$('app').style;
+ if(wantBM){let strip=customStripW?Math.max(190,Math.min(480,W-2*pad-gap-320,customStripW)):214;if(!customStripW&&state.phase!=='setup'){let bw=(H-2*pad)*BOARD_FIT[2]/BOARD_FIT[3];strip=Math.max(111,Math.min(214,Math.floor(W-2*pad-gap-bw)))}boardH=Math.max(200,H-2*pad);boardW=boardH*BOARD_FIT[2]/BOARD_FIT[3];if(boardW>W-2*pad-gap-strip){boardW=W-2*pad-gap-strip;boardH=boardW*BOARD_FIT[3]/BOARD_FIT[2]}
+  let stripW=Math.floor(Math.min(customStripW?480:270,W-2*pad-gap-boardW)),aw=Math.max(84,Math.min(168,stripW-46,(H-330)/3.6)),st2=$('app').style;
   for(let [k,v] of Object.entries({'--boardW':boardW,'--boardH':boardH,'--stripW':stripW,'--appW':W,'--appH':H,'--aw':aw}))st2.setProperty(k,v+'px');document.documentElement.style.setProperty('--aw',aw+'px');st2.setProperty('--bs',String(+(boardW/1478).toFixed(4)));setBoardMode(true);return}
  setBoardMode(false);
  if(boardW>W-2*pad-gap-minSide){boardW=Math.max(300,W-2*pad-gap-minSide);boardH=boardW*BOARD_FIT[3]/BOARD_FIT[2]}
@@ -474,12 +477,22 @@ let bmOn=false,ringOpen=false,ringHide=false,ringHideKey='';   // ringHide: the 
 const ASIDE_IDS=['turnStatus','phaseLabel','turnBox','hands','message','setupPanel','cityList','resources'];
 function setBoardMode(on){if(on===bmOn)return;bmOn=on;let app=$('app'),main=document.querySelector('main'),aside=document.querySelector('aside'),ring=$('ring');
  if(!ring){ring=el('div',{id:'ring'},$('boardFrame'))}
- let R=$('rightStrip');if(!R){R=el('div',{id:'rightStrip'});main.appendChild(R)}
+ let R=$('rightStrip');if(!R){R=el('div',{id:'rightStrip'});main.appendChild(R);
+  let rz=el('div',{id:'stripResizer',title:'Drag to resize panel · Double-click to reset'},R);
+  let drag=null;
+  rz.addEventListener('pointerdown',e=>{if(e.button>0)return;let w=parseFloat($('app').style.getPropertyValue('--stripW'))||R.getBoundingClientRect().width;drag={x:e.clientX,w};try{rz.setPointerCapture(e.pointerId)}catch(_){}rz.classList.add('drag');e.preventDefault()});
+  rz.addEventListener('pointermove',e=>{if(!drag)return;saveStripW(Math.max(190,Math.min(480,drag.w+(drag.x-e.clientX))));fitLayout()});
+  let endDrag=()=>{if(!drag)return;drag=null;rz.classList.remove('drag')};
+  rz.addEventListener('pointerup',endDrag);rz.addEventListener('pointercancel',endDrag);
+  rz.addEventListener('dblclick',()=>{saveStripW(0);fitLayout()});
+  let vs=el('section',{id:'videoStrip',hidden:true},R);el('div',{id:'videoBar'},vs);el('div',{id:'videoGrid',hidden:true},vs);el('p',{id:'videoMsg',hidden:true},vs);
+ }
  app.classList.toggle('bm',on);$('ringToggle').onclick=toggleRing;
  let tb=$('topBtns'),bf=$('boardFrame');if(!tb){tb=el('div',{id:'topBtns'},bf);el('div',{id:'cubeCounts'},bf);el('div',{id:'tokTip',hidden:true},bf);el('div',{id:'verTag',innerHTML:'v'+UI_VERSION+'<br>built __BUILD__'},bf);svg('svg',{id:'ringLines'},ring)}
  for(let id of ['newButton','menuButton','logButton','rulesLink'])on?tb.appendChild($(id)):$('footer').before($(id));tb.hidden=!on;$('cubeCounts').hidden=!on;
  if(on){for(let id of ['setupPanel','turnBox','hands','message','turnStatus','resources'])R.appendChild($(id));ring.appendChild($('actionButtons'));let pp=$('pawnPanel');if(!pp)pp=el('div',{id:'pawnPanel',hidden:true},bf);el('div',{id:'pawnNote'},pp);for(let id of ['actionForm','confirm','actionHint'])pp.appendChild($(id));aside.style.display='none';R.style.display=''}
  else{for(let id of ASIDE_IDS)aside.appendChild($(id));$('actionArea').insertBefore($('actionButtons'),$('actionForm'));{let aa=$('actionArea');for(let id of ['actionForm','confirm','actionHint'])aa.appendChild($(id));let pp=$('pawnPanel');if(pp)pp.hidden=true}aside.style.display='';R.style.display='none'}
+ if(typeof Video!=='undefined')Video.render();
  ringOpen=false;if(typeof state!=='undefined'&&state)setTimeout(render,0)}
 function ringAvail(){return bmOn&&state.status==='playing'&&state.phase==='actions'&&holdActive==null&&mine(state.active)&&!inLobby()&&!fxCurrent&&!fxQueue.length&&!mapPick&&!mode}
 let ringWait=0,ringWaitT=0;
@@ -1612,6 +1625,7 @@ Net.onChange(()=>{
   if(phase!==onlinePrev.phase||wasActive!==Net.active){onlinePrev.phase=phase;recompute();render()}
   onlinePrev.phase=phase;
   // seats changed: redraw the board so the right player gets the controls
+  if(typeof Video!=='undefined')Video.onLobby();
   let seatKey=L?L.seats.join(','):'';
   if(seatKey!==onlinePrev.seats){onlinePrev.seats=seatKey;if(Net.active&&phase==='playing'){recompute();render()}}
   drawOnline();

@@ -50,7 +50,8 @@ function createNet(cfg){
   net.onChange=f=>{listeners.push(f)};
   function enc(m){return JSON.stringify(m)}
   function send(conn,m){try{conn.send(enc(m))}catch(e){}}
-  function publicPeople(){return [...people.values()].map(p=>({id:p.id,name:p.name,connected:p.connected,host:p.id===NET_HOST_ID}))}
+  function cleanVideo(v){if(!v||typeof v!=='object'||!v.sessionId)return null;return {sessionId:String(v.sessionId).slice(0,128),audioTrack:v.audioTrack?String(v.audioTrack).slice(0,128):'',videoTrack:v.videoTrack?String(v.videoTrack).slice(0,128):'',micOn:!!v.micOn,camOn:!!v.camOn}}
+  function publicPeople(){return [...people.values()].map(p=>({id:p.id,name:p.name,connected:p.connected,host:p.id===NET_HOST_ID,video:p.video||null}))}
   function publicLobby(){return {phase:lobby.phase,settings:{players:lobby.settings.players,difficulty:lobby.settings.difficulty,roles:lobby.settings.roles.slice(),challenges:{influx:!!(lobby.settings.challenges&&lobby.settings.challenges.influx),hist:((lobby.settings.challenges&&lobby.settings.challenges.hist)||[]).slice()}},seats:lobby.seats.slice(),people:publicPeople()}}
   function setLobby(l){net.lobby=l}
   function broadcast(m,exceptId){const s=enc(m);for(const p of people.values()){if(p.id===NET_HOST_ID||!p.connected||p.id===exceptId)continue;try{p.conn.send(s)}catch(e){}}}
@@ -155,7 +156,7 @@ function createNet(cfg){
     conn.onclose=()=>{if(conn.pid){const p=people.get(conn.pid);if(p&&p.conn===conn)dropConn(p)}};
   }
   function dropConn(p){
-    p.connected=false;const c=p.conn;p.conn=null;if(c){c.onclose=null;try{c.close()}catch(e){}}
+    p.connected=false;p.video=null;const c=p.conn;p.conn=null;if(c){c.onclose=null;try{c.close()}catch(e){}}
     for(const [id,a] of asks)if(a.owner===p.id){asks.delete(id);finishAsk(a,a.fallback!==undefined?a.fallback:false)}
     broadcastLobby();
   }
@@ -187,6 +188,7 @@ function createNet(cfg){
       case 'ask':return hostAsk(p.id,m.seat,m.q).then(ok=>send(conn,{t:'askresult',id:m.id,ok}));
       case 'choose':return hostChoose(p.id,m.seat,m.spec).then(val=>send(conn,{t:'chooseresult',id:m.id,val}));
       case 'hint':broadcast({t:'hint',h:m.h},p.id);try{H.onHint&&H.onHint(m.h)}catch(e){console.error(e)}return;   // a live heads-up from the player who is still deciding
+      case 'video':p.video=cleanVideo(m.video);return broadcastLobby();
       case 'answer':{const a=asks.get(m.id);if(a&&a.owner===p.id){asks.delete(m.id);finishAsk(a,!!m.ok)}return}
       case 'chooseanswer':{const a=asks.get(m.id);if(a&&a.owner===p.id){asks.delete(m.id);const v=m.val!=null&&Array.isArray(a.options)&&a.options.includes(m.val)?m.val:null;finishAsk(a,v)}return}
     }
@@ -281,7 +283,12 @@ function createNet(cfg){
     });
   };
 
-  // Host-only lobby controls
+  net.setVideo=function(v){
+    if(!net.active)return;
+    const cv=cleanVideo(v);
+    if(net.isHost){const p=people.get(NET_HOST_ID);if(p){p.video=cv;broadcastLobby()}}
+    else if(guestConn)send(guestConn,{t:'video',video:cv});
+  };
   net.setSettings=function(part){
     if(!net.isHost||lobby.phase!=='lobby')return {ok:false,error:'Only the host can change settings before the game starts'};
     const s=lobby.settings;

@@ -22,9 +22,83 @@ function originAllowed(req) {
   return ALLOWED_ORIGINS.includes(o);
 }
 
+const SFU_BASE = 'https://rtc.live.cloudflare.com/v1/apps';
+const SFU_ID = /^[A-Za-z0-9_-]{8,128}$/;
+
+function corsHeaders(req) {
+  const o = req.headers.get('Origin');
+  return {
+    'Access-Control-Allow-Origin': o && originAllowed(req) ? o : 'https://autodax.github.io',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin',
+  };
+}
+
+function jsonResp(req, data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+  });
+}
+
+async function handleSfu(req, env, url) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req) });
+  if (!originAllowed(req)) return jsonResp(req, { error: 'Not allowed from this page' }, 403);
+
+  const path = url.pathname;
+  if (path === '/sfu/status' && req.method === 'GET') {
+    return jsonResp(req, { ok: true, sfu: !!(env.REALTIME_SFU_APP_ID && env.REALTIME_SFU_BEARER_TOKEN) });
+  }
+  if (!env.REALTIME_SFU_APP_ID || !env.REALTIME_SFU_BEARER_TOKEN) {
+    return jsonResp(req, { error: 'Video chat is not configured on this relay yet.' }, 503);
+  }
+
+  let target = null;
+  if (path === '/sfu/sessions/new' && req.method === 'POST') {
+    target = '/sessions/new';
+  } else {
+    const m = /^\/sfu\/sessions\/([^/]+)(\/tracks\/new|\/renegotiate|\/tracks\/close|)$/.exec(path);
+    if (m && SFU_ID.test(m[1])) {
+      const sid = m[1], sub = m[2];
+      if (sub === '' && req.method === 'GET') target = `/sessions/${sid}`;
+      else if (sub === '/tracks/new' && req.method === 'POST') target = `/sessions/${sid}/tracks/new`;
+      else if (sub === '/renegotiate' && req.method === 'PUT') target = `/sessions/${sid}/renegotiate`;
+      else if (sub === '/tracks/close' && req.method === 'PUT') target = `/sessions/${sid}/tracks/close`;
+    }
+  }
+  if (!target) return jsonResp(req, { error: 'Unknown video route' }, 404);
+
+  const headers = { Authorization: `Bearer ${env.REALTIME_SFU_BEARER_TOKEN}` };
+  let body = undefined;
+  if (req.method !== 'GET') {
+    const raw = await req.text();
+    if (raw) {
+      headers['Content-Type'] = 'application/json';
+      body = raw;
+    }
+  }
+  const upstream = await fetch(`${SFU_BASE}/${env.REALTIME_SFU_APP_ID}${target}`, {
+    method: req.method,
+    headers,
+    body,
+  });
+  const text = await upstream.text();
+  return new Response(text, {
+    status: upstream.status,
+    headers: {
+      ...corsHeaders(req),
+      'Content-Type': upstream.headers.get('Content-Type') || 'application/json',
+    },
+  });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/sfu' || url.pathname.startsWith('/sfu/')) {
+      return handleSfu(req, env, url);
+    }
     if (req.headers.get('Upgrade') !== 'websocket') {
       // The game's "Test my connection" button calls this.
       return new Response('Iberia relay OK', { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'text/plain' } });

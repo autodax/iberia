@@ -22,8 +22,9 @@ eng=d('src/engine.js').replace("if(typeof module!=='undefined')","if(false)")
 mp=d('src/map.js').replace('if(typeof module!=="undefined")','if(false)')
 ice='const NET_ICE='+json.dumps(json.loads(d('src/ice.json')))+';'
 net=d('src/net.js').replace("if(typeof module!=='undefined')","if(false)")
+vid=d('src/video.js')
 REPO_FILES=sorted(os.path.relpath(p,'assets').replace(os.sep,'/') for p in glob.glob('assets/**/*',recursive=True) if os.path.isfile(p))
-js=mp+'\n'+ice+'\n'+net+'\nconst REPO_FILES='+json.dumps(REPO_FILES)+';\nconst TOKENS='+json.dumps(TOKENS)+';\nconst EMBED='+json.dumps(EMBED)+';\n'+eng+'\n'+d('src/ui.js')
+js=mp+'\n'+ice+'\n'+net+'\n'+vid+'\nconst REPO_FILES='+json.dumps(REPO_FILES)+';\nconst TOKENS='+json.dumps(TOKENS)+';\nconst EMBED='+json.dumps(EMBED)+';\n'+eng+'\n'+d('src/ui.js')
 import time
 def f64(p):return base64.b64encode(open(p,'rb').read()).decode()
 fonts_css=(
