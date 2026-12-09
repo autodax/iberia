@@ -2,6 +2,7 @@
 const Video=(()=>{
   const ICE_SERVERS=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
   let joined=false,joining=false,micOn=true,camOn=true,hasCam=false,errMsg='',needGesture=false;
+  let showSelf=(()=>{try{return localStorage.getItem('iberiaSelfView')==='1'}catch(e){return false}})();
   let localStream=null,pc=null,sessionId='',localTracks={audio:'',video:''};
   let remoteSubs=new Map();   // pid -> {sessionId,audioTrack,videoTrack,mids:[],stream:MediaStream}
   let midMap=new Map();       // mid -> {pid,kind}
@@ -192,6 +193,11 @@ const Video=(()=>{
     for(const t of localStream.getVideoTracks())t.enabled=camOn;
     publishState();render();
   }
+  function toggleSelf(){
+    showSelf=!showSelf;
+    try{localStorage.setItem('iberiaSelfView',showSelf?'1':'0')}catch(e){}
+    render();
+  }
   function attachStream(vid,stream,muted){
     vid.playsInline=true;vid.autoplay=true;vid.muted=muted;
     if(vid.srcObject!==stream)vid.srcObject=stream;
@@ -229,6 +235,8 @@ const Video=(()=>{
       if(hasCam){
         const c=el('button',{type:'button',className:'vidBtn'+(camOn?' on':' off'),textContent:camOn?'Cam On':'Cam Off'},bar);
         c.onclick=toggleCam;
+        const sv=el('button',{type:'button',className:'vidBtn'+(showSelf?' on':' off'),textContent:showSelf?'Self On':'Self Off'},bar);
+        sv.onclick=toggleSelf;
       }
       if(needGesture){
         const u=el('button',{type:'button',className:'vidBtn warn',textContent:'Tap for sound'},bar);
@@ -238,16 +246,22 @@ const Video=(()=>{
       l.onclick=()=>teardown(false);
     }
     msg.hidden=!errMsg;msg.textContent=errMsg;
-    // Show only remote players (no self-view); full width for 1 other player, 2-up if more join
+    // Show remote players (full width for 1 remote player); optional self-view sits as PiP over 1 remote tile
     const people=(Net.lobby&&Net.lobby.people)||[];
-    const tiles=[];
+    const remotes=[];
     for(const p of people){
       if(p.id===Net.myId||!p.connected||!p.video)continue;
       const sub=remoteSubs.get(p.id);
-      tiles.push({pid:p.id,name:p.name,self:false,stream:sub?sub.stream:null,micOn:p.video.micOn,camOn:p.video.camOn});
+      remotes.push({pid:p.id,name:p.name,self:false,pip:false,stream:sub?sub.stream:null,micOn:p.video.micOn,camOn:p.video.camOn});
     }
-    if(joined&&!tiles.length)el('span',{className:'vidHint',textContent:'Waiting for other player…'},bar);
-    grid.classList.toggle('one',tiles.length===1);
+    const tiles=remotes.slice();
+    const pipSelf=joined&&showSelf&&remotes.length===1;
+    if(joined&&showSelf){
+      const me=people.find(p=>p.id===Net.myId)||{id:Net.myId,name:Net.name||'You'};
+      tiles.push({pid:me.id,name:'You',self:true,pip:pipSelf,stream:localStream,micOn,camOn:hasCam&&camOn});
+    }
+    if(joined&&!remotes.length)el('span',{className:'vidHint',textContent:'Waiting for other player…'},bar);
+    grid.classList.toggle('one',remotes.length===1||(remotes.length===0&&tiles.length===1));
     grid.hidden=!tiles.length;
     if(!tiles.length){grid.replaceChildren();return}
     // Reuse existing video elements by pid to avoid flicker
@@ -258,6 +272,7 @@ const Video=(()=>{
       if(!tile){tile=el('div',{className:'vidTile'},grid);tile.dataset.pid=t.pid}
       tile.style.setProperty('--pc',personSeatColor(t.pid));
       tile.classList.toggle('self',t.self);
+      tile.classList.toggle('pip',!!t.pip);
       let vid=tile.querySelector('video');
       const hasLiveVid=t.stream&&t.camOn&&t.stream.getVideoTracks().length>0;
       if(t.stream&&(hasLiveVid||!t.self)){
