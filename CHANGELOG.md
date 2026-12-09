@@ -1,4 +1,5 @@
 ## Latest
+- Removed the self-view webcam tile and made a single remote player's video frame span the full width of the right panel (automatically switching to 2 columns if more players join video).
 - Added built-in multiplayer webcam and voice chat (powered by Cloudflare Realtime SFU) in a dedicated strip at the top of the right panel with Join/Leave, Mic, and Camera controls.
 - Made the right-hand side panel resizable on Mac and iPad by dragging its left edge (double-click the edge to reset).
 - Styled rows in the Player discard pile and Infection discard pile popups with the curved left color tag (matching the start panel) in place of the small colored dot.

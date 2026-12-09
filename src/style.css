@@ -740,6 +740,7 @@ aside #undo svg{width:17px;height:17px}
 #videoBar .vidBtn.leave{background-color:#f3e6c8;color:#7e1d14;border-color:#b39463}
 .vidHint{font-size:12.5px;font-weight:600;color:#1f5a3a;white-space:nowrap}
 #videoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#videoGrid.one{grid-template-columns:1fr}
 .vidTile{position:relative;aspect-ratio:4/3;border-radius:7px;overflow:hidden;background:#26372f;border:2px solid var(--pc,#4c6b5c);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.28)}
 .vidTile video{width:100%;height:100%;object-fit:cover;display:block}
 .vidTile.self video{transform:scaleX(-1)}

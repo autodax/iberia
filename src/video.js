@@ -218,10 +218,10 @@ const Video=(()=>{
     const bar=$('videoBar'),grid=$('videoGrid'),msg=$('videoMsg');
     if(!bar||!grid||!msg)return;
     bar.replaceChildren();
+    const others=((Net.lobby&&Net.lobby.people)||[]).filter(p=>p.id!==Net.myId&&p.connected&&p.video);
     if(!joined){
       const b=el('button',{type:'button',className:'vidJoin',textContent:joining?'Connecting…':'Join Video',disabled:joining},bar);
       b.onclick=join;
-      const others=((Net.lobby&&Net.lobby.people)||[]).filter(p=>p.id!==Net.myId&&p.connected&&p.video);
       if(others.length)el('span',{className:'vidHint',textContent:others.length+' in video'},bar);
     }else{
       const m=el('button',{type:'button',className:'vidBtn'+(micOn?' on':' off'),textContent:micOn?'Mic On':'Muted'},bar);
@@ -238,18 +238,16 @@ const Video=(()=>{
       l.onclick=()=>teardown(false);
     }
     msg.hidden=!errMsg;msg.textContent=errMsg;
-    // Build tiles when joined, or show who is active in video
+    // Show only remote players (no self-view); full width for 1 other player, 2-up if more join
     const people=(Net.lobby&&Net.lobby.people)||[];
     const tiles=[];
-    if(joined){
-      const me=people.find(p=>p.id===Net.myId)||{id:Net.myId,name:Net.name||'You'};
-      tiles.push({pid:me.id,name:me.name+' (You)',self:true,stream:localStream,micOn,camOn:hasCam&&camOn});
-    }
     for(const p of people){
       if(p.id===Net.myId||!p.connected||!p.video)continue;
       const sub=remoteSubs.get(p.id);
       tiles.push({pid:p.id,name:p.name,self:false,stream:sub?sub.stream:null,micOn:p.video.micOn,camOn:p.video.camOn});
     }
+    if(joined&&!tiles.length)el('span',{className:'vidHint',textContent:'Waiting for other player…'},bar);
+    grid.classList.toggle('one',tiles.length===1);
     grid.hidden=!tiles.length;
     if(!tiles.length){grid.replaceChildren();return}
     // Reuse existing video elements by pid to avoid flicker
