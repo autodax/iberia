@@ -48,7 +48,7 @@ const Video=(()=>{
     render();
   }
   async function startSession(myGen){
-    const sess=await api('POST','/sessions/new',{});
+    const sess=await api('POST','/sessions/new');
     if(myGen!==gen)return;
     sessionId=sess.sessionId;
     pc=new RTCPeerConnection({iceServers:ICE_SERVERS,bundlePolicy:'max-bundle'});
