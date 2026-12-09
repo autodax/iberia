@@ -1,7 +1,9 @@
 // Built-in multiplayer video & voice chat using Cloudflare Realtime SFU (vanilla WebRTC, no external SDK).
 const Video=(()=>{
   const ICE_SERVERS=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
+  const IDLE_MS=20*60*1000;
   let joined=false,joining=false,micOn=true,camOn=true,hasCam=false,errMsg='',needGesture=false;
+  let idleTimer=null;
   let showSelf=(()=>{try{return localStorage.getItem('iberiaSelfView')==='1'}catch(e){return false}})();
   let localStream=null,pc=null,sessionId='',localTracks={audio:'',video:''};
   let remoteSubs=new Map();   // pid -> {sessionId,audioTrack,videoTrack,mids:[],stream:MediaStream}
@@ -37,8 +39,18 @@ const Video=(()=>{
   function stopLocal(){
     if(localStream){for(const t of localStream.getTracks()){try{t.stop()}catch(e){}}localStream=null}
   }
+  function bumpIdle(){
+    clearTimeout(idleTimer);idleTimer=null;
+    if(!joined)return;
+    idleTimer=setTimeout(()=>{
+      if(!joined)return;
+      errMsg='Video ended after 20 minutes of inactivity. Tap Join Video to reconnect.';
+      teardown(true);
+    },IDLE_MS);
+  }
   function teardown(keepErr){
     gen++;
+    clearTimeout(idleTimer);idleTimer=null;
     if(pc){try{pc.ontrack=null;pc.onconnectionstatechange=null;pc.close()}catch(e){}pc=null}
     stopLocal();
     sessionId='';localTracks={audio:'',video:''};remoteSubs.clear();midMap.clear();
@@ -101,6 +113,7 @@ const Video=(()=>{
     if(res.sessionDescription)await pc.setRemoteDescription(res.sessionDescription);
     joined=true;joining=false;errMsg='';
     publishState();
+    bumpIdle();
     render();
     enq(()=>syncRemote(myGen));
   }
@@ -310,9 +323,11 @@ const Video=(()=>{
     }
   }
   function onLobby(){
+    bumpIdle();
     render();
     if(joined)enq(()=>syncRemote(gen));
   }
+  for(const ev of ['pointerdown','keydown','touchstart'])document.addEventListener(ev,bumpIdle,{passive:true});
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'&&joined&&pc&&['failed','disconnected','closed'].includes(pc.connectionState)){
       const myGen=gen;
