@@ -110,18 +110,31 @@ const Video=(()=>{
       errMsg='This browser does not support camera or microphone chat.';render();return;
     }
     joining=true;errMsg='';micOn=true;camOn=true;const myGen=++gen;render();
+    try{if(typeof sndKeep!=='undefined'&&sndKeep)sndKeep.pause()}catch(e){}
     try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
-    try{
+    const grab=async()=>{
       try{
-        localStream=await navigator.mediaDevices.getUserMedia({
+        return await navigator.mediaDevices.getUserMedia({
           audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
           video:{width:{ideal:480},height:{ideal:360},frameRate:{ideal:20,max:24}}
         });
       }catch(e){
         if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='OverconstrainedError')){
-          localStream=await navigator.mediaDevices.getUserMedia({
+          return await navigator.mediaDevices.getUserMedia({
             audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false
           });
+        }
+        throw e;
+      }
+    };
+    try{
+      try{localStream=await grab()}
+      catch(e){
+        if(/AudioSession/i.test(String(e&&e.message))){
+          try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(_){}
+          await new Promise(r=>setTimeout(r,80));
+          try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(_){}
+          localStream=await grab();
         }else throw e;
       }
       if(myGen!==gen){stopLocal();return}
