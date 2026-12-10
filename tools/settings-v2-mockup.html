@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iberia — Settings Option 2 Variations</title>
+<style>
+  :root{
+    --font:'Literata',Georgia,serif;
+    --tanBorder:#b79b5a;
+    --ink:#2b2418;
+    --inkSoft:#5c513e;
+    --forest:#1f5a3a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px;background:#1e2620;color:#f6ecd4;font-family:var(--font)}
+  h1{margin:0 0 6px;font-size:21px;color:#f4d476}
+  .lead{margin:0 0 18px;font-size:13.5px;color:#d6cbb2}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:22px;align-items:start}
+  .optWrap{display:flex;flex-direction:column;gap:8px}
+  .optLabel{font-size:15px;font-weight:700;color:#f4d476}
+  .optDesc{font-size:12.5px;color:#d6cbb2;margin:-4px 0 2px}
+
+  .goldWin{
+    border:7px solid transparent;border-radius:16px;padding:15px 18px;color:var(--ink);
+    background-image:
+      radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),
+      linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),
+      linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);
+    background-origin:padding-box,border-box,border-box;
+    background-clip:padding-box,border-box,border-box;
+    box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36),0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6);
+  }
+  .winHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .winHead h2{margin:0;font-size:21px;color:#1f3d2b}
+  .verPill{font-size:12px;color:var(--inkSoft);background:rgba(183,155,90,.2);padding:2px 8px;border-radius:999px;border:1px solid rgba(183,155,90,.45);white-space:nowrap}
+  .cardSec{background:rgba(255,250,236,.65);border:1.5px solid rgba(183,155,90,.65);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .secTitle{margin:0 0 7px;font-size:14px;font-weight:700;color:#1f3d2b;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .twoCol .cardSec{margin-bottom:0}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{font:600 13px/1.2 var(--font);padding:5px 9px 6px;border-radius:8px;background:#efe0bc;border:1.5px solid var(--tanBorder);color:var(--ink);white-space:nowrap}
+  .chip.on{background:#fff9eb;border:2px solid var(--forest);color:#1c472f;font-weight:700}
+  .seg{display:grid;grid-template-columns:repeat(5,1fr);background:#e7d4a7;border:1.5px solid var(--tanBorder);border-radius:9px;padding:2px;gap:2px}
+  .seg span{text-align:center;font:600 12.5px/1.2 var(--font);padding:6px 4px;border-radius:7px;color:var(--ink);white-space:nowrap}
+  .seg span.on{background:#fff9eb;border:2px solid var(--forest);color:#1c472f;font-weight:700}
+  .btn{font:600 13px/1.2 var(--font);padding:6px 10px;border-radius:8px;background:#efe0bc;border:1.5px solid var(--tanBorder);color:var(--ink);text-align:center;display:inline-block;width:100%}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .valBadge{font:700 12.5px var(--font);color:#1f3d2b;background:#fff9eb;border:1px solid var(--tanBorder);padding:1px 7px;border-radius:6px}
+  .sub{font-size:12px;color:var(--inkSoft);line-height:1.35;margin:4px 0 0}
+  input[type=range]{width:100%;accent-color:var(--forest);margin:4px 0 8px}
+  input[type=checkbox]{accent-color:var(--forest);width:15px;height:15px;vertical-align:middle;margin-right:5px}
+  .pillTog{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#1f5a3a;background:#fff9eb;border:1.5px solid var(--forest);padding:2px 9px;border-radius:999px}
+  .pillDot{width:8px;height:8px;border-radius:50%;background:var(--forest)}
+  .miniCardBar{display:flex;align-items:center;gap:10px;margin-top:4px}
+  .miniCardPrev{width:28px;height:40px;border-radius:4px;background:linear-gradient(135deg,#fff9eb,#e7d4a7);border:1.5px solid #8b7a5a;box-shadow:0 2px 5px rgba(0,0,0,.2);flex:none}
+</style>
+</head>
+<body>
+<h1>Settings — Variations Based on Option 2</h1>
+<p class="lead">Three refinements of the Two-Column Compact layout, all keeping the 3D gold-brass border.</p>
+
+<div class="grid">
+  <!-- 2A -->
+  <div class="optWrap">
+    <div class="optLabel">2A · Single-Row Chips &amp; Balanced Columns</div>
+    <div class="optDesc">All 5 Reveal duration buttons fit on one clean line, and Play sounds sits in the Sound header so both columns match in height.</div>
+    <div class="goldWin">
+      <div class="winHead">
+        <h2>Settings</h2>
+        <span class="verPill">v0.10.10 · Dec 10 23:32 UTC</span>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Card Reveals &amp; Alerts <span class="sub" style="margin:0">Reveal duration</span></div>
+        <div class="chips" style="flex-wrap:nowrap">
+          <span class="chip">Short</span><span class="chip on">Medium</span><span class="chip">Long</span><span class="chip">Until clicked</span><span class="chip">Off (alerts only)</span>
+        </div>
+      </div>
+      <div class="twoCol">
+        <div class="cardSec" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="secTitle">Sound <label style="font-size:13px;font-weight:600;color:var(--ink)"><input type="checkbox" checked>On</label></div>
+            <div class="row"><span class="sub" style="margin:0">Volume</span><span class="valBadge">70%</span></div>
+            <input type="range" value="70">
+          </div>
+          <button class="btn">Test sound</button>
+        </div>
+        <div class="cardSec" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="secTitle">Card Preview <span class="valBadge">140%</span></div>
+            <input type="range" min="100" max="300" value="140">
+          </div>
+          <div style="padding-top:8px;border-top:1px solid rgba(183,155,90,.4)">
+            <div class="secTitle" style="margin-bottom:6px">Help</div>
+            <button class="btn">Open the Guide (PDF)</button>
+          </div>
+        </div>
+      </div>
+      <div class="sub" style="text-align:center">Base game plus extra roles, 2–5 seats. Use <b>Game</b> to start locally or online.</div>
+    </div>
+  </div>
+
+  <!-- 2B -->
+  <div class="optWrap">
+    <div class="optLabel">2B · Segmented Pill Bar &amp; Toggle</div>
+    <div class="optDesc">A connected 5-way segmented bar for Reveal duration and a forest-green On/Off pill for Sound.</div>
+    <div class="goldWin">
+      <div class="winHead">
+        <h2>Settings</h2>
+        <span class="verPill">v0.10.10 · Dec 10 23:32 UTC</span>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Reveal Duration <span class="sub" style="margin:0">Alerts &amp; drawn cards</span></div>
+        <div class="seg">
+          <span>Short</span><span class="on">Medium</span><span>Long</span><span>Until clicked</span><span>Off</span>
+        </div>
+      </div>
+      <div class="twoCol">
+        <div class="cardSec" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="secTitle">Sound <span class="pillTog"><i class="pillDot"></i>On</span></div>
+            <div class="row"><span class="sub" style="margin:0">Volume</span><span class="valBadge">70%</span></div>
+            <input type="range" value="70">
+          </div>
+          <button class="btn">Test sound</button>
+        </div>
+        <div class="cardSec" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="secTitle">Card Preview <span class="valBadge">140%</span></div>
+            <div class="miniCardBar">
+              <div class="miniCardPrev"></div>
+              <input type="range" min="100" max="300" value="140" style="margin:0">
+            </div>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(183,155,90,.4)">
+            <div class="secTitle" style="margin-bottom:6px">Help</div>
+            <button class="btn">Open the Guide (PDF)</button>
+          </div>
+        </div>
+      </div>
+      <div class="sub" style="text-align:center">Base game plus extra roles, 2–5 seats. Use <b>Game</b> to start locally or online.</div>
+    </div>
+  </div>
+
+  <!-- 2C -->
+  <div class="optWrap">
+    <div class="optLabel">2C · Sound + Preview Side-by-Side, Help Bar Below</div>
+    <div class="optDesc">Keeps the two middle cards purely for Sound and Card Preview, with a dedicated Help &amp; Rules row underneath.</div>
+    <div class="goldWin">
+      <div class="winHead">
+        <h2>Settings</h2>
+        <span class="verPill">v0.10.10 · Dec 10 23:32 UTC</span>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Card Reveals &amp; Alerts <span class="sub" style="margin:0">Reveal duration</span></div>
+        <div class="chips" style="flex-wrap:nowrap">
+          <span class="chip">Short</span><span class="chip on">Medium</span><span class="chip">Long</span><span class="chip">Until clicked</span><span class="chip">Off (alerts only)</span>
+        </div>
+      </div>
+      <div class="twoCol">
+        <div class="cardSec">
+          <div class="secTitle">Sound <label style="font-size:13px;font-weight:600;color:var(--ink)"><input type="checkbox" checked>On</label></div>
+          <div class="row"><span class="sub" style="margin:0">Volume</span><span class="valBadge">70%</span></div>
+          <input type="range" value="70">
+          <button class="btn">Test sound</button>
+        </div>
+        <div class="cardSec" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="secTitle">Card Preview <span class="valBadge">140%</span></div>
+            <div class="sub" style="margin:0 0 6px">Hover &amp; draw card size</div>
+            <input type="range" min="100" max="300" value="140">
+          </div>
+          <div class="sub" style="margin:0">100% = hand size · 300% = large</div>
+        </div>
+      </div>
+      <div class="cardSec" style="margin-bottom:8px">
+        <div class="row" style="gap:10px">
+          <strong style="font-size:13.5px;color:#1f3d2b;white-space:nowrap">Help &amp; Rules</strong>
+          <button class="btn" style="width:auto;flex:1">Open the Guide (PDF)</button>
+          <button class="btn" style="width:auto;flex:1">Rulebook (PDF)</button>
+        </div>
+      </div>
+      <div class="sub" style="text-align:center">Base game plus extra roles, 2–5 seats. Use <b>Game</b> to start locally or online.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

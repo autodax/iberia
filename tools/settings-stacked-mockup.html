@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iberia — Stacked Settings Variants & Video Padding</title>
+<style>
+  :root{
+    --font:'Literata',Georgia,serif;
+    --tanBorder:#b79b5a;
+    --ink:#2b2418;
+    --inkSoft:#5c513e;
+    --forest:#1f5a3a;
+    --parchLight:#fbf2dc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px;background:#1e2620;color:#f6ecd4;font-family:var(--font)}
+  h1{margin:0 0 6px;font-size:21px;color:#f4d476}
+  .lead{margin:0 0 18px;font-size:13.5px;color:#d6cbb2}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:22px;align-items:start;margin-bottom:30px}
+  .optWrap{display:flex;flex-direction:column;gap:8px}
+  .optLabel{font-size:15px;font-weight:700;color:#f4d476}
+  .optDesc{font-size:12.5px;color:#d6cbb2;margin:-4px 0 2px}
+
+  .goldWin{
+    border:7px solid transparent;border-radius:16px;padding:15px 18px;color:var(--ink);
+    background-image:
+      radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),
+      linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),
+      linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);
+    background-origin:padding-box,border-box,border-box;
+    background-clip:padding-box,border-box,border-box;
+    box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36),0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6);
+  }
+  .winHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .winHead h2{margin:0;font-size:21px;color:#1f3d2b}
+  .verPill{font-size:12px;color:var(--inkSoft);background:rgba(183,155,90,.2);padding:2px 8px;border-radius:999px;border:1px solid rgba(183,155,90,.45);white-space:nowrap}
+
+  .cardSec{background:rgba(255,250,236,.68);border:1.5px solid rgba(183,155,90,.68);border-radius:10px;padding:10px 12px;margin-bottom:9px}
+  .cardSec:last-of-type{margin-bottom:8px}
+  .secTitle{margin:0 0 7px;font-size:14px;font-weight:700;color:#1f3d2b;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+  /* Variant S2 header strip */
+  .cardStrip{background:rgba(255,250,236,.68);border:1.5px solid rgba(183,155,90,.68);border-radius:10px;overflow:hidden;margin-bottom:9px}
+  .stripHead{background:rgba(183,155,90,.2);padding:6px 12px;border-bottom:1px solid rgba(183,155,90,.4);font-size:13.5px;font-weight:700;color:#1f3d2b;display:flex;align-items:center;justify-content:space-between}
+  .stripBody{padding:9px 12px}
+
+  .chips{display:flex;flex-wrap:nowrap;gap:5px}
+  .chip{font:600 12.5px/1.2 var(--font);padding:5px 8px 6px;border-radius:8px;background:#efe0bc;border:1.5px solid var(--tanBorder);color:var(--ink);white-space:nowrap}
+  .chip.on{background:#fff9eb;border:2px solid var(--forest);color:#1c472f;font-weight:700}
+  .seg{display:grid;grid-template-columns:repeat(5,1fr);background:#e7d4a7;border:1.5px solid var(--tanBorder);border-radius:9px;padding:2px;gap:2px}
+  .seg span{text-align:center;font:600 12.5px/1.2 var(--font);padding:5px 4px;border-radius:7px;color:var(--ink);white-space:nowrap}
+  .seg span.on{background:#fff9eb;border:2px solid var(--forest);color:#1c472f;font-weight:700}
+
+  .btn{font:600 13px/1.2 var(--font);padding:5px 11px 6px;border-radius:8px;background:#efe0bc;border:1.5px solid var(--tanBorder);color:var(--ink);white-space:nowrap}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lbl{font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .valBadge{font:700 12.5px var(--font);color:#1f3d2b;background:#fff9eb;border:1px solid var(--tanBorder);padding:1px 7px;border-radius:6px;white-space:nowrap}
+  .sub{font-size:12px;color:var(--inkSoft);line-height:1.35;margin:4px 0 0}
+  input[type=range]{width:100%;accent-color:var(--forest);margin:0}
+  input[type=checkbox]{accent-color:var(--forest);width:15px;height:15px;vertical-align:middle;margin-right:5px}
+  .pillTog{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#1f5a3a;background:#fff9eb;border:1.5px solid var(--forest);padding:2px 9px;border-radius:999px}
+  .pillDot{width:8px;height:8px;border-radius:50%;background:var(--forest)}
+
+  /* Video Padding Comparison */
+  .vidGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;max-width:960px}
+  .panelMock{background:#dfd0a8;border:2px solid #8b7a5a;border-radius:8px;padding:6px;width:230px;color:var(--ink)}
+  .vidStrip{display:flex;flex-direction:column;gap:5px}
+  .vidStrip.p0{padding:0;background:transparent;border:0}
+  .vidStrip.p3{padding:3px;background:var(--parchLight);border:1.5px solid var(--tanBorder);border-radius:7px}
+  .vidStrip.p6{padding:6px 8px;background:var(--parchLight);border:2px solid var(--tanBorder);border-radius:6px}
+  .vidFrame{position:relative;aspect-ratio:4/3;border-radius:7px;background:linear-gradient(145deg,#35483e,#223029);border:2px solid #2e6b4f;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .vidAvatar{width:42px;height:42px;border-radius:50%;background:#2e6b4f;color:#f6e8cd;display:grid;place-items:center;font-weight:700;font-size:18px;border:2px solid rgba(255,255,255,.45)}
+  .vidName{position:absolute;left:5px;bottom:4px;background:rgba(20,28,22,.72);color:#f6e8cd;font-size:11px;font-weight:600;padding:1px 6px 2px;border-radius:4px}
+  .vidPill{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#e6cf9f;padding:3px;border-radius:999px;border:1px solid var(--tanBorder)}
+  .vidIco{height:24px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:700}
+  .vidIco.on{background:#516b60;color:#f6e8cd}
+  .vidIco.off{background:#f6e8cd;color:#8c4f38}
+  .vidIco.leave{background:#a65346;color:#f6e8cd}
+  .dummyTurn{margin-top:6px;background:#f3e6c8;border:1px solid #b79b5a;border-radius:6px;padding:6px 8px;font-size:12px;color:var(--inkSoft)}
+</style>
+</head>
+<body>
+<h1>Stacked Settings Variants (Each Section in Its Own Box)</h1>
+<p class="lead">Three stacked-card layouts inside the 3D gold-brass frame, with single-row Reveal duration controls.</p>
+
+<div class="grid">
+  <!-- S1 -->
+  <div class="optWrap">
+    <div class="optLabel">S1 · Clean Stacked Cards</div>
+    <div class="optDesc">Soft parchment boxes with inline controls and single-row Reveal duration chips.</div>
+    <div class="goldWin">
+      <div class="winHead">
+        <h2>Settings</h2>
+        <span class="verPill">v0.10.10 · Dec 10 23:32 UTC</span>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Card Reveals &amp; Alerts <span class="sub" style="margin:0">Reveal duration</span></div>
+        <div class="chips">
+          <span class="chip">Short</span><span class="chip on">Medium</span><span class="chip">Long</span><span class="chip">Until clicked</span><span class="chip">Off</span>
+        </div>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Sound <label class="lbl"><input type="checkbox" checked>Play sounds</label></div>
+        <div class="row">
+          <span class="lbl">Volume</span>
+          <input type="range" value="70">
+          <span class="valBadge">70%</span>
+          <button class="btn">Test sound</button>
+        </div>
+        <div class="sub">Audio engine running · Web Audio · 70%</div>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Card Preview Size <span class="valBadge">140%</span></div>
+        <input type="range" min="100" max="300" value="140">
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Help &amp; Rules</div>
+        <div class="row">
+          <button class="btn">Open the Guide (PDF)</button>
+          <span class="sub" style="margin:0;text-align:right">Base game + extra roles · 2–5 seats</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S2 -->
+  <div class="optWrap">
+    <div class="optLabel">S2 · Titled Header Strips</div>
+    <div class="optDesc">Each box has a subtle tinted header strip with its title and badge/toggle, keeping rows tight.</div>
+    <div class="goldWin">
+      <div class="winHead">
+        <h2>Settings</h2>
+        <span class="verPill">v0.10.10 · Dec 10 23:32 UTC</span>
+      </div>
+      <div class="cardStrip">
+        <div class="stripHead"><span>Card Reveals &amp; Alerts</span><span class="sub" style="margin:0;font-weight:500">Reveal duration</span></div>
+        <div class="stripBody">
+          <div class="chips">
+            <span class="chip">Short</span><span class="chip on">Medium</span><span class="chip">Long</span><span class="chip">Until clicked</span><span class="chip">Off</span>
+          </div>
+        </div>
+      </div>
+      <div class="cardStrip">
+        <div class="stripHead"><span>Sound</span><label class="lbl"><input type="checkbox" checked>Play sounds</label></div>
+        <div class="stripBody">
+          <div class="row">
+            <span class="lbl">Volume</span>
+            <input type="range" value="70">
+            <span class="valBadge">70%</span>
+            <button class="btn">Test sound</button>
+          </div>
+        </div>
+      </div>
+      <div class="cardStrip">
+        <div class="stripHead"><span>Card Preview Size</span><span class="valBadge">140%</span></div>
+        <div class="stripBody">
+          <input type="range" min="100" max="300" value="140">
+        </div>
+      </div>
+      <div class="cardStrip" style="margin-bottom:0">
+        <div class="stripHead"><span>Help &amp; Rules</span><span class="sub" style="margin:0;font-weight:500">2–5 seats · local or online</span></div>
+        <div class="stripBody row">
+          <button class="btn" style="flex:1">Open the Guide (PDF)</button>
+          <button class="btn" style="flex:1">Rulebook (PDF)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3 -->
+  <div class="optWrap">
+    <div class="optLabel">S3 · Stacked Cards + Segmented Bar</div>
+    <div class="optDesc">Uses a connected 5-way segmented bar for Reveal duration and a forest-green On/Off pill for Sound.</div>
+    <div class="goldWin">
+      <div class="winHead">
+        <h2>Settings</h2>
+        <span class="verPill">v0.10.10 · Dec 10 23:32 UTC</span>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Reveal Duration <span class="sub" style="margin:0">Alerts &amp; drawn cards</span></div>
+        <div class="seg">
+          <span>Short</span><span class="on">Medium</span><span>Long</span><span>Until clicked</span><span>Off</span>
+        </div>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Sound <span class="pillTog"><i class="pillDot"></i>On</span></div>
+        <div class="row">
+          <span class="lbl">Volume</span>
+          <input type="range" value="70">
+          <span class="valBadge">70%</span>
+          <button class="btn">Test</button>
+        </div>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Card Preview Size <span class="valBadge">140%</span></div>
+        <input type="range" min="100" max="300" value="140">
+      </div>
+      <div class="cardSec">
+        <div class="row">
+          <strong style="font-size:13.5px;color:#1f3d2b">Help &amp; Rules</strong>
+          <button class="btn">Open the Guide (PDF)</button>
+          <button class="btn">Rulebook (PDF)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h1>Video Chat Padding Comparison (Right Panel)</h1>
+<p class="lead">Showing how the video frame sits at the top of the right-hand panel with 0 px, 3 px, and 6 px padding.</p>
+
+<div class="vidGrid">
+  <div class="optWrap">
+    <div class="optLabel">0 px · Edge-to-Edge (Current)</div>
+    <div class="panelMock">
+      <div class="vidStrip p0">
+        <div class="vidFrame"><div class="vidAvatar">J</div><span class="vidName">John</span></div>
+        <div class="vidPill"><span class="vidIco on">Mic</span><span class="vidIco on">Cam</span><span class="vidIco off">1×</span><span class="vidIco leave">End</span></div>
+      </div>
+      <div class="dummyTurn">Turn 4 · Nurse · Actions left: 3</div>
+    </div>
+  </div>
+
+  <div class="optWrap">
+    <div class="optLabel">3 px · Subtle Tight Frame</div>
+    <div class="panelMock">
+      <div class="vidStrip p3">
+        <div class="vidFrame"><div class="vidAvatar">J</div><span class="vidName">John</span></div>
+        <div class="vidPill"><span class="vidIco on">Mic</span><span class="vidIco on">Cam</span><span class="vidIco off">1×</span><span class="vidIco leave">End</span></div>
+      </div>
+      <div class="dummyTurn">Turn 4 · Nurse · Actions left: 3</div>
+    </div>
+  </div>
+
+  <div class="optWrap">
+    <div class="optLabel">6 px · Previous Outer Box</div>
+    <div class="panelMock">
+      <div class="vidStrip p6">
+        <div class="vidFrame"><div class="vidAvatar">J</div><span class="vidName">John</span></div>
+        <div class="vidPill"><span class="vidIco on">Mic</span><span class="vidIco on">Cam</span><span class="vidIco off">1×</span><span class="vidIco leave">End</span></div>
+      </div>
+      <div class="dummyTurn">Turn 4 · Nurse · Actions left: 3</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

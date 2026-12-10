@@ -540,6 +540,26 @@ h1,h2,h3,h4,p,button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCap
 
 /* larger text in the Menu, Log, Discard and Online windows */
 #menu,#logDialog,#discardDialog,#onlineDialog{font-size:16px}#menu p,#logDialog p,#discardDialog p,#onlineDialog p{font-size:15px}#menu h3,#logDialog h3,#discardDialog h3,#onlineDialog h3{font-size:16.5px}#menu button,#logDialog button,#discardDialog button,#onlineDialog button{font-size:16px}#menu input,#onlineDialog input,#menu select,#menu label,#onlineDialog label{font-size:15px}#logContent,#discardContent{font-size:15px}
+#menu,#onlineDialog{border:7px solid transparent;border-radius:16px;background-color:transparent;background-image:var(--parchTex),radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-size:240px 240px,auto,auto,auto;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36),0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6)}
+#menu{width:min(510px,94vw)}
+.menuHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.menuHead h2{margin:0;color:#1f3d2b}
+.verPill{font-size:12px;color:#5c513e;background:rgba(183,155,90,.2);padding:2px 8px;border-radius:999px;border:1px solid rgba(183,155,90,.45);white-space:nowrap}
+.menuCard{background:rgba(255,250,236,.68);border:1.5px solid rgba(183,155,90,.68);border-radius:10px;padding:10px 12px;margin-bottom:9px}
+.menuCard:last-of-type{margin-bottom:0}
+.menuSecTitle{margin:0 0 7px;font-size:14.5px;font-weight:700;color:#1f3d2b;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.menuCheck{margin:0;font-size:13.5px;font-weight:600;color:var(--ink)}
+.menuRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.menuLbl{font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.valBadge{font:700 12.5px var(--font);color:#1f3d2b;background:#fff9eb;border:1px solid var(--tanBorder);padding:1px 7px;border-radius:6px;white-space:nowrap}
+.menuSub{font-size:12px;line-height:1.35;color:#5c513e;margin-top:5px}
+.menuSub:empty{display:none}
+#menu input[type=range]{width:100%;accent-color:#1f5a3a;margin:0;flex:1 1 auto;min-width:0}
+#menu input[type=checkbox]{accent-color:#1f5a3a}
+#menu #soundTest{white-space:nowrap;font-size:13.5px;padding:4px 10px 5px}
+#menu #guideLink{white-space:nowrap;font-size:13.5px;padding:4px 11px 5px}
+#menu .choiceGroup{gap:5px}
+#menu .choiceGroup .chip{font-size:13px;padding:4px 9px 5px;white-space:nowrap}
 #discardDialog{width:min(420px,92vw);max-height:min(85vh,720px);user-select:none;overflow:hidden;border:7px solid transparent;border-radius:16px;background-color:transparent;background-image:var(--parchTex),radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-size:240px 240px,auto,auto,auto;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36),0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6)}#discardDialog[open]{display:flex;flex-direction:column}#discardDialog h2{flex:0 0 auto;touch-action:none}#discardContent{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}#discardDialog .discardSub{touch-action:none}#discardContent .discardSub{margin:0 0 8px;font-size:13.5px;color:#5a4b30}
 .discardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;cursor:default}
 .discardRow{--sc:#8b7b5b;display:flex;align-items:center;gap:9px;padding:6px 10px 6px 18px;border-radius:9px;background-color:#fffaf0;border:1px solid var(--tanBorder);box-shadow:inset 8px 0 0 var(--sc)}
@@ -729,7 +749,7 @@ aside #undo svg{width:17px;height:17px}
 #stripResizer{position:absolute;left:-7px;top:0;bottom:0;width:14px;cursor:ew-resize;touch-action:none;z-index:20}
 #stripResizer::after{content:'';position:absolute;left:6px;top:50%;transform:translateY(-50%);width:2px;height:44px;border-radius:2px;background:rgba(46,67,57,.28);transition:background .15s,height .15s}
 #stripResizer:hover::after,#stripResizer.drag::after{background:rgba(31,90,58,.75);height:72px}
-#videoStrip{padding:6px 8px;background-color:var(--parchLight);border:2px solid var(--tanBorder);border-radius:6px;display:flex;flex-direction:column;gap:6px}
+#videoStrip{padding:0;background:transparent;border:0;border-radius:0;display:flex;flex-direction:column;gap:5px}
 #videoBar{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 #videoBar.pill{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background-color:#e6cf9f;padding:3px;border-radius:999px;border:1px solid var(--tanBorder)}
 #videoBar .vidJoin{flex:1 1 auto;width:auto;font-size:13.5px;font-weight:600;padding:3px 9px 6px;line-height:1.2;border-radius:999px;background-color:#2f5d46;color:#f6e8cd;border-color:#1d4f33}

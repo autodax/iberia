@@ -41,13 +41,37 @@
 <section id="setupPanel"><h2>Starting choices</h2><div id="startFields"></div><label><span id="firstLabel">First player</span><select id="firstPlayer"></select></label><button id="begin">Begin game</button><p id="firstHint">Start in a city from your hand. Rulebook: the player holding the City card with the earliest founding date goes first — check your physical cards and choose here.</p></section>
 <section id="cityList" aria-label="Infected cities"></section>
 <section id="resources"><div class="resourceGrid"><span class="res" title="Outbreaks (the game is lost at 8)"><img data-tok="outbreak" alt="">Outbreaks <b id="outbreaks"></b></span><span class="res" title="Infection rate: cards drawn each Infection step"><img data-tok="infection_rate" alt="">Rate <b id="rate"></b></span><span class="res" title="Railroad tokens left in the supply"><img data-tok="railroad" class="wide" alt="">Rail supply <b id="railsSupply"></b></span><span class="res" title="Purification tokens left in the supply"><img data-tok="purification" alt="">Water <b id="waterSupply"></b></span></div><div id="cubeSupply" class="tokRow"></div><div id="researchStatus" class="tokRow"></div><div id="flags"></div></section></aside></main></div>
-<dialog id="menu"><h2>Settings</h2><p id="buildInfo" class="detail">Version v0.10.9 · built __BUILD__</p>
-<h3>Alerts and card reveals</h3><label>Reveal duration<select id="fxSpeed"><option value="0.5" selected>Short</option><option value="1">Medium</option><option value="2">Long</option><option value="0">Until clicked</option><option value="-1">Off (alerts still shown)</option></select></label><label class="check"><input id="sound" type="checkbox">Play sounds</label><label>Volume<input id="volume" type="range" min="0" max="100" step="5" value="70"></label><button id="soundTest" type="button" title="Plays a sound and shows what your browser is doing with audio">Test sound</button><div id="soundStatus" style="font-size:12px;opacity:.85;margin:2px 0 6px"></div><label title="Size of the cards that pop up when you hover or draw: 100% matches the cards in the side panel, 300% is three times that size">Card size<input id="cardSize" type="range" min="100" max="300" step="5" value="140"><span id="cardSizeVal">140%</span></label>
+<dialog id="menu">
+<div class="menuHead"><h2>Settings</h2><span id="buildInfo" class="verPill">Version v0.10.9 · built __BUILD__</span></div>
+<div class="menuCard">
+  <div class="menuSecTitle">Card Reveals &amp; Alerts</div>
+  <label>Reveal duration<select id="fxSpeed"><option value="0.5" selected>Short</option><option value="1">Medium</option><option value="2">Long</option><option value="0">Until clicked</option><option value="-1">Off (alerts only)</option></select></label>
+</div>
+<div class="menuCard">
+  <div class="menuSecTitle">Sound <label class="check menuCheck"><input id="sound" type="checkbox">Play sounds</label></div>
+  <div class="menuRow">
+    <span class="menuLbl">Volume</span>
+    <input id="volume" type="range" min="0" max="100" step="5" value="70" aria-label="Volume">
+    <span id="volumeVal" class="valBadge">70%</span>
+    <button id="soundTest" type="button" title="Plays a sound and shows what your browser is doing with audio">Test sound</button>
+  </div>
+  <div id="soundStatus" class="menuSub"></div>
+</div>
+<div class="menuCard">
+  <div class="menuSecTitle">Card Preview Size <span id="cardSizeVal" class="valBadge">140%</span></div>
+  <input id="cardSize" type="range" min="100" max="300" step="5" value="140" aria-label="Card size" title="Size of the cards that pop up when you hover or draw: 100% matches the cards in the side panel, 300% is three times that size">
+</div>
+<div class="menuCard">
+  <div class="menuSecTitle">Help &amp; Rules</div>
+  <div class="menuRow">
+    <a id="guideLink" class="btn" href="docs/Guide.pdf" target="_blank" rel="noopener" title="Open the rules summary (PDF) in a new window">Open the Guide (PDF)</a>
+    <span class="menuSub" style="margin:0;text-align:right">Base game + extra roles · 2–5 seats</span>
+  </div>
+</div>
 <div hidden><div class="dialogButtons"><button id="assetButton">Choose local asset folder</button><button id="assetClear">Use repo graphics</button></div><input id="assetFiles" type="file" webkitdirectory directory multiple hidden><p id="assetStatus" class="detail">Loading graphics from the GitHub repo…</p>
 <label class="check"><input id="showRegions" type="checkbox">Show region labels</label><label class="check"><input id="showNames" type="checkbox">Show city names</label>
 </div>
-<h3>Help</h3><p><a id="guideLink" href="docs/Guide.pdf" target="_blank" rel="noopener" title="Open the rules summary (PDF) in a new window">Open the Guide (rules summary, PDF)</a></p>
-<p class="notice">Base game plus extra roles, 2–5 seats. Use the Game button to start a game on this device or online with others.</p></dialog>
+</dialog>
 <dialog id="onlineDialog">
 <div id="wiz">
 <section class="wsec" data-step="how"><div class="wh"><b class="wn">1</b><div class="wtt"><span class="wt">How do you want to play?</span><span class="wsum"></span></div><button type="button" class="wchg">Change</button></div>

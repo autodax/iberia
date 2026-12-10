@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iberia — Settings & Game Window Mock-ups</title>
+<style>
+  :root{
+    --font:'Literata',Georgia,serif;
+    --parchLight:#fbf2dc;
+    --tan:#ead7b0;
+    --tanBorder:#b79b5a;
+    --ink:#2b2418;
+    --inkSoft:#5c513e;
+    --forest:#1f5a3a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:24px;
+    background:#1e2620;
+    color:#f6ecd4;
+    font-family:var(--font);
+  }
+  h1{margin:0 0 6px;font-size:22px;color:#f4d476}
+  .lead{margin:0 0 20px;font-size:14px;color:#d6cbb2}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(460px,1fr));
+    gap:24px;
+    align-items:start;
+  }
+  .optWrap{display:flex;flex-direction:column;gap:10px}
+  .optLabel{font-size:15px;font-weight:700;color:#f4d476;letter-spacing:.02em}
+  .optDesc{font-size:13px;color:#d6cbb2;margin:-6px 0 2px}
+
+  /* Shared gold-brass frame */
+  .goldWin{
+    border:7px solid transparent;
+    border-radius:16px;
+    padding:16px 20px;
+    color:var(--ink);
+    background-image:
+      radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),
+      linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),
+      linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);
+    background-origin:padding-box,border-box,border-box;
+    background-clip:padding-box,border-box,border-box;
+    box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36),0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6);
+  }
+
+  .winHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .winHead h2{margin:0;font-size:21px;color:#1f3d2b}
+  .verPill{font-size:12px;color:var(--inkSoft);background:rgba(183,155,90,.2);padding:2px 8px;border-radius:999px;border:1px solid rgba(183,155,90,.4)}
+
+  /* Controls */
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font:600 13.5px/1.2 var(--font);
+    padding:5px 10px 6px;border-radius:8px;
+    background:#efe0bc;border:1.5px solid var(--tanBorder);color:var(--ink);cursor:pointer;
+  }
+  .chip.on{background:#fff9eb;border:2px solid var(--forest);color:#1c472f;font-weight:700}
+  .btn{
+    font:600 13.5px/1.2 var(--font);
+    padding:5px 12px 6px;border-radius:8px;
+    background:#efe0bc;border:1.5px solid var(--tanBorder);color:var(--ink);cursor:pointer;
+  }
+  .btn.green{background:var(--forest);color:#fbf2dc;border-color:#153d27}
+  input[type=range]{width:100%;accent-color:var(--forest);cursor:pointer}
+  input[type=checkbox]{accent-color:var(--forest);width:16px;height:16px;vertical-align:middle;margin-right:6px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lbl{font-size:14px;font-weight:600;color:var(--ink)}
+  .sub{font-size:12.5px;color:var(--inkSoft);line-height:1.35;margin:4px 0 0}
+  .valBadge{font:700 13px var(--font);color:#1f3d2b;background:#fff9eb;border:1px solid var(--tanBorder);padding:1px 7px;border-radius:6px}
+
+  /* Option 1: Grouped Parchment Cards */
+  .cardSec{
+    background:rgba(255,250,236,.65);
+    border:1.5px solid rgba(183,155,90,.65);
+    border-radius:10px;
+    padding:10px 12px;
+    margin-bottom:10px;
+  }
+  .cardSec:last-child{margin-bottom:0}
+  .secTitle{margin:0 0 8px;font-size:14px;font-weight:700;color:#1f3d2b;display:flex;align-items:center;justify-content:space-between}
+
+  /* Option 2: Two-column compact */
+  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+
+  /* Option 3: Clean Hairline Dividers */
+  .divSec{padding:10px 0;border-top:1px solid rgba(135,91,22,.28)}
+  .divSec:first-of-type{border-top:none;padding-top:2px}
+  .capTitle{margin:0 0 7px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b4812}
+
+  /* Game Window preview */
+  .gamePreview{margin-top:26px;max-width:520px}
+  .wsec{background:rgba(255,250,236,.72);border:1.5px solid var(--tanBorder);border-radius:10px;padding:10px 12px}
+  .wpaths{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .wpath{text-align:left;padding:8px 10px;border-radius:8px;background:#efe0bc;border:1.5px solid var(--tanBorder);font:700 13.5px var(--font);color:var(--ink)}
+  .wpath.on{background:#fff9eb;border:2px solid var(--forest);color:#1c472f}
+  .wpath small{display:block;font-weight:500;font-size:12px;color:var(--inkSoft);margin-top:2px}
+</style>
+</head>
+<body>
+<h1>Settings Window — 3 Layout Options</h1>
+<p class="lead">All three options use the 3D gold-brass border, Fine Atlas Parchment, and forest-green accents.</p>
+
+<div class="grid">
+  <!-- OPTION 1 -->
+  <div class="optWrap">
+    <div class="optLabel">Option 1 · Grouped Parchment Cards</div>
+    <div class="optDesc">Each topic sits in its own soft-bordered card: Alerts, Sound, Card Size, and Help.</div>
+    <div class="goldWin" id="opt1">
+      <div class="winHead">
+        <h2>Settings</h2>
+        <span class="verPill">v0.10.10 · Dec 10 22:41 UTC</span>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Card Reveals &amp; Alerts</div>
+        <div class="sub" style="margin:0 0 6px">How long drawn cards and alerts stay on screen:</div>
+        <div class="chips">
+          <span class="chip">Short</span><span class="chip on">Medium</span><span class="chip">Long</span><span class="chip">Until clicked</span><span class="chip">Off</span>
+        </div>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Sound <label style="font-weight:600;font-size:13.5px"><input type="checkbox" checked>Play sounds</label></div>
+        <div class="row" style="gap:10px">
+          <span class="lbl" style="white-space:nowrap">Volume</span>
+          <input type="range" value="70">
+          <button class="btn" style="white-space:nowrap">Test sound</button>
+        </div>
+        <div class="sub">Audio engine running · Web Audio · 70%</div>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Card Preview Size <span class="valBadge">215%</span></div>
+        <input type="range" min="100" max="300" value="215">
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Help &amp; Rules</div>
+        <div class="row">
+          <button class="btn">Open the Guide (PDF)</button>
+          <span class="sub" style="margin:0;text-align:right">Base game + extra roles · 2–5 seats</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTION 2 -->
+  <div class="optWrap">
+    <div class="optLabel">Option 2 · Two-Column Compact</div>
+    <div class="optDesc">Shorter overall height by placing Sound and Display/Help side-by-side.</div>
+    <div class="goldWin" id="opt2">
+      <div class="winHead">
+        <h2>Settings</h2>
+        <span class="verPill">v0.10.10 · Dec 10 22:41 UTC</span>
+      </div>
+      <div class="cardSec">
+        <div class="secTitle">Card Reveals &amp; Alerts</div>
+        <div class="chips">
+          <span class="chip">Short</span><span class="chip on">Medium</span><span class="chip">Long</span><span class="chip">Until clicked</span><span class="chip">Off</span>
+        </div>
+      </div>
+      <div class="twoCol">
+        <div class="cardSec" style="margin:0">
+          <div class="secTitle">Sound</div>
+          <label class="lbl" style="display:block;margin-bottom:8px"><input type="checkbox" checked>Play sounds</label>
+          <div class="row" style="margin-bottom:4px"><span class="sub" style="margin:0">Volume</span><span class="valBadge">70%</span></div>
+          <input type="range" value="70" style="margin-bottom:8px">
+          <button class="btn" style="width:100%">Test sound</button>
+        </div>
+        <div class="cardSec" style="margin:0;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="secTitle">Card Preview <span class="valBadge">215%</span></div>
+            <input type="range" min="100" max="300" value="215">
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(183,155,90,.4)">
+            <div class="secTitle" style="margin-bottom:6px">Help</div>
+            <button class="btn" style="width:100%">Open the Guide (PDF)</button>
+          </div>
+        </div>
+      </div>
+      <div class="sub" style="text-align:center">Base game plus extra roles, 2–5 seats. Use <b>Game</b> to start locally or online.</div>
+    </div>
+  </div>
+
+  <!-- OPTION 3 -->
+  <div class="optWrap">
+    <div class="optLabel">Option 3 · Clean Hairline Dividers</div>
+    <div class="optDesc">Airy, book-like sections separated by thin gold rules (no inner boxes).</div>
+    <div class="goldWin" id="opt3">
+      <div class="winHead" style="justify-content:center;flex-direction:column;align-items:center;text-align:center;gap:3px">
+        <h2 style="font-size:23px">Settings</h2>
+        <span class="sub" style="margin:0">Version v0.10.10 · built Dec 10 22:41 UTC</span>
+      </div>
+      <div class="divSec">
+        <div class="capTitle">Card Reveals &amp; Alerts</div>
+        <div class="chips">
+          <span class="chip">Short</span><span class="chip on">Medium</span><span class="chip">Long</span><span class="chip">Until clicked</span><span class="chip">Off</span>
+        </div>
+      </div>
+      <div class="divSec">
+        <div class="capTitle">Sound</div>
+        <div class="row" style="margin-bottom:6px">
+          <label class="lbl"><input type="checkbox" checked>Play sounds</label>
+          <button class="btn">Test sound</button>
+        </div>
+        <div class="row" style="gap:10px">
+          <span class="sub" style="margin:0;white-space:nowrap">Volume</span>
+          <input type="range" value="70">
+          <span class="valBadge">70%</span>
+        </div>
+      </div>
+      <div class="divSec">
+        <div class="capTitle">Card Preview Size</div>
+        <div class="row" style="gap:10px">
+          <input type="range" min="100" max="300" value="215">
+          <span class="valBadge">215%</span>
+        </div>
+      </div>
+      <div class="divSec" style="padding-bottom:2px">
+        <div class="capTitle">Help &amp; Rules</div>
+        <div class="row">
+          <button class="btn">Open the Guide (PDF)</button>
+          <span class="sub" style="margin:0">2–5 seats · local or online</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Game Window Gold Border Preview -->
+<div class="gamePreview">
+  <div class="optLabel" style="margin-bottom:6px">Game Window · Matching Gold-Brass Border</div>
+  <div class="goldWin" id="gameWin">
+    <div class="wsec">
+      <div class="row"><strong style="color:#1f3d2b">1. How do you want to play?</strong></div>
+      <div class="wpaths">
+        <div class="wpath on">This device only<small>Everyone takes turns at this screen.</small></div>
+        <div class="wpath">Host an online game<small>Invite friends with a room code.</small></div>
+        <div class="wpath">Join an online game<small>Enter a code or invite link.</small></div>
+        <div class="wpath">Save or restore<small>Export or load a saved game.</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
