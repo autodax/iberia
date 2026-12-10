@@ -332,6 +332,20 @@ function playRailHammer(durationMs=800){
     }
   }
 }
+function playPingTone(soft){
+  if(!sndPrefs.on)return;
+  unlockSound(true);
+  if(!sndCtx||sndCtx.state!=='running')return;
+  let now=sndCtx.currentTime+0.01,vol=sndPrefs.vol*SND_BOOST*(soft?0.18:0.25);
+  for(let [dt,freq,dur] of [[0,660,0.09],[0.075,880,0.14]]){
+    let o=sndCtx.createOscillator(),g=sndCtx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(freq,now+dt);
+    g.gain.setValueAtTime(0.0001,now+dt);
+    g.gain.linearRampToValueAtTime(vol,now+dt+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+dt+dur);
+    o.connect(g).connect(masterOut());o.start(now+dt);o.stop(now+dt+dur+0.01);
+  }
+}
 // "Test sound": plays a sound on demand and reports what the browser is doing, so problems can be pinned down
 async function testSound(){let out=$('soundStatus');let say=t=>{out.textContent=t};say('Testing…');
  let log=[];try{unlockSound(true);if(!sndCtx){say('This browser has no Web Audio. Falling back to a plain audio element.');soundBeep(soundUrl('cube'),.9,0);return}
@@ -489,11 +503,43 @@ function setBoardMode(on){if(on===bmOn)return;bmOn=on;let app=$('app'),main=docu
  }
  app.classList.toggle('bm',on);$('ringToggle').onclick=toggleRing;
  let tb=$('topBtns'),bf=$('boardFrame');if(!tb){tb=el('div',{id:'topBtns'},bf);el('div',{id:'cubeCounts'},bf);el('div',{id:'tokTip',hidden:true},bf);el('div',{id:'verTag',innerHTML:'v'+UI_VERSION+'<br>built __BUILD__'},bf);svg('svg',{id:'ringLines'},ring)}
- for(let id of ['newButton','menuButton','logButton','rulesLink'])on?tb.appendChild($(id)):$('footer').before($(id));tb.hidden=!on;$('cubeCounts').hidden=!on;
+ for(let id of ['newButton','menuButton','logButton','rulesLink'])on?tb.appendChild($(id)):$('footer').before($(id));
+ let pb=$('pingBtn');if(!pb){pb=el('button',{id:'pingBtn',type:'button',textContent:'Ping',title:'Point on the map (or Option-click)'},tb);pb.onclick=()=>togglePing()}else if(on)tb.appendChild(pb);pb.hidden=!on;
+ tb.hidden=!on;$('cubeCounts').hidden=!on;
  if(on){for(let id of ['setupPanel','turnBox','hands','message','turnStatus','resources'])R.appendChild($(id));ring.appendChild($('actionButtons'));let pp=$('pawnPanel');if(!pp)pp=el('div',{id:'pawnPanel',hidden:true},bf);el('div',{id:'pawnNote'},pp);for(let id of ['actionForm','confirm','actionHint'])pp.appendChild($(id));aside.style.display='none';R.style.display=''}
  else{for(let id of ASIDE_IDS)aside.appendChild($(id));$('actionArea').insertBefore($('actionButtons'),$('actionForm'));{let aa=$('actionArea');for(let id of ['actionForm','confirm','actionHint'])aa.appendChild($(id));let pp=$('pawnPanel');if(pp)pp.hidden=true}aside.style.display='';R.style.display='none'}
  if(typeof Video!=='undefined')Video.render();
  ringOpen=false;if(typeof state!=='undefined'&&state)setTimeout(render,0)}
+let pingMode=false;
+function togglePing(force){pingMode=force===undefined?!pingMode:!!force;let b=$('pingBtn');if(b)b.classList.toggle('on',pingMode);let bf=$('boardFrame');if(bf)bf.classList.toggle('pingMode',pingMode)}
+function showMapPing(p){
+  let g=$('flyers');if(!g||!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
+  let col=p.color||'#ffd93a',grp=svg('g',{'pointer-events':'none'},g);
+  let reduced=+$('fxSpeed').value<0||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(let n=0;n<2;n++)svg('circle',{cx:p.x,cy:p.y,r:24,fill:'none',stroke:col,'stroke-width':5,class:reduced?'':'mapPingRing',style:reduced?'':('animation-delay:'+n*.22+'s')},grp);
+  svg('circle',{cx:p.x,cy:p.y,r:8,fill:col,stroke:'#fff','stroke-width':2.5},grp);
+  if(p.name){
+    let t=svg('text',{x:p.x,y:p.y-24,'text-anchor':'middle',fill:'#fff8e7',stroke:'#2b1e10','stroke-width':5,'paint-order':'stroke',style:'font:700 22px var(--font)'},grp);
+    t.textContent=p.name;
+  }
+  playPingTone(true);
+  setTimeout(()=>grp.remove(),2100);
+}
+$('boardFrame')?.addEventListener('click',e=>{
+  if(!pingMode&&!e.altKey)return;
+  if(e.target.closest&&e.target.closest('#topBtns,#pingBtn'))return;
+  let b=$('board'),m=b&&b.getScreenCTM();if(!m)return;
+  e.preventDefault();e.stopPropagation();
+  let x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;
+  if(pingMode)togglePing(false);
+  let mySeat=typeof Net!=='undefined'&&Net.active&&state&&state.players?state.players.findIndex((_,i)=>mine(i)):-1;
+  let color=mySeat>=0&&state.players[mySeat]?PAWN[state.players[mySeat].role]:'#ffd93a';
+  let name=typeof Net!=='undefined'&&Net.active?(Net.name||''):'';
+  let pt={x:Math.round(x),y:Math.round(y),color,name};
+  showMapPing(pt);
+  if(typeof Net!=='undefined'&&Net.active)Net.sendHint({ping:pt});
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pingMode)togglePing(false)});
 function ringAvail(){return bmOn&&state.status==='playing'&&state.phase==='actions'&&holdActive==null&&mine(state.active)&&!inLobby()&&!fxCurrent&&!fxQueue.length&&!mapPick&&!mode}
 let ringWait=0,ringWaitT=0;
 function lastIsDiscard(){let c=commands[commands.length-1];return !!c&&c.type==='discard'&&history.length>0}
@@ -1344,7 +1390,15 @@ function render(){setTimeout(warmNext,0);{let nf=state.status==='playing'&&!['ep
  $('outbreaks').textContent=shownOut()+'/8';$('rate').textContent=RATE[shownRate()];$('railsSupply').textContent=state.railSupply;$('waterSupply').textContent=state.waterSupply;drawSupply();
  let flags=[];if(state.goodSeason)flags.push('Good Season pending: next infection step draws 1 bottom card');if(state.phase==='infection'&&state.infectionFromBottom)flags.push('Good Season: drawing from the bottom');if(state.doubleRailUsed)flags.push('Railwayman double build used this turn');if(state.phase==='actions'&&p.role==='nurse'&&state.prevention===null)flags.push(state.actions===0?'Choose a region for the Nurse prevention token':'Nurse prevention token will be placed before drawing cards');$('flags').textContent=flags.join(' · ');
  let np=$('nextPhase'),nPend=state.phase==='actions'&&p.role==='nurse'&&state.prevention===null;np.hidden=['setup','ended'].includes(state.phase)||!mine(state.active);np.disabled=holdActive!=null||!!fxCurrent||fxQueue.length>0||fullNow().length>0&&state.phase!=='epidemic';np.textContent=nPend?'Place prevention token':state.phase==='actions'&&state.noRedraw?'End extra actions and continue the infection step':state.phase==='actions'?(p.role==='time_traveler'?(influx(state)?'End actions, move patients and start infection step':'End actions and start infection step'):(influx(state)?'End actions, move patients and draw cards':'End actions and draw cards')):state.phase==='epidemic'?'Resolve next Epidemic':'Infect next city · '+state.infectionRemaining+' left';
- fitLayout();drawAction();if(bmOn&&mode&&mode!=='peek'&&mode!=='purify'&&canAct())el('button',{className:'cancelMode',textContent:'Cancel',onclick:()=>{mode='';selectedCards=[];render()}},$('actionForm'));onlineHint();drawHands();updateStatus();paint();positionRing()}
+ fitLayout();drawAction();if(bmOn&&mode&&mode!=='peek'&&mode!=='purify'&&canAct())el('button',{className:'cancelMode',textContent:'Cancel',onclick:()=>{mode='';selectedCards=[];render()}},$('actionForm'));onlineHint();drawHands();updateStatus();paint();positionRing();updateTurnAlert()}
+const BASE_TITLE=document.title;
+let wasMyTurn=false;
+function updateTurnAlert(){
+  let myTurn=!!(typeof Net!=='undefined'&&Net.active&&Net.status==='connected'&&!inLobby()&&state&&state.status==='playing'&&(mine(state.active)||document.querySelector('#choiceDialog[open]')));
+  document.title=myTurn?'Your turn · Iberia':BASE_TITLE;
+  if(myTurn&&!wasMyTurn&&document.hidden)playPingTone(false);
+  wasMyTurn=myTurn;
+}
 
 /* ---------- events ---------- */
 // Drawn cards slide into the hand from the board side. The hand and the side panel clip their contents, so the sliding card is drawn as a copy in a layer above everything; the real card stays hidden until the copy arrives.
@@ -1536,7 +1590,7 @@ const Net=createNet({
     loadState:(s,cmds)=>{invariant(s);state=s;history=[];commands=Array.isArray(cmds)?cmds:[];mode='';selectedCards=[];resetFx();recompute();render()},
     apply:cmd=>{let n;try{n=transact(state,cmd)}catch(e){return {ok:false,error:e.needChoice?'Incomplete choices':e.message}}try{commit(cmd,n,true)}catch(e){console.error(e)}return {ok:true,sum:netSum()}},
     checksum:netSum,
-    onHint:h=>{if(h&&'pend' in h){if(h.pend&&mine(h.pend.seat))showRemoteNote(null);else showRemoteNote(h.pend);return}if(!h||!h.fx)return;if(h.fx.kind==='infection')skipInfFx=h.fx.city;else if(h.fx.kind==='epidemic')skipEpi=h.fx.city;else return;queueFx([h.fx]);setTimeout(()=>{if(skipInfFx===h.fx.city)skipInfFx=null;if(skipEpi===h.fx.city)skipEpi=null},120000)},   // the other player is choosing which purification token protects this city: show the card now
+    onHint:h=>{if(h&&h.ping){showMapPing(h.ping);return}if(h&&'pend' in h){if(h.pend&&mine(h.pend.seat))showRemoteNote(null);else showRemoteNote(h.pend);return}if(!h||!h.fx)return;if(h.fx.kind==='infection')skipInfFx=h.fx.city;else if(h.fx.kind==='epidemic')skipEpi=h.fx.city;else return;queueFx([h.fx]);setTimeout(()=>{if(skipInfFx===h.fx.city)skipInfFx=null;if(skipEpi===h.fx.city)skipEpi=null},120000)},   // the other player is choosing which purification token protects this city: show the card now
     onStart:g=>startGameLocal(g.seed,g.difficulty,g.roles,g.challenges),
     ask:q=>ask(q),
     choose:async s=>{ceFrom=s.edgeFrom||null;nursePick=!!s.nurse;try{return await choose(s.title,s.options,s.labels,s.noCancel,s.card)}finally{ceFrom=null;nursePick=false;paint()}},

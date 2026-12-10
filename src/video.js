@@ -8,6 +8,8 @@ const Video=(()=>{
   let idleTimer=null,warnTimer=null,warnTick=null,warnEnd=0,lastAct=0;
   let showSelf=(()=>{try{return localStorage.getItem('iberiaSelfView')==='1'}catch(e){return false}})();
   let vidZoom=(()=>{try{let v=+localStorage.getItem('iberiaVidZoom');return ZOOMS.includes(v)?v:1}catch(e){return 1}})();
+  let vidPan=(()=>{try{let o=JSON.parse(localStorage.getItem('iberiaVidPan')||'null');return o&&Number.isFinite(o.x)&&Number.isFinite(o.y)?{x:Math.max(-1,Math.min(1,o.x)),y:Math.max(-1,Math.min(1,o.y))}:{x:0,y:0}}catch(e){return {x:0,y:0}}})();
+  function savePan(){try{localStorage.setItem('iberiaVidPan',JSON.stringify(vidPan))}catch(e){}}
   let localStream=null,selfStream=null,vidSender=null,cropState=null,pc=null,sessionId='',localTracks={audio:'',video:''};
   let remoteSubs=new Map();   // pid -> {sessionId,audioTrack,videoTrack,mids:[],stream:MediaStream}
   let midMap=new Map();       // mid -> {pid,kind}
@@ -127,7 +129,9 @@ const Video=(()=>{
       const z=st.zoom,ar=cv.width/cv.height;
       let bw=vw,bh=vh;
       if(vw/vh>ar)bw=vh*ar;else bh=vw/ar;
-      const sw=bw/z,sh=bh/z,sx=(vw-sw)/2,sy=(vh-sh)/2;
+      const sw=bw/z,sh=bh/z,maxX=(vw-sw)/2,maxY=(vh-sh)/2;
+      const sx=Math.max(0,Math.min(vw-sw,maxX+vidPan.x*maxX));
+      const sy=Math.max(0,Math.min(vh-sh,maxY+vidPan.y*maxY));
       ctx.drawImage(vid,sx,sy,sw,sh,0,0,cv.width,cv.height);
     };
     st.tm=setInterval(draw,50);
@@ -214,25 +218,25 @@ const Video=(()=>{
     render();
     enq(()=>syncRemote(myGen));
   }
-  async function join(){
+  async function join(voiceOnly){
     if(joined||joining||!Net.active)return;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
       errMsg='This browser does not support camera or microphone chat.';render();return;
     }
-    joining=true;errMsg='';micOn=true;camOn=true;const myGen=++gen;render();
+    joining=true;errMsg='';micOn=true;camOn=!voiceOnly;const myGen=++gen;render();
     try{if(typeof sndKeep!=='undefined'&&sndKeep)sndKeep.pause()}catch(e){}
     try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
     const grab=async()=>{
+      const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+      if(voiceOnly)return await navigator.mediaDevices.getUserMedia({audio,video:false});
       try{
         return await navigator.mediaDevices.getUserMedia({
-          audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+          audio,
           video:{width:{ideal:480},height:{ideal:360},frameRate:{ideal:20,max:24}}
         });
       }catch(e){
         if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='OverconstrainedError')){
-          return await navigator.mediaDevices.getUserMedia({
-            audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false
-          });
+          return await navigator.mediaDevices.getUserMedia({audio,video:false});
         }
         throw e;
       }
@@ -382,7 +386,9 @@ const Video=(()=>{
     const others=((Net.lobby&&Net.lobby.people)||[]).filter(p=>p.id!==Net.myId&&p.connected&&p.video);
     if(!joined){
       const b=el('button',{type:'button',className:'vidJoin',textContent:joining?'Connecting…':'Join Video',disabled:joining},bar);
-      b.onclick=join;
+      b.onclick=()=>join(false);
+      const vb=el('button',{type:'button',className:'vidVoice',title:'Join with voice only (no camera)','aria-label':'Join with voice only',innerHTML:ICO.micOn,disabled:joining},bar);
+      vb.onclick=()=>join(true);
       if(others.length)el('span',{className:'vidHint',textContent:others.length+' in video'},bar);
     }else{
       icoBtn('vidIco '+(micOn?'on':'off'),micOn?ICO.micOn:ICO.micOff,micOn?'Mute microphone':'Unmute microphone',toggleMic,bar);
@@ -428,6 +434,29 @@ const Video=(()=>{
       tile.style.setProperty('--pc',personSeatColor(t.pid));
       tile.classList.toggle('self',t.self);
       tile.classList.toggle('pip',!!t.pip);
+      const canPan=t.self&&!!cropState&&vidZoom>1;
+      tile.classList.toggle('pannable',canPan);
+      tile.title=canPan?'Drag to re-center · Double-click to reset':'';
+      if(t.self&&!tile._panBound){
+        tile._panBound=true;
+        let drag=null;
+        tile.addEventListener('pointerdown',e=>{
+          if(!cropState||vidZoom<=1||e.button>0)return;
+          drag={x:e.clientX,y:e.clientY,px:vidPan.x,py:vidPan.y,w:tile.clientWidth||120,h:tile.clientHeight||90};
+          tile.classList.add('panning');
+          try{tile.setPointerCapture(e.pointerId)}catch(_){}
+          e.preventDefault();
+        });
+        tile.addEventListener('pointermove',e=>{
+          if(!drag)return;
+          const dx=(e.clientX-drag.x)/drag.w,dy=(e.clientY-drag.y)/drag.h;
+          vidPan={x:Math.max(-1,Math.min(1,drag.px+dx*2)),y:Math.max(-1,Math.min(1,drag.py-dy*2))};
+        });
+        const endPan=()=>{if(!drag)return;drag=null;tile.classList.remove('panning');savePan()};
+        tile.addEventListener('pointerup',endPan);
+        tile.addEventListener('pointercancel',endPan);
+        tile.addEventListener('dblclick',()=>{if(!cropState||vidZoom<=1)return;vidPan={x:0,y:0};savePan()});
+      }
       let vid=tile.querySelector('video');
       const hasLiveVid=t.stream&&t.camOn&&t.stream.getVideoTracks().length>0;
       if(t.stream&&(hasLiveVid||!t.self)){

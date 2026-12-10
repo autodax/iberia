@@ -1,4 +1,8 @@
 ## Latest
+- Added a **Ping** button in the top bar (and Option-click on Mac) to flash a glowing ring with your name on any city or region for both players.
+- Added a `"Your turn · Iberia"` browser tab title and gentle chime when it becomes your turn (or a choice pops up) while you're in another tab.
+- Added a mic-only **Voice** join button next to **Join Video** so you can join without turning on a camera.
+- Added drag-to-pan on your zoomed self-view video tile (double-click to re-center) so off-center iPad cameras can be framed cleanly.
 - Lowered the side panel's minimum resizable width (from 190 px down to 100 px) with a slightly wider touch-friendly drag handle so the board can fill more vertical space on iPad.
 - Added a camera zoom toggle (`1×`, `1.5×`, `2×`, `2.5×`, remembered per device) to the video chat bar so wide-angle iPad cameras can zoom in closer.
 - Added a 19-minute inactivity warning popup with a 60-second countdown before video chat disconnects; moving the mouse, tapping, or clicking dismisses it and restarts the timer.
