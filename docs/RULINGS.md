@@ -7,7 +7,6 @@ Sources: docs/Iberia_rulebook.pdf and docs/Guide.pdf in this repo.
 - Railwayman may build two adjacent railroads with one action, once per turn. Train/ship passengers must consent.
 - Starting player: the game preselects the player whose City card has the earliest founding date (rulebook). Ties and overrides stay a manual choice. Dates are in docs/FOUNDING_DATES.md.
 - Hospitals: one per color; building another moves it.
-- Blue and black arrows on the board are decorative and ignored.
 - Founding dates: all 48 confirmed from the printed City cards.
 - Checked against Guide.pdf in v0.9.1: both ways of purifying water, the Agronomist's extra token, the Scientist's any-color purify, one cube per Treat even after research, any start city when a hand has no City card, losing when fewer than 2 Player cards remain, and the hand limit applying only after Epidemics.
 - Undo: allowed for any action, Event or discard that reveals no hidden cards. Drawing Player cards, Epidemics, infections, the Scientist's peek and Begin game clear the undo history, and so does the end of the game.

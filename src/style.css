@@ -677,7 +677,7 @@ html.uiScale #choiceDialog.mapPick:not(.pawnAlert){transform-origin:100% 0}
 html.uiScale #choiceDialog.sideChoice{max-height:calc((100vh - 16px) / var(--ui))}
 html.uiScale #eventDialog.sideDialog{max-height:calc(60vh / var(--ui))}
 html.uiScale #pawnPanel,html.uiScale #tokTip{scale:var(--ui);transform-origin:0 0}
-html.uiScale #fx>*,html.uiScale #turnPop,html.uiScale #remoteNote{scale:var(--ui)}
+html.uiScale #fx>*,html.uiScale #turnPop,html.uiScale #remoteNote,html.uiScale #videoIdleWarn{scale:var(--ui)}
 html.uiScale #cardPreview{scale:var(--ui);transform-origin:100% 0;right:calc(var(--stripW,214px) + 40px)}
 html.uiScale #app.bm{padding:2px;border-radius:0}html.uiScale #app.bm main{gap:3px;justify-content:center}
 html.uiScale #ring button{scale:var(--ui)}html.uiScale #app.bm #rightStrip{position:relative;z-index:8}
@@ -726,8 +726,8 @@ aside #undo svg{width:17px;height:17px}
 
 /* Resizable right panel & top video chat strip */
 #rightStrip{position:relative}
-#stripResizer{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:ew-resize;touch-action:none;z-index:20}
-#stripResizer::after{content:'';position:absolute;left:4px;top:50%;transform:translateY(-50%);width:2px;height:44px;border-radius:2px;background:rgba(46,67,57,.28);transition:background .15s,height .15s}
+#stripResizer{position:absolute;left:-7px;top:0;bottom:0;width:14px;cursor:ew-resize;touch-action:none;z-index:20}
+#stripResizer::after{content:'';position:absolute;left:6px;top:50%;transform:translateY(-50%);width:2px;height:44px;border-radius:2px;background:rgba(46,67,57,.28);transition:background .15s,height .15s}
 #stripResizer:hover::after,#stripResizer.drag::after{background:rgba(31,90,58,.75);height:72px}
 #videoStrip{padding:6px 8px;background-color:var(--parchLight);border:2px solid var(--tanBorder);border-radius:6px;display:flex;flex-direction:column;gap:6px}
 #videoBar{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
@@ -735,6 +735,7 @@ aside #undo svg{width:17px;height:17px}
 #videoBar .vidJoin{flex:1 1 auto;width:auto;font-size:13.5px;font-weight:600;padding:3px 9px 6px;line-height:1.2;border-radius:999px;background-color:#2f5d46;color:#f6e8cd;border-color:#1d4f33}
 #videoBar .vidJoin:hover{background-color:#34503f}
 #videoBar .vidIco{height:27px;padding:0;margin:0;border:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background-image:none}
+#videoBar .vidIco.vidZoom{font:700 11.5px/1 var(--font);letter-spacing:-.02em}
 #videoBar .vidIco svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #videoBar .vidIco.on{background-color:#516b60;color:#f6e8cd}
 #videoBar .vidIco.on:hover{background-color:#445c52}
@@ -754,3 +755,6 @@ aside #undo svg{width:17px;height:17px}
 .vidName{position:absolute;left:4px;bottom:3px;max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(20,28,22,.72);color:#f6e8cd;font-size:11px;font-weight:600;padding:1px 5px 2px;border-radius:4px;pointer-events:none}
 .vidMic{position:absolute;right:4px;top:3px;background:rgba(156,31,20,.88);color:#f6e8cd;font-size:10.5px;font-weight:700;padding:1px 5px 2px;border-radius:4px;pointer-events:none}
 #videoMsg{margin:0;font-size:12.5px;line-height:1.35;color:#8a3b12}
+#videoIdleWarn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;cursor:pointer}
+#videoIdleWarn .vidWarnIco{width:26px;height:26px;flex:none;color:#7e1d14}
+#videoIdleWarn .vidWarnIco svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

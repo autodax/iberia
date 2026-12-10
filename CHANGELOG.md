@@ -1,4 +1,7 @@
 ## Latest
+- Lowered the side panel's minimum resizable width (from 190 px down to 100 px) with a slightly wider touch-friendly drag handle so the board can fill more vertical space on iPad.
+- Added a camera zoom toggle (`1×`, `1.5×`, `2×`, `2.5×`, remembered per device) to the video chat bar so wide-angle iPad cameras can zoom in closer.
+- Added a 19-minute inactivity warning popup with a 60-second countdown before video chat disconnects; moving the mouse, tapping, or clicking dismisses it and restarts the timer.
 - Replaced the video control buttons with a subtle single-row slim pill icon bar below the video frame (Mic, Camera, Self-view, Leave) using muted Iberia green, cream, and terracotta states.
 - Added a 20-minute inactivity timeout to video chat so an unattended browser tab automatically disconnects and never wastes Cloudflare bandwidth.
 - Fixed iPad Safari's "AudioSession category is not compatible with audio capture" error by switching the audio session to play-and-record while video chat is active.

@@ -2,10 +2,13 @@
 const Video=(()=>{
   const ICE_SERVERS=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
   const IDLE_MS=20*60*1000;
+  const WARN_MS=19*60*1000;
+  const ZOOMS=[1,1.5,2,2.5];
   let joined=false,joining=false,micOn=true,camOn=true,hasCam=false,errMsg='',needGesture=false;
-  let idleTimer=null;
+  let idleTimer=null,warnTimer=null,warnTick=null,warnEnd=0,lastAct=0;
   let showSelf=(()=>{try{return localStorage.getItem('iberiaSelfView')==='1'}catch(e){return false}})();
-  let localStream=null,pc=null,sessionId='',localTracks={audio:'',video:''};
+  let vidZoom=(()=>{try{let v=+localStorage.getItem('iberiaVidZoom');return ZOOMS.includes(v)?v:1}catch(e){return 1}})();
+  let localStream=null,selfStream=null,vidSender=null,cropState=null,pc=null,sessionId='',localTracks={audio:'',video:''};
   let remoteSubs=new Map();   // pid -> {sessionId,audioTrack,videoTrack,mids:[],stream:MediaStream}
   let midMap=new Map();       // mid -> {pid,kind}
   let queue=Promise.resolve(),gen=0;
@@ -39,18 +42,107 @@ const Video=(()=>{
   function stopLocal(){
     if(localStream){for(const t of localStream.getTracks()){try{t.stop()}catch(e){}}localStream=null}
   }
-  function bumpIdle(){
-    clearTimeout(idleTimer);idleTimer=null;
+  function hideIdleWarn(){
+    clearInterval(warnTick);warnTick=null;
+    const w=$('videoIdleWarn');if(w)w.remove();
+  }
+  function showIdleWarn(){
     if(!joined)return;
+    hideIdleWarn();
+    warnEnd=Date.now()+(IDLE_MS-WARN_MS);
+    const w=el('div',{id:'videoIdleWarn',className:'goldAlert',role:'alertdialog'},document.body);
+    const h=el('h3',{className:'goldTitle'},w);
+    el('span',{className:'vidWarnIco',innerHTML:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'},h);
+    h.append('Video Chat Idle');
+    const p=el('p',{className:'goldSub'},w);
+    p.append('Disconnecting in ');
+    const sec=el('strong',{textContent:'60s'},p);
+    p.append(' due to inactivity.');
+    el('p',{className:'goldSub muted',textContent:'Move the mouse, tap, or click anywhere to stay connected.'},w);
+    const upd=()=>{
+      const left=Math.max(1,Math.ceil((warnEnd-Date.now())/1000));
+      sec.textContent=left+'s';
+    };
+    upd();
+    warnTick=setInterval(upd,500);
+  }
+  function bumpIdle(fromUser){
+    if(!joined)return;
+    if($('videoIdleWarn')&&!fromUser)return;
+    hideIdleWarn();
+    clearTimeout(warnTimer);warnTimer=null;
+    clearTimeout(idleTimer);idleTimer=null;
+    warnTimer=setTimeout(showIdleWarn,WARN_MS);
     idleTimer=setTimeout(()=>{
       if(!joined)return;
+      hideIdleWarn();
       errMsg='Video ended after 20 minutes of inactivity. Tap Join Video to reconnect.';
       teardown(true);
     },IDLE_MS);
   }
+  function onUserAct(){
+    if(!joined)return;
+    if($('videoIdleWarn')){lastAct=Date.now();bumpIdle(true);return}
+    const now=Date.now();
+    if(now-lastAct<1000)return;
+    lastAct=now;
+    bumpIdle(true);
+  }
+  function stopCrop(){
+    if(!cropState)return;
+    clearInterval(cropState.tm);
+    try{cropState.track.stop()}catch(e){}
+    try{cropState.vid.srcObject=null;cropState.vid.remove()}catch(e){}
+    cropState=null;
+  }
+  async function getOutVideoTrack(rawVTr){
+    if(!rawVTr)return null;
+    if(vidZoom<=1){
+      stopCrop();
+      try{const cap=rawVTr.getCapabilities&&rawVTr.getCapabilities();if(cap&&cap.zoom)await rawVTr.applyConstraints({advanced:[{zoom:Math.max(cap.zoom.min,Math.min(cap.zoom.max,1))}]})}catch(e){}
+      return rawVTr;
+    }
+    try{
+      const cap=rawVTr.getCapabilities&&rawVTr.getCapabilities();
+      if(cap&&cap.zoom&&cap.zoom.max>1){
+        stopCrop();
+        const z=Math.max(cap.zoom.min,Math.min(cap.zoom.max,vidZoom));
+        await rawVTr.applyConstraints({advanced:[{zoom:z}]});
+        return rawVTr;
+      }
+    }catch(e){}
+    if(cropState){cropState.zoom=vidZoom;return cropState.track}
+    const vid=document.createElement('video');
+    vid.muted=true;vid.playsInline=true;vid.autoplay=true;
+    vid.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    vid.srcObject=new MediaStream([rawVTr]);
+    document.body.appendChild(vid);
+    vid.play().catch(()=>{});
+    const cv=document.createElement('canvas');cv.width=480;cv.height=360;
+    const ctx=cv.getContext('2d');
+    const st={vid,cv,track:null,tm:null,zoom:vidZoom};
+    const draw=()=>{
+      const vw=vid.videoWidth,vh=vid.videoHeight;
+      if(!vw||!vh||vid.readyState<2)return;
+      const z=st.zoom,ar=cv.width/cv.height;
+      let bw=vw,bh=vh;
+      if(vw/vh>ar)bw=vh*ar;else bh=vw/ar;
+      const sw=bw/z,sh=bh/z,sx=(vw-sw)/2,sy=(vh-sh)/2;
+      ctx.drawImage(vid,sx,sy,sw,sh,0,0,cv.width,cv.height);
+    };
+    st.tm=setInterval(draw,50);
+    const cs=cv.captureStream(20);
+    st.track=cs.getVideoTracks()[0];
+    cropState=st;
+    return st.track;
+  }
   function teardown(keepErr){
     gen++;
+    clearTimeout(warnTimer);warnTimer=null;
     clearTimeout(idleTimer);idleTimer=null;
+    hideIdleWarn();
+    stopCrop();
+    vidSender=null;selfStream=null;
     if(pc){try{pc.ontrack=null;pc.onconnectionstatechange=null;pc.close()}catch(e){}pc=null}
     stopLocal();
     sessionId='';localTracks={audio:'',video:''};remoteSubs.clear();midMap.clear();
@@ -86,17 +178,22 @@ const Video=(()=>{
       localTracks.audio='a-'+uid();
       pubs.push({transceiver:t,trackName:localTracks.audio,kind:'audio'});
     }
-    const vTr=localStream.getVideoTracks()[0];
-    hasCam=!!vTr;
-    if(vTr){
-      vTr.enabled=camOn;
+    const rawVTr=localStream.getVideoTracks()[0];
+    hasCam=!!rawVTr;
+    if(rawVTr){
+      rawVTr.enabled=camOn;
+      const outVTr=await getOutVideoTrack(rawVTr);
+      if(myGen!==gen)return;
+      outVTr.enabled=camOn;
+      selfStream=new MediaStream([outVTr]);
       let t;
       try{
-        t=pc.addTransceiver(vTr,{direction:'sendonly',sendEncodings:[
+        t=pc.addTransceiver(outVTr,{direction:'sendonly',sendEncodings:[
           {rid:'h',maxBitrate:300000,scaleResolutionDownBy:1},
           {rid:'q',maxBitrate:90000,scaleResolutionDownBy:2}
         ]});
-      }catch(e){t=pc.addTransceiver(vTr,{direction:'sendonly'})}
+      }catch(e){t=pc.addTransceiver(outVTr,{direction:'sendonly'})}
+      vidSender=t.sender;
       localTracks.video='v-'+uid();
       pubs.push({transceiver:t,trackName:localTracks.video,kind:'video'});
     }
@@ -113,7 +210,7 @@ const Video=(()=>{
     if(res.sessionDescription)await pc.setRemoteDescription(res.sessionDescription);
     joined=true;joining=false;errMsg='';
     publishState();
-    bumpIdle();
+    bumpIdle(true);
     render();
     enq(()=>syncRemote(myGen));
   }
@@ -219,7 +316,23 @@ const Video=(()=>{
     if(!joined||!localStream||!hasCam)return;
     camOn=!camOn;
     for(const t of localStream.getVideoTracks())t.enabled=camOn;
+    if(cropState&&cropState.track)cropState.track.enabled=camOn;
     publishState();render();
+  }
+  async function cycleZoom(){
+    if(!joined||!localStream||!hasCam)return;
+    vidZoom=ZOOMS[(ZOOMS.indexOf(vidZoom)+1)%ZOOMS.length];
+    try{localStorage.setItem('iberiaVidZoom',String(vidZoom))}catch(e){}
+    const rawVTr=localStream.getVideoTracks()[0];
+    if(rawVTr){
+      const outVTr=await getOutVideoTrack(rawVTr);
+      if(outVTr){
+        outVTr.enabled=camOn;
+        selfStream=new MediaStream([outVTr]);
+        if(vidSender){try{await vidSender.replaceTrack(outVTr)}catch(e){}}
+      }
+    }
+    render();
   }
   function toggleSelf(){
     showSelf=!showSelf;
@@ -275,6 +388,8 @@ const Video=(()=>{
       icoBtn('vidIco '+(micOn?'on':'off'),micOn?ICO.micOn:ICO.micOff,micOn?'Mute microphone':'Unmute microphone',toggleMic,bar);
       if(hasCam){
         icoBtn('vidIco '+(camOn?'on':'off'),camOn?ICO.camOn:ICO.camOff,camOn?'Turn camera off':'Turn camera on',toggleCam,bar);
+        const zb=el('button',{type:'button',className:'vidIco vidZoom '+(vidZoom>1?'on':'off'),title:'Camera zoom ('+vidZoom+'×)','aria-label':'Camera zoom '+vidZoom+'x',textContent:vidZoom+'×'},bar);
+        zb.onclick=cycleZoom;
         icoBtn('vidIco '+(showSelf?'on':'off'),showSelf?ICO.selfOn:ICO.selfOff,showSelf?'Hide self-view':'Show self-view',toggleSelf,bar);
       }
       icoBtn('vidIco leave',ICO.leave,'Leave video',()=>teardown(false),bar);
@@ -298,7 +413,7 @@ const Video=(()=>{
     const pipSelf=joined&&showSelf&&remotes.length===1;
     if(joined&&showSelf){
       const me=people.find(p=>p.id===Net.myId)||{id:Net.myId,name:Net.name||'You'};
-      tiles.push({pid:me.id,name:'You',self:true,pip:pipSelf,stream:localStream,micOn,camOn:hasCam&&camOn});
+      tiles.push({pid:me.id,name:'You',self:true,pip:pipSelf,stream:selfStream||localStream,micOn,camOn:hasCam&&camOn});
     }
     if(joined&&!remotes.length){}
     grid.classList.toggle('one',remotes.length===1||(remotes.length===0&&tiles.length===1));
@@ -335,11 +450,11 @@ const Video=(()=>{
     }
   }
   function onLobby(){
-    bumpIdle();
+    bumpIdle(false);
     render();
     if(joined)enq(()=>syncRemote(gen));
   }
-  for(const ev of ['pointerdown','keydown','touchstart'])document.addEventListener(ev,bumpIdle,{passive:true});
+  for(const ev of ['pointerdown','pointermove','mousemove','keydown','touchstart','click'])document.addEventListener(ev,onUserAct,{passive:true});
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'&&joined&&pc&&['failed','disconnected','closed'].includes(pc.connectionState)){
       const myGen=gen;

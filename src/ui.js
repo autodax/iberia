@@ -447,10 +447,10 @@ async function ask(q){return (await choose(q,['yes','no'],['Yes — agreed','No'
 const UISCALE=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('scale')}catch(e){}try{if(q==='1')localStorage.removeItem('iberiaScale');if(q==='0')localStorage.setItem('iberiaScale','0');return q==='0'?false:q==='1'?true:localStorage.getItem('iberiaScale')!=='0'}catch(e){return q!=='0'}})();   // on by default; ?scale=0 turns it off (remembered), ?scale=1 turns it back on
 if(UISCALE)document.documentElement.classList.add('uiScale');
 const REF_W=1710,REF_H=1040,REF_PANEL=210,REF_PANEL_MAX=270;let uiK=1;   // uiK: pop-up scale (1 when scaling is off)
-let customStripW=(()=>{try{let v=+localStorage.getItem('iberiaStripW');return v>=190&&v<=480?v:0}catch(e){return 0}})();
+let customStripW=(()=>{try{let v=+localStorage.getItem('iberiaStripW');return v>=100&&v<=480?v:0}catch(e){return 0}})();
 function saveStripW(w){customStripW=w;try{if(w)localStorage.setItem('iberiaStripW',String(Math.round(w)));else localStorage.removeItem('iberiaStripW')}catch(e){}}
 function fitScaled(W,H,pad,gap){pad=2;gap=3;let A=BOARD_FIT[2]/BOARD_FIT[3],u=Math.max(.3,Math.min(H/REF_H,W/REF_W)),minP=REF_PANEL*u;
- let wantP=customStripW?Math.max(minP,Math.min(480,W-2*pad-gap-320,customStripW)):minP;
+ let wantP=customStripW?Math.max(100,Math.min(480,W-2*pad-gap-320,customStripW)):minP;
  let boardH=Math.max(200,H-2*pad),boardW=boardH*A;if(boardW>W-2*pad-gap-wantP){boardW=Math.max(200,W-2*pad-gap-wantP);boardH=boardW/A}
  let P=Math.floor(W-2*pad-gap-boardW),p=Math.min(P/REF_PANEL,u),maxIW=customStripW?Math.max(REF_PANEL_MAX,wantP/p):REF_PANEL_MAX,iw=Math.min(P/p,maxIW);P=Math.floor(iw*p);let ih=(H-2*pad)/p,aw=Math.max(84,Math.min(168,iw-46,(ih-330)/3.6));uiK=u;
  let v={'--boardW':boardW+'px','--boardH':boardH+'px','--stripW':P+'px','--appW':W+'px','--appH':H+'px','--aw':aw+'px','--pw':iw+'px','--ph':ih+'px','--ps':String(p),'--ui':String(u),'--bs':String(+(boardW/1478).toFixed(4))};
@@ -460,7 +460,7 @@ function fitLayout(){let W=document.documentElement.clientWidth,H=innerHeight,pa
  // Wide windows (a Mac): the board fills the height and the hands live in strips on both sides.
  let free=W-2*pad-2*gap-boardW,wantBM=!LEGACY_SIDEBAR_LAYOUT;
  if(wantBM&&UISCALE){fitScaled(W,H,pad,gap);return}
- if(wantBM){let strip=customStripW?Math.max(190,Math.min(480,W-2*pad-gap-320,customStripW)):214;if(!customStripW&&state.phase!=='setup'){let bw=(H-2*pad)*BOARD_FIT[2]/BOARD_FIT[3];strip=Math.max(111,Math.min(214,Math.floor(W-2*pad-gap-bw)))}boardH=Math.max(200,H-2*pad);boardW=boardH*BOARD_FIT[2]/BOARD_FIT[3];if(boardW>W-2*pad-gap-strip){boardW=W-2*pad-gap-strip;boardH=boardW*BOARD_FIT[3]/BOARD_FIT[2]}
+ if(wantBM){let strip=customStripW?Math.max(100,Math.min(480,W-2*pad-gap-320,customStripW)):214;if(!customStripW&&state.phase!=='setup'){let bw=(H-2*pad)*BOARD_FIT[2]/BOARD_FIT[3];strip=Math.max(100,Math.min(214,Math.floor(W-2*pad-gap-bw)))}boardH=Math.max(200,H-2*pad);boardW=boardH*BOARD_FIT[2]/BOARD_FIT[3];if(boardW>W-2*pad-gap-strip){boardW=W-2*pad-gap-strip;boardH=boardW*BOARD_FIT[3]/BOARD_FIT[2]}
   let stripW=Math.floor(Math.min(customStripW?480:270,W-2*pad-gap-boardW)),aw=Math.max(84,Math.min(168,stripW-46,(H-330)/3.6)),st2=$('app').style;
   for(let [k,v] of Object.entries({'--boardW':boardW,'--boardH':boardH,'--stripW':stripW,'--appW':W,'--appH':H,'--aw':aw}))st2.setProperty(k,v+'px');document.documentElement.style.setProperty('--aw',aw+'px');st2.setProperty('--bs',String(+(boardW/1478).toFixed(4)));setBoardMode(true);return}
  setBoardMode(false);
@@ -481,7 +481,7 @@ function setBoardMode(on){if(on===bmOn)return;bmOn=on;let app=$('app'),main=docu
   let rz=el('div',{id:'stripResizer',title:'Drag to resize panel · Double-click to reset'},R);
   let drag=null;
   rz.addEventListener('pointerdown',e=>{if(e.button>0)return;let w=parseFloat($('app').style.getPropertyValue('--stripW'))||R.getBoundingClientRect().width;drag={x:e.clientX,w};try{rz.setPointerCapture(e.pointerId)}catch(_){}rz.classList.add('drag');e.preventDefault()});
-  rz.addEventListener('pointermove',e=>{if(!drag)return;saveStripW(Math.max(190,Math.min(480,drag.w+(drag.x-e.clientX))));fitLayout()});
+  rz.addEventListener('pointermove',e=>{if(!drag)return;saveStripW(Math.max(100,Math.min(480,drag.w+(drag.x-e.clientX))));fitLayout()});
   let endDrag=()=>{if(!drag)return;drag=null;rz.classList.remove('drag')};
   rz.addEventListener('pointerup',endDrag);rz.addEventListener('pointercancel',endDrag);
   rz.addEventListener('dblclick',()=>{saveStripW(0);fitLayout()});
