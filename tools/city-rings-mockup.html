@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iberia — City Choice Ring Variants</title>
+<style>
+  :root{--font:'Literata',Georgia,serif}
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px;background:#1e2620;color:#f6ecd4;font-family:var(--font)}
+  h1{margin:0 0 6px;font-size:21px;color:#f4d476}
+  .lead{margin:0 0 18px;font-size:13.5px;color:#d6cbb2}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px}
+  .card{background:#28342b;border:2px solid #8b7a5a;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .title{font-size:15.5px;font-weight:700;color:#f4d476}
+  .desc{font-size:12.5px;color:#d6cbb2;line-height:1.35;min-height:34px}
+  svg.mapSample{width:100%;height:auto;border-radius:8px;border:1.5px solid #6b5a3a;background:radial-gradient(circle at 45% 45%,#f1dfb8,#dfC694)}
+
+  /* Variant 1: Gentle Dual Ripple */
+  .v1Wave{transform-box:fill-box;transform-origin:center;animation:v1Expand 2.4s ease-out infinite}
+  .v1Wave.d2{animation-delay:1.2s}
+  @keyframes v1Expand{
+    0%{transform:scale(.9);opacity:.85}
+    100%{transform:scale(2.05);opacity:0}
+  }
+
+  /* Variant 2: Calm 3-Ring Beacon */
+  .v2Wave{transform-box:fill-box;transform-origin:center;animation:v2Expand 3s ease-out infinite}
+  .v2Wave.d2{animation-delay:1s}
+  .v2Wave.d3{animation-delay:2s}
+  @keyframes v2Expand{
+    0%{transform:scale(.9);opacity:.72}
+    100%{transform:scale(2.35);opacity:0}
+  }
+
+  /* Variant 3: Crisp Halo + Single Wave */
+  .v3Wave{transform-box:fill-box;transform-origin:center;animation:v3Expand 2.2s cubic-bezier(.15,.7,.3,1) infinite}
+  @keyframes v3Expand{
+    0%{transform:scale(1);opacity:.88}
+    100%{transform:scale(2.15);opacity:0}
+  }
+</style>
+</head>
+<body>
+<h1>City Choice Animation — 3 Concentric Ring Variants</h1>
+<p class="lead">Shown on red, black, and yellow cities (gold rings on red/black/blue cities, cobalt blue rings on yellow cities).</p>
+
+<div class="grid">
+  <!-- Variant 1 -->
+  <div class="card">
+    <div class="title">Variant 1 · Gentle Dual Ripple (2.4 s)</div>
+    <div class="desc">Two staggered expanding rings over a soft inner circle. Clear and calm without overpowering the pawn.</div>
+    <svg class="mapSample" viewBox="0 0 320 220">
+      <line x1="85" y1="75" x2="185" y2="65" stroke="#4a3e2c" stroke-width="2"/>
+      <line x1="185" y1="65" x2="235" y2="145" stroke="#4a3e2c" stroke-width="2"/>
+      <line x1="85" y1="75" x2="125" y2="155" stroke="#4a3e2c" stroke-width="2"/>
+      <!-- Red city (Madrid) -->
+      <g transform="translate(85,75)">
+        <circle r="12" fill="#ffd93a" fill-opacity=".22" stroke="#ffe566" stroke-width="2.2"/>
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.8" class="v1Wave"/>
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.8" class="v1Wave d2"/>
+        <circle r="9" fill="#b0262a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">MADRID</text>
+      </g>
+      <!-- Black city (Toledo) -->
+      <g transform="translate(125,155)">
+        <circle r="12" fill="#ffd93a" fill-opacity=".22" stroke="#ffe566" stroke-width="2.2"/>
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.8" class="v1Wave"/>
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.8" class="v1Wave d2"/>
+        <circle r="9" fill="#2a2828" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">TOLEDO</text>
+      </g>
+      <!-- Yellow city (Cuenca) -->
+      <g transform="translate(235,145)">
+        <circle r="12" fill="#3a7bff" fill-opacity=".22" stroke="#1f5fe0" stroke-width="2.2"/>
+        <circle r="12" fill="none" stroke="#1f5fe0" stroke-width="2.8" class="v1Wave"/>
+        <circle r="12" fill="none" stroke="#1f5fe0" stroke-width="2.8" class="v1Wave d2"/>
+        <circle r="9" fill="#f0bf0a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">CUENCA</text>
+      </g>
+      <!-- Non-selectable city -->
+      <g transform="translate(185,65)">
+        <circle r="9" fill="#b0262a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="-15" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">SORIA</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Variant 2 -->
+  <div class="card">
+    <div class="title">Variant 2 · Calm 3-Ring Beacon (3.0 s)</div>
+    <div class="desc">Three thinner concentric rings expanding slowly like a radar pulse, reaching slightly further out.</div>
+    <svg class="mapSample" viewBox="0 0 320 220">
+      <line x1="85" y1="75" x2="185" y2="65" stroke="#4a3e2c" stroke-width="2"/>
+      <line x1="185" y1="65" x2="235" y2="145" stroke="#4a3e2c" stroke-width="2"/>
+      <line x1="85" y1="75" x2="125" y2="155" stroke="#4a3e2c" stroke-width="2"/>
+      <g transform="translate(85,75)">
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.2" class="v2Wave"/>
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.2" class="v2Wave d2"/>
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.2" class="v2Wave d3"/>
+        <circle r="9" fill="#b0262a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">MADRID</text>
+      </g>
+      <g transform="translate(125,155)">
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.2" class="v2Wave"/>
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.2" class="v2Wave d2"/>
+        <circle r="12" fill="none" stroke="#ffd93a" stroke-width="2.2" class="v2Wave d3"/>
+        <circle r="9" fill="#2a2828" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">TOLEDO</text>
+      </g>
+      <g transform="translate(235,145)">
+        <circle r="12" fill="none" stroke="#1f5fe0" stroke-width="2.2" class="v2Wave"/>
+        <circle r="12" fill="none" stroke="#1f5fe0" stroke-width="2.2" class="v2Wave d2"/>
+        <circle r="12" fill="none" stroke="#1f5fe0" stroke-width="2.2" class="v2Wave d3"/>
+        <circle r="9" fill="#f0bf0a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">CUENCA</text>
+      </g>
+      <g transform="translate(185,65)">
+        <circle r="9" fill="#b0262a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="-15" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">SORIA</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Variant 3 -->
+  <div class="card">
+    <div class="title">Variant 3 · Crisp Halo + Single Wave (2.2 s)</div>
+    <div class="desc">A steady bright halo around each selectable city with one expanding ring sweeping outward.</div>
+    <svg class="mapSample" viewBox="0 0 320 220">
+      <line x1="85" y1="75" x2="185" y2="65" stroke="#4a3e2c" stroke-width="2"/>
+      <line x1="185" y1="65" x2="235" y2="145" stroke="#4a3e2c" stroke-width="2"/>
+      <line x1="85" y1="75" x2="125" y2="155" stroke="#4a3e2c" stroke-width="2"/>
+      <g transform="translate(85,75)">
+        <circle r="13" fill="#ffd93a" fill-opacity=".28" stroke="#ffe566" stroke-width="2.8"/>
+        <circle r="13" fill="none" stroke="#ffd93a" stroke-width="2.6" class="v3Wave"/>
+        <circle r="9" fill="#b0262a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">MADRID</text>
+      </g>
+      <g transform="translate(125,155)">
+        <circle r="13" fill="#ffd93a" fill-opacity=".28" stroke="#ffe566" stroke-width="2.8"/>
+        <circle r="13" fill="none" stroke="#ffd93a" stroke-width="2.6" class="v3Wave"/>
+        <circle r="9" fill="#2a2828" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">TOLEDO</text>
+      </g>
+      <g transform="translate(235,145)">
+        <circle r="13" fill="#3a7bff" fill-opacity=".26" stroke="#1f5fe0" stroke-width="2.8"/>
+        <circle r="13" fill="none" stroke="#1f5fe0" stroke-width="2.6" class="v3Wave"/>
+        <circle r="9" fill="#f0bf0a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">CUENCA</text>
+      </g>
+      <g transform="translate(185,65)">
+        <circle r="9" fill="#b0262a" stroke="#fff3d6" stroke-width="1.5"/>
+        <text y="-15" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2418">SORIA</text>
+      </g>
+    </svg>
+  </div>
+</div>
+</body>
+</html>

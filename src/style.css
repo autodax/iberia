@@ -452,7 +452,10 @@ h1,h2,h3,h4,p,button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCap
 
 .reachDot{fill:none;fill-opacity:0;stroke:#ffd93a;stroke-width:3px;animation:reachPulse 3s ease-in-out infinite}
 @keyframes reachPulse{0%,100%{stroke-opacity:0}50%{stroke-opacity:1}}
-@media (prefers-reduced-motion:reduce){.reachDot{animation:none;stroke-opacity:.9}}
+.cityWave{fill:none;stroke:#ffd93a;stroke-width:2.6px;pointer-events:none;animation:cityWave 2.2s cubic-bezier(.15,.7,.3,1) infinite}
+.cityWave.blue{stroke:#1f5fe0}
+@keyframes cityWave{0%{transform:scale(1);opacity:.88}100%{transform:scale(2.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.reachDot{animation:none;stroke-opacity:.9}.cityWave{display:none}}
 
 #choiceDialog.withCard:not(.mapPick){width:fit-content;max-width:min(420px,94vw)}
 #choiceDialog.withCard #choiceTitle{font-size:17px;margin-bottom:6px;text-align:center}
