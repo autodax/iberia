@@ -966,7 +966,11 @@ function nextFx(){clearTimeout(fxTimer);let box=$('fx');box.replaceChildren();bo
  else if(f.kind==='outbreak'){let a=el('div',{className:'alert outbreak goldAlert'},b),h=el('h3',{className:'goldTitle'},a);el('img',{className:'ico',src:tokenImg('outbreak'),alt:''},h);h.append('Outbreak · '+C[f.city].name);let p=el('p',{className:'goldSub'},a);p.append(DISEASES[f.color]+' · Outbreaks ');el('strong',{textContent:f.count+' / 8'},p);dur=2800;playSound('outbreak')}
  else if(f.kind==='overrun'){let a=el('div',{className:'alert overrun goldAlert'},b),h=el('h3',{className:'goldTitle'},a),ph=tokenImg('hospital-'+f.color);if(ph)el('img',{className:'ico',src:ph,alt:''},h);h.append('Hospital Overrun');let p=el('p',{className:'goldSub'},a);el('strong',{textContent:C[f.city].name},p);p.append(' · '+f.count+(f.count===1?' patient flees':' patients flee')+' · Outbreaks ');el('strong',{textContent:state.outbreaks+' / 8'},p);dur=3200;playSound('outbreak')}
  else if(f.kind==='patient'||f.noBox){b.remove();if(f.after)applyCubes(f.after,f);let w=()=>{if(flyTarget)fxTimer=setTimeout(w,80);else nextFx()};fxTimer=setTimeout(w,50);return}   // no alert: the patient just slides to its new city
- else if(f.kind==='end'){let a=el('div',{className:'alert'+(state.status==='won'?' win'+(+$('fxSpeed').value<0?' still':''):' lose')},b);if(state.status==='won'){el('h3',{textContent:'Victory'},a)}else{let h=el('h3',{className:'goldTitle'},a);h.appendChild(defeatIcon(40));h.append('Defeat')}el('p',{textContent:(t=>t.charAt(0).toUpperCase()+t.slice(1))(String(f.text||'').replace(/^(Victory|Defeat)\s*[—:-]\s*/,''))},a);dur=state.status==='won'?7500:6000;playSound(state.status==='won'?'win':'lose');if(state.status==='won')victoryShow(dur)}
+ else if(f.kind==='end'){let a=el('div',{className:'alert'+(state.status==='won'?' win'+(+$('fxSpeed').value<0?' still':''):' lose')},b);if(state.status==='won'){el('h3',{textContent:'Victory'},a)}else{let h=el('h3',{className:'goldTitle'},a);h.appendChild(defeatIcon(40));h.append('Defeat')}el('p',{textContent:(t=>t.charAt(0).toUpperCase()+t.slice(1))(String(f.text||'').replace(/^(Victory|Defeat)\s*[—:-]\s*/,''))},a);
+  let prev=(state.log||[]).filter(l=>/^(Prevention token protects|Purification in .* protects)/.test(l)).length;
+  let st=el('div',{className:'endStats'},a);
+  for(let [lbl,val] of [['Turns',state.turn],['Researched',state.research.length+'/4'],['Railroads',state.rails.length],['Prevented',prev],['Outbreaks',state.outbreaks+'/8']]){let cell=el('span',{className:'endStat'},st);el('b',{textContent:String(val)},cell);el('small',{textContent:lbl},cell)}
+  dur=state.status==='won'?7500:6000;playSound(state.status==='won'?'win':'lose');if(state.status==='won')victoryShow(dur)}
  if(f.blocked)blockedNote(f,b);
  let sticky=f.kind==='end'||speed===0||(f.blocked&&speed<0),ms=dur*(speed>0?speed:1);
  let sk=el('div',{className:'fxSkip'},b);let btn=(!sticky||f.kind==='end')?null:el('button',{textContent:(()=>{let n=fxQueue.filter(x=>!(x.kind==='outbreak'&&x.chainTotal>1&&x.chainIndex>1)).length;return n?'Continue ('+n+' more)':'Continue'})()},sk);if(btn)btn.onclick=e=>{e.stopPropagation();nextFx()};
@@ -1474,22 +1478,31 @@ function showDialog(id){let d=$(id);if(d.open)return;if(id==='eventDialog'){evOp
 $('eventDialog').addEventListener('close',()=>{hintPend(null,evSeat);if(!$('eventDialog').open&&mapPick&&mapPick.ev){mapPick=null;paint()}})
 function showDiscardPile(slot){
  let isInf=slot==='infDisc',raw=isInf?(infPending.length?state.infectionDiscard.filter(k=>!infPending.includes(k)):state.infectionDiscard):state.discard,cards=raw.slice().reverse();
+ let risk=isInf?(state.atRisk||[]).filter(k=>!infPending.includes(k)).slice().sort((a,b)=>C[a].name.localeCompare(C[b].name)):[];
  $('discardTitle').textContent=(isInf?'Infection discard pile':'Player discard pile')+(cards.length?' ('+cards.length+')':'');
  let box=$('discardContent');box.replaceChildren();
- if(!cards.length){el('p',{className:'detail',textContent:'Empty'},box)}
+ let addRow=(ol,k,idx)=>{
+  let cls='discardRow',meta='';
+  if(C[k]){cls+=' '+C[k].color;meta=DISEASES[C[k].color]}
+  else if(EVENTS[k]){cls+=' event';meta='Event'}
+  else if(String(k).startsWith('epidemic')){cls+=' epidemic';meta='Epidemic'}
+  let li=el('li',{className:cls},ol);
+  el('span',{className:'dNum',textContent:(idx+1)+'.'},li);
+  el('span',{className:'dName',textContent:cardName(k)},li);
+  if(meta)el('span',{className:'dMeta',textContent:meta},li);
+ };
+ if(risk.length){
+  let rb=el('div',{className:'discardRiskBox'},box);
+  el('p',{className:'discardRiskTitle',textContent:'At risk next · from last Epidemic ('+risk.length+')'},rb);
+  el('p',{className:'discardSub',textContent:'Shuffled onto the top of the Infection deck and not yet drawn again'},rb);
+  let rol=el('ol',{className:'discardList'},rb);
+  risk.forEach((k,i)=>addRow(rol,k,i));
+ }
+ if(!cards.length){el('p',{className:'detail',textContent:risk.length?'None drawn yet since the last Epidemic.':'Empty'},box)}
  else{
-  el('p',{className:'discardSub',textContent:'Most recent first'},box);
+  el('p',{className:'discardSub',textContent:isInf?'Drawn since last Epidemic ('+cards.length+') · Most recent first':'Most recent first'},box);
   let ol=el('ol',{className:'discardList'},box);
-  cards.forEach((k,i)=>{
-   let cls='discardRow',meta='';
-   if(C[k]){cls+=' '+C[k].color;meta=DISEASES[C[k].color]}
-   else if(EVENTS[k]){cls+=' event';meta='Event'}
-   else if(String(k).startsWith('epidemic')){cls+=' epidemic';meta='Epidemic'}
-   let li=el('li',{className:cls},ol);
-   el('span',{className:'dNum',textContent:(i+1)+'.'},li);
-   el('span',{className:'dName',textContent:cardName(k)},li);
-   if(meta)el('span',{className:'dMeta',textContent:meta},li);
-  });
+  cards.forEach((k,i)=>addRow(ol,k,i));
  }
  let d=$('discardDialog');dragOff.disc=[0,0];d.style.translate='';
  showDialog('discardDialog');box.parentElement.scrollTop=0;

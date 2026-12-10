@@ -540,7 +540,7 @@ h1,h2,h3,h4,p,button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCap
 
 /* larger text in the Menu, Log, Discard and Online windows */
 #menu,#logDialog,#discardDialog,#onlineDialog{font-size:16px}#menu p,#logDialog p,#discardDialog p,#onlineDialog p{font-size:15px}#menu h3,#logDialog h3,#discardDialog h3,#onlineDialog h3{font-size:16.5px}#menu button,#logDialog button,#discardDialog button,#onlineDialog button{font-size:16px}#menu input,#onlineDialog input,#menu select,#menu label,#onlineDialog label{font-size:15px}#logContent,#discardContent{font-size:15px}
-#discardDialog{width:min(420px,92vw);user-select:none}#discardDialog h2,#discardDialog .discardSub{touch-action:none}#discardContent .discardSub{margin:0 0 8px;font-size:13.5px;color:#5a4b30}
+#discardDialog{width:min(420px,92vw);user-select:none;overflow:visible;border:7px solid transparent;border-radius:16px;background-color:transparent;background-image:var(--parchTex),radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-size:240px 240px,auto,auto,auto;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36),0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6)}#discardDialog h2,#discardDialog .discardSub{touch-action:none}#discardContent .discardSub{margin:0 0 8px;font-size:13.5px;color:#5a4b30}
 .discardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;cursor:default}
 .discardRow{--sc:#8b7b5b;display:flex;align-items:center;gap:9px;padding:6px 10px 6px 18px;border-radius:9px;background-color:#fffaf0;border:1px solid var(--tanBorder);box-shadow:inset 8px 0 0 var(--sc)}
 .discardRow.blue{--sc:#3059c8}.discardRow.red{--sc:#b0262a}.discardRow.yellow{--sc:#f0bf0a}.discardRow.black{--sc:#2a2828}.discardRow.event{--sc:#4f8a4a}.discardRow.epidemic{--sc:#7e1d14}
@@ -768,3 +768,13 @@ aside #undo svg{width:17px;height:17px}
 .mapPingRing{transform-box:fill-box;transform-origin:center;animation:mapPing 1.9s cubic-bezier(.15,.75,.3,1) forwards}
 @keyframes mapPing{0%{transform:scale(.35);opacity:.95}70%{opacity:.55}100%{transform:scale(2.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mapPingRing{animation:none;opacity:.85}}
+.endStats{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px 14px;margin-top:14px;padding-top:11px;border-top:1px solid rgba(110,80,30,.32)}
+.alert.lose .endStats{border-top-color:rgba(190,150,105,.25)}
+.endStat{display:flex;flex-direction:column;align-items:center;min-width:0}
+.endStat b{font:800 18px/1.1 var(--font);color:#3a2a16}
+.endStat small{font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:#6a5738;margin-top:2px}
+.alert.lose .endStat b{color:#eadbc4}
+.alert.lose .endStat small{color:#a8957e}
+.discardRiskBox{margin-bottom:10px;padding:8px 10px;border-radius:8px;background:rgba(176,38,42,.08);border:1.5px solid rgba(176,38,42,.38)}
+.discardRiskTitle{margin:0 0 2px;font-size:13.5px;font-weight:700;color:#7e1d14}
+.discardRiskBox .discardSub{margin:0 0 6px}

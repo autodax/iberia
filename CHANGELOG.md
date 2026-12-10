@@ -1,4 +1,7 @@
 ## Latest
+- Gave the Player and Infection discard pile pop-ups the same 3D gold-brass border treatment as the other game pop-ups.
+- Highlighted **At risk next** cities (from the last Epidemic's reshuffle that haven't been drawn again yet) in a separate box at the top of the Infection discard popup, above the cities drawn since the last Epidemic.
+- Added a compact game summary strip (turns played, diseases researched, railroads built, cubes prevented, and outbreaks) to the Victory and Defeat pop-ups.
 - Added a **Ping** button in the top bar (and Option-click on Mac) to flash a glowing ring with your name on any city or region for both players.
 - Added a `"Your turn · Iberia"` browser tab title and gentle chime when it becomes your turn (or a choice pops up) while you're in another tab.
 - Added a mic-only **Voice** join button next to **Join Video** so you can join without turning on a camera.
