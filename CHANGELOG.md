@@ -1,4 +1,5 @@
 ## Latest
+- Fixed three online/gameplay issues: the empty Player deck slot stays clickable so ending a turn with fewer than 2 Player cards triggers Defeat cleanly, map **Ping** animations now broadcast to the other players, and the "... is deciding" popup can be dragged out of the way.
 - Gave the Player and Infection discard pile pop-ups the same 3D gold-brass border treatment as the other game pop-ups.
 - Highlighted **At risk next** cities (from the last Epidemic's reshuffle that haven't been drawn again yet) in a separate box at the top of the Infection discard popup, above the cities drawn since the last Epidemic.
 - Added a compact game summary strip (turns played, diseases researched, railroads built, cubes prevented, and outbreaks) to the Victory and Defeat pop-ups.
