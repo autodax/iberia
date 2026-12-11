@@ -1,4 +1,5 @@
 ## Latest
+- Made each player's pawn jump up and down at its chosen city when clicking a starting city option during game setup.
 - Replaced the browser's blue focus outline on dialog and choice buttons with a clean white/cream highlight matching the Settings buttons.
 - Applied the 3D gold-brass border consistently across all remaining popup and Event windows (choice prompts, Event windows, and the game Log window) with no extra outer box.
 - Added a crisp halo and expanding concentric wave animation (Variant 3) when choosing cities for Events or prompts, while keeping the gentler pulsing ring for normal turn pawn movement.
