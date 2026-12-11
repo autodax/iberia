@@ -710,7 +710,7 @@ function victoryShow(ms){if(matchMedia('(prefers-reduced-motion: reduce)').match
 function flyMicro(c){let speed=+$('fxSpeed').value;if(!microHide.has(c))return;
  let land=()=>{microHide.delete(c);paint()};
  if(speed<0||matchMedia('(prefers-reduced-motion: reduce)').matches){land();return}
- let [x,t,bt,dx=1.5,dy=1]=RESEARCH_POS[c],h=bt-t,H=h*0.91,tx=x+dx,ty=t+h/2+dy,[ox,oy]=[760,520],cx=(ox+tx)/2,cy=Math.min(oy,ty)-170,P=[],cum=[0],img=asset('tokens/research-'+c),g=$('flyers'),dur=1300;
+ let [x,t,bt,dx=1.5,dy=1]=RESEARCH_POS[c],h=bt-t,H=h*1.03,tx=x+dx,ty=t+h/2+dy,[ox,oy]=[760,520],cx=(ox+tx)/2,cy=Math.min(oy,ty)-170,P=[],cum=[0],img=asset('tokens/research-'+c),g=$('flyers'),dur=1300;
  for(let n=0;n<=60;n++){let u=n/60,a=(1-u)*(1-u),b=2*(1-u)*u,k=u*u;P.push([a*ox+b*cx+k*tx,a*oy+b*cy+k*ty]);if(n)cum.push(cum[n-1]+Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]))}
  let frames=[],N=30;for(let q=0;q<=N;q++){let fr=q/N,d=fr*cum[60],m=1;while(m<60&&cum[m]<d)m++;let w=cum[m]>cum[m-1]?(d-cum[m-1])/(cum[m]-cum[m-1]):0,x1=P[m-1][0]+(P[m][0]-P[m-1][0])*w,y1=P[m-1][1]+(P[m][1]-P[m-1][1])*w;frames.push({transform:`translate(${x1}px,${y1}px) scale(${2.6+(1-2.6)*fr})`,opacity:Math.min(1,fr*12),offset:fr})}
  let node=img?svg('image',{href:img,x:-H/2,y:-H/2,width:H,height:H},g):svg('circle',{r:17,fill:DISEASE[c],stroke:'#f6e8cd','stroke-width':3},g);
@@ -1424,7 +1424,7 @@ if(bmOn&&canAct()&&(!mode||mode==='build')&&!mapPick&&legal.build?.length){let p
  // tracks
  let [rx,ry]=RATE_POS[shownRate()];$('outbreaks').textContent=shownOut()+'/8';$('rate').textContent=RATE[shownRate()];svg('image',{href:tokenImg('infection_rate'),x:rx-33.5,y:ry-33.5,width:67,height:67},P);
  let [ox,oy]=OUT_POS[Math.min(8,shownOut())];svg('image',{href:tokenImg('outbreak'),x:ox-39.5,y:oy-39.5,width:79,height:79},P);
- for(let c of state.research){if(microHide.has(c))continue;let [x,t,bt,dx=1.5,dy=1]=RESEARCH_POS[c],y=(t+bt)/2,h=bt-t;let img=asset('tokens/research-'+c);if(img){let H=h*0.91;svg('image',{href:img,x:x+dx-H/2,y:t+h/2-H/2+dy,width:H,height:H,filter:'url(#researchFx)',class:'researchMark'},P)}else{svg('circle',{cx:x,cy:y,r:17,fill:DISEASE[c],stroke:'#f6e8cd','stroke-width':3},P);let t=svg('text',{x,y:y+6,'text-anchor':'middle',style:'font-size:18px'},P);t.textContent='✓'}}
+ for(let c of state.research){if(microHide.has(c))continue;let [x,t,bt,dx=1.5,dy=1]=RESEARCH_POS[c],y=(t+bt)/2,h=bt-t,ul=asset('tokens/research-underlay-'+c);if(ul)svg('image',{href:ul,x:x-16,y:t+1,width:37,height:bt-t-2,preserveAspectRatio:'none','pointer-events':'none'},P);let img=asset('tokens/research-'+c);if(img){let H=h*1.03;svg('image',{href:img,x:x+dx-H/2,y:t+h/2-H/2+dy,width:H,height:H,filter:'url(#researchFx)',class:'researchMark'},P)}else{svg('circle',{cx:x,cy:y,r:17,fill:DISEASE[c],stroke:'#f6e8cd','stroke-width':3},P);let t=svg('text',{x,y:y+6,'text-anchor':'middle',style:'font-size:18px'},P);t.textContent='✓'}}
  for(let c of COLORS){if(!state.hospitals[c])continue;let [dx,dy]=DISEASE_POS[c],hit=svg('circle',{cx:dx,cy:dy,r:30,fill:'transparent',style:'cursor:pointer'},P);svg('title',{},hit).textContent=DISEASES[c]+' hospital in '+C[state.hospitals[c]].name+' — click to locate';hit.onclick=e=>{e.stopPropagation();hospitalPing(c)}}
  // cities: cubes, hospitals, targets
  let CV=cubeView||state.cubes;
