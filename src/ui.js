@@ -1547,13 +1547,13 @@ function showDiscardPile(slot){
  let risk=isInf?(state.atRisk||[]).filter(k=>!infPending.includes(k)).slice().sort((a,b)=>C[a].name.localeCompare(C[b].name)):[];
  $('discardTitle').textContent=(isInf?'Infection discard pile':'Player discard pile')+(cards.length?' ('+cards.length+')':'');
  let box=$('discardContent');box.replaceChildren();
- let addRow=(ol,k,idx)=>{
+ let addRow=(ol,k,idx,numbered=true)=>{
   let cls='discardRow',meta='';
   if(C[k]){cls+=' '+C[k].color;meta=DISEASES[C[k].color]}
   else if(EVENTS[k]){cls+=' event';meta='Event'}
   else if(String(k).startsWith('epidemic')){cls+=' epidemic';meta='Epidemic'}
   let li=el('li',{className:'discardItem'},ol);
-  el('span',{className:'dNum',textContent:(idx+1)+'.'},li);
+  if(numbered)el('span',{className:'dNum',textContent:(idx+1)+'.'},li);
   let row=el('div',{className:cls},li);
   if(C[k]){row.onmouseenter=()=>hoverCity(k);row.onmouseleave=()=>hoverCity(null)}
   el('span',{className:'dName',textContent:cardName(k)},row);
@@ -1564,8 +1564,8 @@ function showDiscardPile(slot){
   let rb=el('div',{className:'discardRiskBox'},box);
   el('p',{className:'discardRiskTitle',textContent:'At risk next · from last Epidemic ('+risk.length+')'},rb);
   el('p',{className:'discardSub',textContent:'Shuffled onto the top of the Infection deck and not yet drawn again'},rb);
-  let rol=el('ol',{className:'discardList'},rb);
-  risk.forEach((k,i)=>addRow(rol,k,i));
+  let rol=el('ul',{className:'discardList'},rb);
+  risk.forEach((k,i)=>addRow(rol,k,i,false));
  }
  if(!cards.length){el('p',{className:'detail',textContent:risk.length?'None drawn yet since the last Epidemic.':'Empty'},box)}
  else{

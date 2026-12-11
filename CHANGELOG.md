@@ -1,4 +1,5 @@
 ## Latest
+- Removed the row numbers from the **At risk next** section of the Infection discard pile pop-up since those cards are shuffled.
 - Clicking any of the four disease icons at the bottom of the board now makes that disease's hospital jump on the map if it has already been built.
 - Hovering a City card in any hand or in the discard pile pop-ups now pulses a highlight ring on that city on the map.
 - Removed the name label overlay from the video chat frame, and simplified the side-panel hand headers to show only the role name (without the player name).
