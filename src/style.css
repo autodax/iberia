@@ -53,7 +53,9 @@ label{display:block;font-size:13.5px}label select,label input:not([type=checkbox
 #cubeSupply,#researchStatus,#flags{font-size:13px;color:var(--inkSoft);margin-top:2px}
 #footer{font-size:10px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9e3da}
 #setupPanel label{margin-bottom:6px}#setupPanel p{font-size:14px;color:var(--inkSoft)}
-dialog{border:1px solid var(--tanBorder);border-radius:10px;background-color:var(--parch);color:var(--ink);width:min(640px,94vw);max-height:88dvh;overflow:auto;padding:16px}
+dialog{border:1px solid var(--tanBorder);border-radius:10px;background-color:var(--parch);color:var(--ink);width:min(640px,94vw);max-height:88dvh;overflow:hidden;padding:0}
+dialog[open]{display:flex;flex-direction:column}
+.dlgBody{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px}
 dialog::backdrop{background:#1d2a2499}
 dialog h2{font-size:18px;margin:0 40px 12px 0}dialog h3{font-size:14px;margin:14px 0 6px}
 dialog .close{float:right}
@@ -517,7 +519,7 @@ h1,h2,h3,h4,p,button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCap
 #app.bm #setupPanel #firstHint{font-size:15px;line-height:1.4;margin-top:12px}
 #app.bm #setupPanel .detail{font-size:16px;margin:10px 0}
 /* event windows: numbered steps, one button style */
-#eventDialog{padding:12px 14px 14px}
+#eventDialog .dlgBody{padding:12px 14px 14px}#eventDialog.sideDialog .dlgBody{display:flex;flex-direction:column;overflow:hidden}
 #eventDialog h2{font-size:20px;line-height:1.2;margin:0 0 8px}
 #eventDialog .close{font-size:14.5px;padding:1px 9px 4px;min-height:24px}
 #eventDialog.sideDialog .close{float:right;margin:0 0 4px 8px}
@@ -534,7 +536,7 @@ h1,h2,h3,h4,p,button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCap
 #eventDialog .choiceGroup{display:flex;flex-wrap:wrap;gap:5px}#eventDialog .choiceGroup .chip{flex:1 1 auto;width:auto;min-height:26px;font-size:15.5px;padding:1px 9px 4px;line-height:1.2}
 #eventDialog label{display:flex;align-items:center;gap:8px;font-size:15px;margin:3px 0}#eventDialog input[type=checkbox]{width:18px;height:18px}
 #eventDialog #eventForm .choiceGroup button.chip{width:auto;flex:1 1 auto;margin-top:0;display:flex}
-#choiceDialog.sideChoice{position:fixed;margin:0;z-index:50;box-sizing:border-box;max-height:calc(100vh - 16px);overflow:auto}#choiceDialog.sideChoice #choiceCard .card,#choiceDialog.sideChoice #choiceCard>*{max-width:100%}
+#choiceDialog.sideChoice{position:fixed;margin:0;z-index:50;box-sizing:border-box;max-height:calc(100vh - 16px);overflow:hidden}#choiceDialog.sideChoice #choiceCard .card,#choiceDialog.sideChoice #choiceCard>*{max-width:100%}
 
 .saveName{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 8px}.saveName input{flex:1;font-size:15px;padding:5px 8px;border:1px solid #9a8a62;border-radius:6px;background:#fffaf0}
 @media(max-width:1399px){:where(html:not(.uiScale)) #app.bm #hands .handTitle{line-height:16px;font-size:13.5px}}
@@ -545,7 +547,8 @@ h1,h2,h3,h4,p,button,.btn,#ring button,#choiceTitle,#choiceOptions button,.fxCap
 
 /* larger text in the Menu, Log, Discard and Online windows */
 #menu,#logDialog,#discardDialog,#onlineDialog{font-size:16px}#menu p,#logDialog p,#discardDialog p,#onlineDialog p{font-size:15px}#menu h3,#logDialog h3,#discardDialog h3,#onlineDialog h3{font-size:16.5px}#menu button,#logDialog button,#discardDialog button,#onlineDialog button{font-size:16px}#menu input,#onlineDialog input,#menu select,#menu label,#onlineDialog label{font-size:15px}#logContent,#discardContent{font-size:15px}
-dialog{border:7px solid transparent;border-radius:16px;background-color:transparent;background-image:var(--parchTex),radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-size:240px 240px,auto,auto,auto;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36),0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6)}
+dialog{border:7px solid transparent;border-radius:16px;background-color:transparent;background-image:var(--parchTex),radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-size:240px 240px,auto,auto,auto;box-shadow:0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6)}
+dialog::after{content:"";position:absolute;inset:0;border-radius:9px;pointer-events:none;z-index:2;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36)}
 #menu{width:min(510px,94vw)}
 .menuHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
 .menuHead h2{margin:0;color:#1f3d2b}
@@ -565,7 +568,7 @@ dialog{border:7px solid transparent;border-radius:16px;background-color:transpar
 #menu #guideLink{white-space:nowrap;font-size:13.5px;padding:4px 11px 5px}
 #menu .choiceGroup{gap:5px}
 #menu .choiceGroup .chip{font-size:13px;padding:4px 9px 5px;white-space:nowrap}
-#discardDialog{width:min(420px,92vw);max-height:min(85vh,720px);padding:0;user-select:none;overflow:hidden;border:7px solid transparent;border-radius:16px;background-color:transparent;background-image:var(--parchTex),radial-gradient(circle at 50% 25%,#fbf2dc 0%,#f3e2be 100%),linear-gradient(180deg,rgba(255,250,214,.62) 0%,rgba(255,250,214,0) 16%,rgba(45,28,5,0) 82%,rgba(42,24,4,.55) 100%),linear-gradient(145deg,#ffefa8 0%,#d9a840 18%,#875b16 44%,#f4d476 66%,#9b6c1f 84%,#66420b 100%);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-size:240px 240px,auto,auto,auto;box-shadow:0 0 0 1.5px #452d08,0 12px 28px rgba(0,0,0,.6)}#discardDialog::after{content:"";position:absolute;inset:0;border-radius:9px;pointer-events:none;z-index:2;box-shadow:inset 0 0 0 1.5px #6b4812,inset 0 3px 8px rgba(58,36,6,.36)}#discardDialog[open]{display:flex;flex-direction:column}#discardDialog h2{flex:0 0 auto;touch-action:none;margin:0;padding:16px 16px 12px}#discardContent{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px}#discardDialog .discardSub{touch-action:none}#discardContent .discardSub{margin:0 0 8px;font-size:13.5px;color:#5a4b30}
+#discardDialog{width:min(420px,92vw);max-height:min(85vh,720px);user-select:none}#discardDialog h2{flex:0 0 auto;touch-action:none;margin:0;padding:16px 16px 12px}#discardContent{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px}#discardDialog .discardSub{touch-action:none}#discardContent .discardSub{margin:0 0 8px;font-size:13.5px;color:#5a4b30}
 .discardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;cursor:default}
 .discardItem{display:flex;align-items:center;gap:5px}
 .discardItem .dNum{min-width:14px;font-size:13.5px;font-weight:700;color:#7a6946;text-align:left;flex:none}
@@ -637,7 +640,7 @@ dialog{border:7px solid transparent;border-radius:16px;background-color:transpar
 @media (prefers-reduced-motion:reduce){.deckRing{animation:none;opacity:.85}}
 
 /* ---------- New game wizard: numbered sections like the start screen ---------- */
-#onlineDialog>.close{margin-bottom:8px}
+#onlineDialog .dlgBody>.close{margin-bottom:8px}
 #wiz{clear:both;display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .wsec{border:1px solid #d8c9a3;border-radius:10px;background-color:#f7eedb;padding:9px 12px}
 .wsec.now{background-color:#fffaf0;border-color:#e3b23c;box-shadow:0 0 0 2px #e3b23c55}
@@ -691,7 +694,7 @@ dialog{border:7px solid transparent;border-radius:16px;background-color:transpar
 #onSeatCount .choiceGroup,#onSettings .choiceGroup{margin-top:4px}
 
 /* Smaller screens (an iPad): tighter dialogs so the New game wizard and Settings fit. */
-@media (max-width:1250px),(max-height:850px){:where(html:not(.uiScale)) dialog{padding:11px 13px;width:min(600px,94vw)}:where(html:not(.uiScale)) dialog h2{font-size:16px;margin-bottom:8px}:where(html:not(.uiScale)) #menu,:where(html:not(.uiScale)) #logDialog,:where(html:not(.uiScale)) #onlineDialog{font-size:14.5px}:where(html:not(.uiScale)) #menu p,:where(html:not(.uiScale)) #logDialog p,:where(html:not(.uiScale)) #onlineDialog p{font-size:14px;line-height:1.4;margin:6px 0}:where(html:not(.uiScale)) #menu h3,:where(html:not(.uiScale)) #logDialog h3,:where(html:not(.uiScale)) #onlineDialog h3{font-size:15px;margin:10px 0 4px}:where(html:not(.uiScale)) #menu button,:where(html:not(.uiScale)) #logDialog button,:where(html:not(.uiScale)) #onlineDialog button,:where(html:not(.uiScale)) #menu input,:where(html:not(.uiScale)) #onlineDialog input,:where(html:not(.uiScale)) #menu select,:where(html:not(.uiScale)) #menu label,:where(html:not(.uiScale)) #onlineDialog label{font-size:14px}:where(html:not(.uiScale)) #logContent{font-size:14px}:where(html:not(.uiScale)) dialog button{padding:2px 8px 5px}:where(html:not(.uiScale)) dialog .choiceGroup .chip{font-size:14px;padding:1px 7px 4px}:where(html:not(.uiScale)) .wsec{padding:6px 10px}:where(html:not(.uiScale)) .wh{gap:8px}:where(html:not(.uiScale)) .wn{width:22px;height:22px;font-size:12.5px}:where(html:not(.uiScale)) .wt{font-size:15px}:where(html:not(.uiScale)) .wsum{font-size:13.5px}:where(html:not(.uiScale)) .wb{margin-top:7px}:where(html:not(.uiScale)) .wpaths{gap:6px}:where(html:not(.uiScale)) .wpath{padding:6px 10px 9px!important;font-size:15px}:where(html:not(.uiScale)) .wpath small{font-size:13px;margin-top:2px}:where(html:not(.uiScale)) .wnext{margin-top:8px}:where(html:not(.uiScale)) .wstart>button.primary{font-size:15.5px;padding:6px 10px 9px}
+@media (max-width:1250px),(max-height:850px){:where(html:not(.uiScale)) dialog{width:min(600px,94vw)}:where(html:not(.uiScale)) .dlgBody{padding:11px 13px}:where(html:not(.uiScale)) #discardDialog h2{padding:11px 13px 8px}:where(html:not(.uiScale)) #discardContent{padding:0 13px 11px}:where(html:not(.uiScale)) dialog h2{font-size:16px;margin-bottom:8px}:where(html:not(.uiScale)) #menu,:where(html:not(.uiScale)) #logDialog,:where(html:not(.uiScale)) #onlineDialog{font-size:14.5px}:where(html:not(.uiScale)) #menu p,:where(html:not(.uiScale)) #logDialog p,:where(html:not(.uiScale)) #onlineDialog p{font-size:14px;line-height:1.4;margin:6px 0}:where(html:not(.uiScale)) #menu h3,:where(html:not(.uiScale)) #logDialog h3,:where(html:not(.uiScale)) #onlineDialog h3{font-size:15px;margin:10px 0 4px}:where(html:not(.uiScale)) #menu button,:where(html:not(.uiScale)) #logDialog button,:where(html:not(.uiScale)) #onlineDialog button,:where(html:not(.uiScale)) #menu input,:where(html:not(.uiScale)) #onlineDialog input,:where(html:not(.uiScale)) #menu select,:where(html:not(.uiScale)) #menu label,:where(html:not(.uiScale)) #onlineDialog label{font-size:14px}:where(html:not(.uiScale)) #logContent{font-size:14px}:where(html:not(.uiScale)) dialog button{padding:2px 8px 5px}:where(html:not(.uiScale)) dialog .choiceGroup .chip{font-size:14px;padding:1px 7px 4px}:where(html:not(.uiScale)) .wsec{padding:6px 10px}:where(html:not(.uiScale)) .wh{gap:8px}:where(html:not(.uiScale)) .wn{width:22px;height:22px;font-size:12.5px}:where(html:not(.uiScale)) .wt{font-size:15px}:where(html:not(.uiScale)) .wsum{font-size:13.5px}:where(html:not(.uiScale)) .wb{margin-top:7px}:where(html:not(.uiScale)) .wpaths{gap:6px}:where(html:not(.uiScale)) .wpath{padding:6px 10px 9px!important;font-size:15px}:where(html:not(.uiScale)) .wpath small{font-size:13px;margin-top:2px}:where(html:not(.uiScale)) .wnext{margin-top:8px}:where(html:not(.uiScale)) .wstart>button.primary{font-size:15.5px;padding:6px 10px 9px}
 }
 
 /* Scaled interface (html.uiScale): the side panel and pop-ups are laid out at Mac size and scaled as a whole. */

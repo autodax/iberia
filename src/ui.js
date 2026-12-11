@@ -1510,6 +1510,7 @@ function showDiscardPile(slot){
  let d=$('discardDialog');dragOff.disc=[0,0];d.style.translate='';
  showDialog('discardDialog');box.scrollTop=0;box.parentElement.scrollTop=0;
 }
+for(let d of document.querySelectorAll('dialog:not(#discardDialog)')){let b=document.createElement('div');b.className='dlgBody';while(d.firstChild)b.appendChild(d.firstChild);d.appendChild(b)}
 for(let id of ['menu','eventDialog','logDialog','discardDialog','onlineDialog']){let d=$(id);d.addEventListener('click',e=>{if(e.target!==d||d.classList.contains('sideDialog'))return;let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})}
 document.addEventListener('click',e=>{let d=$('eventDialog');if(!d.open||!d.classList.contains('sideDialog')||Date.now()-evOpenedAt<80)return;if(e.target.closest('#eventDialog,#choiceDialog,[data-arm="hit"],[data-regpick],.reachDot,.edgeCand'))return;d.close()});
 $('confirm').onclick=async()=>{let cmd=await makeCmd();if(cmd)perform(cmd)};
