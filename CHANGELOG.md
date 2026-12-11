@@ -1,4 +1,5 @@
 ## Latest
+- Replaced the hospital placement sound with a new masonry-and-sanctuary-bell construction sound, and added light footsteps when patients travel toward hospitals during the **Influx of Patients** challenge.
 - Removed the blue focus glow around pop-up windows (including the Player and Infection discard piles), and made scrolling contents in all pop-up windows pass behind the gold frame's inner border and drop shadow instead of in front of it.
 - During game setup, clicking a starting city for the Nurse or Civil Engineer now places and bounces their pawn immediately without interrupting; the Nurse places her prevention token when the game begins, and the Civil Engineer chooses his starting connection when his first turn begins.
 - Replaced the 7 base-game role card images (Agronomist, Nurse, Politician, Railwayman, Royal Academy Scientist, Rural Doctor, and Sailor) with updated artwork framed with a uniform narrow white border.

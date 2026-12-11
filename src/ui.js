@@ -332,6 +332,64 @@ function playRailHammer(durationMs=800){
     }
   }
 }
+function playHospitalBuild(){
+  markBusy(1100);
+  if(!sndPrefs.on)return;
+  unlockSound(true);
+  if(!sndCtx||sndCtx.state!=='running'){playSound('hospital');return}
+  if(!railNoiseBuf||railNoiseBuf.sampleRate!==sndCtx.sampleRate){
+    let len=Math.floor(sndCtx.sampleRate*0.08);
+    railNoiseBuf=sndCtx.createBuffer(1,len,sndCtx.sampleRate);
+    let ch=railNoiseBuf.getChannelData(0);
+    for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.exp(-i/(len*0.22));
+  }
+  let now=sndCtx.currentTime+0.015,vol=sndPrefs.vol*SND_BOOST*0.75,out=masterOut();
+  for(let [dt,f0,f1,dur,amp,nf,nq] of [[0,180,70,0.09,0.70,1100,2.0],[0.14,210,82,0.085,0.72,1350,2.2],[0.28,240,95,0.10,0.78,0,0]]){
+    let t=now+dt,o=sndCtx.createOscillator(),g=sndCtx.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol*amp,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(out);o.start(t);o.stop(t+dur+0.01);
+    if(nf){
+      let ns=sndCtx.createBufferSource();ns.buffer=railNoiseBuf;
+      let bp=sndCtx.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(nf,t);bp.Q.setValueAtTime(nq,t);
+      let ng=sndCtx.createGain();ng.gain.setValueAtTime(0.0001,t);ng.gain.linearRampToValueAtTime(vol*0.30,t+0.006);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+      ns.connect(bp).connect(ng).connect(out);ns.start(t);ns.stop(t+0.06);
+    }
+  }
+  let bt=now+0.42;
+  for(let [mult,amp,dur] of [[1,0.55,0.65],[2.0,0.25,0.49],[2.98,0.14,0.33]]){
+    let o=sndCtx.createOscillator(),g=sndCtx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(659.25*mult,bt);
+    g.gain.setValueAtTime(0.0001,bt);g.gain.linearRampToValueAtTime(vol*0.52*amp,bt+0.01);g.gain.exponentialRampToValueAtTime(0.0001,bt+dur);
+    o.connect(g).connect(out);o.start(bt);o.stop(bt+dur+0.02);
+  }
+}
+function playPatientSteps(durMs=900,delayMs=0){
+  if(!sndPrefs.on)return;
+  unlockSound(true);
+  if(!sndCtx||sndCtx.state!=='running')return;
+  if(!railNoiseBuf||railNoiseBuf.sampleRate!==sndCtx.sampleRate){
+    let len=Math.floor(sndCtx.sampleRate*0.08);
+    railNoiseBuf=sndCtx.createBuffer(1,len,sndCtx.sampleRate);
+    let ch=railNoiseBuf.getChannelData(0);
+    for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.exp(-i/(len*0.22));
+  }
+  let now=sndCtx.currentTime+0.015+Math.max(0,delayMs)/1000,scale=Math.max(0.65,Math.min(1.75,durMs/900)),vol=sndPrefs.vol*SND_BOOST*0.65,out=masterOut();
+  for(let [dt,f] of [[0,175],[0.16,195],[0.32,180],[0.48,200],[0.64,185]]){
+    let t=now+dt*scale,o=sndCtx.createOscillator(),g=sndCtx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*0.45,t+0.055);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol*0.48,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+0.055);
+    o.connect(g).connect(out);o.start(t);o.stop(t+0.065);
+    let ns=sndCtx.createBufferSource();ns.buffer=railNoiseBuf;
+    let bp=sndCtx.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(900,t);bp.Q.setValueAtTime(2.0,t);
+    let ng=sndCtx.createGain();ng.gain.setValueAtTime(0.0001,t);ng.gain.linearRampToValueAtTime(vol*0.22,t+0.005);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.045);
+    ns.connect(bp).connect(ng).connect(out);ns.start(t);ns.stop(t+0.055);
+  }
+  let at=now+0.80*scale,ao=sndCtx.createOscillator(),ag=sndCtx.createGain();
+  ao.type='triangle';ao.frequency.setValueAtTime(340,at);ao.frequency.exponentialRampToValueAtTime(150,at+0.06);
+  ag.gain.setValueAtTime(0.0001,at);ag.gain.linearRampToValueAtTime(vol*0.45,at+0.005);ag.gain.exponentialRampToValueAtTime(0.0001,at+0.06);
+  ao.connect(ag).connect(out);ao.start(at);ao.stop(at+0.07);
+}
 function playPingTone(soft){
   if(!sndPrefs.on)return;
   unlockSound(true);
@@ -863,7 +921,7 @@ function startPawnFlights(list){if(!list.length)return;let L=document.getElement
  paint()}
 function stopPawnFlights(){for(let f of pawnFlights.values()){clearTimeout(f.t);f.g.remove()}pawnFlights.clear();pawnFlying.clear()}
 function commit(resolved,n,remote){let before=state;state=n;if($('remoteNote'))showRemoteNote(null);commands.push(resolved);if(REVEALS.has(resolved.type)||state.status!=='playing'||(Net.active&&!Net.isHost))history=[];else{let fresh=state.log.slice(before.log.length);history.push({state:before,commands:commands.length-1,label:fresh[fresh.length-1]||resolved.type});if(history.length>60)history.shift()}selectedCards=[];let pm=pawnMoves(before,resolved.type),nr=state.rails.filter(k=>!before.rails.includes(k));if(+$('fxSpeed').value>=0)nr.forEach(k=>railHide.add(k));let nrs=state.research.filter(c=>!before.research.includes(c));if(+$('fxSpeed').value>=0)nrs.forEach(c=>microHide.add(c));let nw=before.phase==='setup'||state.phase==='setup'||!bmOn||+$('fxSpeed').value<0||matchMedia('(prefers-reduced-motion: reduce)').matches?[]:Object.keys(state.water).flatMap(r=>Array(Math.max(0,state.water[r]-before.water[r])).fill(r));nw.forEach(r=>waterHide.set(r,(waterHide.get(r)||0)+1));waterPend=nw.length;{let f0=state.fx&&state.fx[0];if(f0&&f0.pre&&!cubeView&&!fxCurrent&&!fxQueue.length&&+$('fxSpeed').value>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)cubeView=f0.pre}   // show the cubes as they were until the animation brings the new ones in
-if(resolved.type==='draw')drawQuietAt=performance.now();recompute();render();autosave();notice(state.status==='playing'?(remote?state.log[state.log.length-1]:'Done.'):state.status);if(['treat','sttreat','htreat'].includes(resolved.type))tinyClick();if(MOVES.has(resolved.type)){let mi=resolved.seat??before.active,fc=before.players[mi]&&before.players[mi].city,tc=state.players[mi]&&state.players[mi].city,railStep=resolved.type==='carriage'&&fc&&tc&&state.rails.includes(edgeKey(fc,tc));playSound(resolved.type==='train'||railStep?'train':'move')}if(!nw.length&&Object.keys(state.water).some(r=>state.water[r]>before.water[r]))playSound('water');if(before.phase!=='setup'&&COLORS.some(c=>state.hospitals[c]&&state.hospitals[c]!==before.hospitals[c]))playSound('hospital');if(+$('fxSpeed').value>=0)for(let f of state.fx||[])if(f.kind==='playerDraw'&&f.cards){let st=drawHide.get(f.seat)||new Set();for(let k of f.cards)if(state.players[f.seat].hand.includes(k))st.add(k);if(st.size)drawHide.set(f.seat,st)}if(drawHide.size)render();let railStarts={};if(nr.length){let ap=before.players[resolved.seat??before.active];if(resolved.type==='build'){if(ap&&!ap.city2){if(resolved.to)railStarts[edgeKey(ap.city,resolved.to)]=ap.city;if(resolved.to&&resolved.to2)railStarts[edgeKey(resolved.to,resolved.to2)]=resolved.to}}else if(resolved.type==='stbuild'){if(ap&&resolved.to)railStarts[edgeKey(ap.city,resolved.to)]=ap.city}else{let prevEnd=null;for(let k of nr){let [a,b]=k.split('|');if(ap&&(ap.city===a||ap.city===b))railStarts[k]=ap.city;else if(prevEnd&&(prevEnd===a||prevEnd===b))railStarts[k]=prevEnd;else railStarts[k]=a;prevEnd=railStarts[k]===a?b:a}}}queueFx(state.fx);animAfterFx(()=>{startPawnFlights(pm);startRailFlights(nr,railStarts);startWaterFlights(nw);nrs.forEach(c=>{if(microHide.has(c)&&!fxDoneMicro.has(c))flyMicro(c)})});{let was=new Set(fullHands(before));let extra=fullNow().filter(i=>!was.has(i)&&state.status==='playing').map(i=>({kind:'handLimit',seat:i,count:state.players[i].hand.length,limit:handLimit(state.players[i])}));if(extra.length&&!bmOn)queueFx(extra)}if(n.status==='playing'&&n.phase==='actions'&&n.actions===0&&n.players[n.active]?.role==='nurse'&&n.prevention===null&&!fullNow().length&&resolved.type!=='nurse'&&mine(n.active)&&(before.actions>0||fullHands(before).length>0||before.players[n.active]?.city!==n.players[n.active]?.city)){let go=()=>{if(!nurseNeedsPlace()||document.querySelector('dialog[open]'))return;if(busy||fxCurrent||fxQueue.length||pawnFlying.size||railHide.size||waterHide.size){setTimeout(go,120);return}perform({type:'nurse'})};animAfterFx(go)}if(state.status==='playing'&&state.phase!=='setup'&&before.phase!=='setup'&&before.active!==state.active&&(fxCurrent||fxQueue.length)){holdActive=before.active;render();releaseHold()}if(state.status==='playing'&&state.phase!=='setup'&&(before.active!==state.active||before.phase==='setup')){if(fxCurrent||fxQueue.length)turnFlash=true;else flashActive()}}
+if(resolved.type==='draw')drawQuietAt=performance.now();recompute();render();autosave();notice(state.status==='playing'?(remote?state.log[state.log.length-1]:'Done.'):state.status);if(['treat','sttreat','htreat'].includes(resolved.type))tinyClick();if(MOVES.has(resolved.type)){let mi=resolved.seat??before.active,fc=before.players[mi]&&before.players[mi].city,tc=state.players[mi]&&state.players[mi].city,railStep=resolved.type==='carriage'&&fc&&tc&&state.rails.includes(edgeKey(fc,tc));playSound(resolved.type==='train'||railStep?'train':'move')}if(!nw.length&&Object.keys(state.water).some(r=>state.water[r]>before.water[r]))playSound('water');if(before.phase!=='setup'&&COLORS.some(c=>state.hospitals[c]&&state.hospitals[c]!==before.hospitals[c]))playHospitalBuild();if(+$('fxSpeed').value>=0)for(let f of state.fx||[])if(f.kind==='playerDraw'&&f.cards){let st=drawHide.get(f.seat)||new Set();for(let k of f.cards)if(state.players[f.seat].hand.includes(k))st.add(k);if(st.size)drawHide.set(f.seat,st)}if(drawHide.size)render();let railStarts={};if(nr.length){let ap=before.players[resolved.seat??before.active];if(resolved.type==='build'){if(ap&&!ap.city2){if(resolved.to)railStarts[edgeKey(ap.city,resolved.to)]=ap.city;if(resolved.to&&resolved.to2)railStarts[edgeKey(resolved.to,resolved.to2)]=resolved.to}}else if(resolved.type==='stbuild'){if(ap&&resolved.to)railStarts[edgeKey(ap.city,resolved.to)]=ap.city}else{let prevEnd=null;for(let k of nr){let [a,b]=k.split('|');if(ap&&(ap.city===a||ap.city===b))railStarts[k]=ap.city;else if(prevEnd&&(prevEnd===a||prevEnd===b))railStarts[k]=prevEnd;else railStarts[k]=a;prevEnd=railStarts[k]===a?b:a}}}queueFx(state.fx);animAfterFx(()=>{startPawnFlights(pm);startRailFlights(nr,railStarts);startWaterFlights(nw);nrs.forEach(c=>{if(microHide.has(c)&&!fxDoneMicro.has(c))flyMicro(c)})});{let was=new Set(fullHands(before));let extra=fullNow().filter(i=>!was.has(i)&&state.status==='playing').map(i=>({kind:'handLimit',seat:i,count:state.players[i].hand.length,limit:handLimit(state.players[i])}));if(extra.length&&!bmOn)queueFx(extra)}if(n.status==='playing'&&n.phase==='actions'&&n.actions===0&&n.players[n.active]?.role==='nurse'&&n.prevention===null&&!fullNow().length&&resolved.type!=='nurse'&&mine(n.active)&&(before.actions>0||fullHands(before).length>0||before.players[n.active]?.city!==n.players[n.active]?.city)){let go=()=>{if(!nurseNeedsPlace()||document.querySelector('dialog[open]'))return;if(busy||fxCurrent||fxQueue.length||pawnFlying.size||railHide.size||waterHide.size){setTimeout(go,120);return}perform({type:'nurse'})};animAfterFx(go)}if(state.status==='playing'&&state.phase!=='setup'&&before.phase!=='setup'&&before.active!==state.active&&(fxCurrent||fxQueue.length)){holdActive=before.active;render();releaseHold()}if(state.status==='playing'&&state.phase!=='setup'&&(before.active!==state.active||before.phase==='setup')){if(fxCurrent||fxQueue.length)turnFlash=true;else flashActive()}}
 // Hospital overrun caused by an Infection card or Epidemic: before asking where the patients flee, play what led to it
 // (the card, the cube arriving, the "Hospital overrun" alert). The real result then skips those steps and only slides the patients out.
 let fxSkip=0;
@@ -1104,9 +1162,9 @@ function applyCubes(next,f,extraDelay=0){flushFly();let from=cubeView||state.cub
   if(rp&&rp.length>2){let wpts=[[ox,oy],...rp.slice(1,-1).map(x=>[C[x].x,C[x].y]),[tx,ty]];for(let u=0;u<wpts.length-1;u++)for(let t=0;t<20;t++)P.push([wpts[u][0]+(wpts[u+1][0]-wpts[u][0])*t/20,wpts[u][1]+(wpts[u+1][1]-wpts[u][1])*t/20]);P.push([tx,ty]);for(let n=1;n<P.length;n++)cum.push(cum[n-1]+Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]));durI=Math.max(dur,Math.min(2200,500+cum[cum.length-1]*1.9))}
   else{let cx=(ox+tx)/2,cy=pat?(oy+ty)/2:Math.min(oy,ty)-170;for(let n=0;n<=60;n++){let u=n/60,a=(1-u)*(1-u),b=2*(1-u)*u,c=u*u;P.push([a*ox+b*cx+c*tx,a*oy+b*cy+c*ty]);if(n)cum.push(cum[n-1]+Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]))}}
   let lastC=cum[cum.length-1]||1,s0=co?co[2]:pat?1:f.kind==='outbreak'?1.4:(fromCard||f.kind==='infection'||f.kind==='epidemic')?1.6:3,frames=[],pts=[],N=rp&&rp.length>2?40:28;for(let q=0;q<=N;q++){let fr=q/N,d=fr*lastC,m=1;while(m<P.length-1&&cum[m]<d)m++;let w=cum[m]>cum[m-1]?(d-cum[m-1])/(cum[m]-cum[m-1]):0,x=P[m-1][0]+(P[m][0]-P[m-1][0])*w,y=P[m-1][1]+(P[m][1]-P[m-1][1])*w;frames.push({transform:`translate(${x}px,${y}px) scale(${s0+(1-s0)*fr})`,opacity:Math.min(1,fr*12),offset:fr});pts.push([x,y,s0+(1-s0)*fr,Math.min(1,fr*12)])}
-  let pt0=!!img,delay=i*step+(extraDelay||0),departed=false,depart=()=>{if(departed||!co)return;departed=true;supDeparted[k]=(supDeparted[k]||0)+1;drawSupply()},land=()=>{
+  let pt0=!!img,delay=i*step+(extraDelay||0),isPatientMove=f.kind==='patient'&&!!f.from,departed=false,depart=()=>{if(departed||!co)return;departed=true;supDeparted[k]=(supDeparted[k]||0)+1;drawSupply()},land=()=>{
    if(cubeView!==hold)return;
-   playSound('cube');
+   if(!isPatientMove||!sndCtx||sndCtx.state!=='running')playSound('cube');
    cubeView[cid][k]=Math.max(cubeView[cid][k]||0,j+1);
    if(departed)supDeparted[k]=Math.max(0,(supDeparted[k]||0)-1);
    node.remove();
@@ -1114,6 +1172,7 @@ function applyCubes(next,f,extraDelay=0){flushFly();let from=cubeView||state.cub
    if(!settleCubes())paint();
    drawSupply();
   };
+  if(isPatientMove)playPatientSteps(durI,delay);
   if(!pt0){if(co)railTimers.push(setTimeout(depart,delay));let animation=node.animate(frames,{duration:durI,delay,easing:'linear',fill:'both'});animation.onfinish=land}
   else{   // the cube shows at its final spot first, and the heavier landing work (sound, repaint) waits two frames so it cannot stall the flight. The cube is moved by setting its own position every frame (not a CSS transform), so its last frame is exactly where the landed cube is drawn
    node.setAttribute('opacity',0);let start=performance.now()+delay,place=u=>{let q=Math.min(N-1e-9,u*N),a0=pts[Math.floor(q)],a1=pts[Math.floor(q)+1],w=q-Math.floor(q),X=a0[0]+(a1[0]-a0[0])*w,Y=a0[1]+(a1[1]-a0[1])*w,S=a0[2]+(a1[2]-a0[2])*w,O=a0[3]+(a1[3]-a0[3])*w;node.setAttribute('x',X-9.5*S);node.setAttribute('y',Y-9.5*S);node.setAttribute('width',19*S);node.setAttribute('height',19*S);node.setAttribute('opacity',O)},
