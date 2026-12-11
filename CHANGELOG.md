@@ -1,4 +1,6 @@
 ## Latest
+- Replaced the browser's blue focus outline on dialog and choice buttons with a clean white/cream highlight matching the Settings buttons.
+- Applied the 3D gold-brass border consistently across all remaining popup and Event windows (choice prompts, Event windows, and the game Log window) with no extra outer box.
 - Added a crisp halo and expanding concentric wave animation (Variant 3) when choosing cities for Events or prompts, while keeping the gentler pulsing ring for normal turn pawn movement.
 - Redesigned the **Settings** window into a compact stacked-card layout (**Card Reveals & Alerts**, **Sound**, **Card Preview Size**, and **Help & Rules**) with forest-green accents and the 3D gold-brass border; also added the matching gold-brass border to the **Game** window.
 - Removed the extra outer padding and box around the video chat frame in the right-hand panel.
