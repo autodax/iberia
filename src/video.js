@@ -470,8 +470,7 @@ const Video=(()=>{
         av.textContent=(t.name||'?').trim().slice(0,1).toUpperCase();
       }else if(av)av.remove();
       let nm=tile.querySelector('.vidName');
-      if(!nm)nm=el('span',{className:'vidName'},tile);
-      nm.textContent=t.name;
+      if(nm)nm.remove();
       let st=tile.querySelector('.vidMic');
       if(!t.micOn){
         if(!st)st=el('span',{className:'vidMic',textContent:'Muted'},tile);
