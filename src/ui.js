@@ -565,7 +565,7 @@ function positionPawnPanel(){let pp=$('pawnPanel');if(!pp)return;addGrips();
  let show=bmOn&&!inLobby()&&(over>0||hasForm);pp.hidden=!show;pp.classList.toggle('noteOnly',!hasForm);pp.classList.toggle('compact',compact);if(!show){pawnLine(0,0,null);return}
  let bf=$('boardFrame'),w=bf.clientWidth,h=bf.clientHeight,[px,py]=pawnPos(who,state),fx=(px-BOARD_FIT[0])/BOARD_FIT[2]*w,fy=(py-BOARD_FIT[1])/BOARD_FIT[3]*h,pc=PAWN[q.role]||'#555',pw=Math.min(280,(w-12)/uiK);
  pp.title=compact?($('actionHint').textContent||''):'';
- pp.style.cssText=compact?`position:absolute;left:0;top:0;border-color:${pc};--pc:${pc}`:`position:absolute;width:${pw}px;left:0;top:0;border-color:${pc};--pc:${pc}`;
+ pp.style.cssText=compact?`position:absolute;left:0;top:0;border-color:${pc};--pc:${pc}`:`position:absolute;width:${pw}px;left:0;top:0;--pc:${pc}`;
  if(!hasForm&&over>0){let [ax,ay]=DECK_SLOTS.infDeck,[bx,by,bw2,bh2]=DECK_SLOTS.infDisc,sx=w/BOARD_FIT[2],sy=h/BOARD_FIT[3],L=(ax-BOARD_FIT[0])*sx,R=(bx+bw2-BOARD_FIT[0])*sx,T2=(ay-BOARD_FIT[1])*sy,B=(by+bh2-BOARD_FIT[1])*sy;
   pp.style.width=Math.max(240,Math.min(390,(R-L)/uiK))+'px';let rw=pp.offsetWidth*uiK,rh=pp.offsetHeight*uiK,x=Math.max(0,Math.min(w-rw,(L+R)/2-rw/2)),y=Math.max(0,Math.min(h-rh,(T2+B)/2-rh/2));pp.style.left=x+'px';pp.style.top=y+'px';pawnLine(0,0,null);return}
  let rw=pp.offsetWidth*uiK,rh=pp.offsetHeight*uiK,[x,y]=placeNear(rw,rh,fx,fy,w,h,hasForm?avoidShapes:{cities:[],polys:[]});
@@ -1487,10 +1487,12 @@ function showDiscardPile(slot){
   if(C[k]){cls+=' '+C[k].color;meta=DISEASES[C[k].color]}
   else if(EVENTS[k]){cls+=' event';meta='Event'}
   else if(String(k).startsWith('epidemic')){cls+=' epidemic';meta='Epidemic'}
-  let li=el('li',{className:cls},ol);
+  let li=el('li',{className:'discardItem'},ol);
   el('span',{className:'dNum',textContent:(idx+1)+'.'},li);
-  el('span',{className:'dName',textContent:cardName(k)},li);
-  if(meta)el('span',{className:'dMeta',textContent:meta},li);
+  let row=el('div',{className:cls},li);
+  el('span',{className:'dName',textContent:cardName(k)},row);
+  if(C[k]){let w=el('span',{className:'chipCubes'},row);for(let col of COLORS)cubeIcons(col,state.cubes[k][col]||0,w)}
+  if(meta)el('span',{className:'dMeta',textContent:meta},row);
  };
  if(risk.length){
   let rb=el('div',{className:'discardRiskBox'},box);

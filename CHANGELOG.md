@@ -1,4 +1,6 @@
 ## Latest
+- Applied the 3D gold-brass border to the pawn action panel as well, and balanced the left/right padding on the discard pile pop-ups.
+- Added each city's current disease cubes to the Player and Infection discard pile pop-ups (matching the starting city options), and moved the row numbers outside the colored city strips.
 - Made each player's pawn jump up and down at its chosen city when clicking a starting city option during game setup.
 - Replaced the browser's blue focus outline on dialog and choice buttons with a clean white/cream highlight matching the Settings buttons.
 - Applied the 3D gold-brass border consistently across all remaining popup and Event windows (choice prompts, Event windows, and the game Log window) with no extra outer box.
