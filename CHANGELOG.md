@@ -1,4 +1,5 @@
 ## Latest
+- Clicking any of the four disease icons at the bottom of the board now makes that disease's hospital jump on the map if it has already been built.
 - Hovering a City card in any hand or in the discard pile pop-ups now pulses a highlight ring on that city on the map.
 - Removed the name label overlay from the video chat frame, and simplified the side-panel hand headers to show only the role name (without the player name).
 - Replaced the hospital placement sound with a new masonry-and-sanctuary-bell construction sound, and added light footsteps when patients travel toward hospitals during the **Influx of Patients** challenge.
