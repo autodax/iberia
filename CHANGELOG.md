@@ -1,4 +1,5 @@
 ## Latest
+- Removed the blue focus glow around the Player and Infection discard pile pop-ups, and made their scrolling card list pass behind the gold frame's inner drop shadow instead of in front of it.
 - During game setup, clicking a starting city for the Nurse or Civil Engineer now places and bounces their pawn immediately without interrupting; the Nurse places her prevention token when the game begins, and the Civil Engineer chooses his starting connection when his first turn begins.
 - Replaced the 7 base-game role card images (Agronomist, Nurse, Politician, Railwayman, Royal Academy Scientist, Rural Doctor, and Sailor) with updated artwork framed with a uniform narrow white border.
 - Applied the 3D gold-brass border to the pawn action panel as well, and balanced the left/right padding on the discard pile pop-ups.
