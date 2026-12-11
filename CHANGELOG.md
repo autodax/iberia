@@ -1,4 +1,5 @@
 ## Latest
+- Replaced the 7 base-game role card images (Agronomist, Nurse, Politician, Railwayman, Royal Academy Scientist, Rural Doctor, and Sailor) with updated artwork framed with a uniform narrow white border.
 - Applied the 3D gold-brass border to the pawn action panel as well, and balanced the left/right padding on the discard pile pop-ups.
 - Added each city's current disease cubes to the Player and Infection discard pile pop-ups (matching the starting city options), and moved the row numbers outside the colored city strips.
 - Made each player's pawn jump up and down at its chosen city when clicking a starting city option during game setup.
