@@ -1,4 +1,5 @@
 ## Latest
+- Removed the stray horizontal line at the top of the four disease research microscope tokens.
 - Gave the black and yellow hospitals on the map the same warm cream and toasted ochre glows as their disease cubes.
 - Removed the separate voice-only join button from video chat; turning your camera off during a call now shuts down the camera hardware, pauses cropping, and stops the upstream video stream, and a **Camera** selector was added to **Settings**.
 - Made the four disease research microscope tokens bolder with richer color and gold contrast, and added a matching-texture underlay that covers each printed silhouette as its token lands on the board.
