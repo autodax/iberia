@@ -82,7 +82,7 @@ A browser version of **Pandemic Iberia** (the Pandemic board game set in Spain a
 ## Status, decisions, and open ideas
 
 ### Current build status
-- Current build: `v0.10.10 · built Dec 12 16:34 UTC` (`index.html`).
+- Current build: `v0.10.10 · built Dec 12 16:45 UTC` (`index.html`).
 - Repo compacted on Nov 25, 2026 (fresh history, old versions and unused boards removed).
 
 ### Shipped technical decisions

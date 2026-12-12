@@ -1,4 +1,5 @@
 ## Latest
+- Centered Epidemic, Outbreak, Chain Reaction Outbreak, and Infection Prevented pop-ups over the middle of the board (preventing deck-edge clipping and the Outbreak jump), removed the countdown bar below auto-closing pop-ups, and fixed the Victory button in Animation Lab.
 - Added a secret floating, draggable **Animation Lab** panel (open by tapping the version pill in **Settings** 3 times, or pressing `Shift+Option+A`) to preview all game banners, card reveals, flights, and token animations over the live board.
 - Removed the stray horizontal line at the top of the four disease research microscope tokens.
 - Gave the black and yellow hospitals on the map the same warm cream and toasted ochre glows as their disease cubes.
