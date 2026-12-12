@@ -1846,3 +1846,92 @@ recompute();render();loadRepoAssets();notice('Choose starting cities, then Begin
 strip(document.documentElement);new MutationObserver(ms=>{for(let m of ms){if(m.type==='attributes')strip(m.target);else m.addedNodes.forEach(strip)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['title']})})();
 
 $('board').addEventListener('click',regionClickAway);
+
+// Secret floating Animation Lab (tap Version pill in Settings 3 times, or press Shift+Alt+A)
+(function(){
+  let col='red',taps=0,tapTm=0;
+  const pickCity=c=>(MAP.cities.find(x=>x.color===c)||MAP.cities[0]).id;
+  const pickRegion=()=>{let c=C[pickCity(col)];return (c&&c.region_ids&&c.region_ids[0])||MAP.regions[0].id};
+  const pickEdge=()=>{let c=C[pickCity(col)],nb=(MAP.connections||[]).find(e=>e[0]===c.id||e[1]===c.id);return nb?edgeKey(nb[0],nb[1]):edgeKey(MAP.cities[0].id,MAP.cities[1].id)};
+  function openAnimLab(){
+    let d=$('menu');if(d&&d.open)d.close();
+    let old=$('animLab');if(old){old.hidden=false;return}
+    let box=el('div',{id:'animLab'},document.body);
+    let head=el('div',{className:'alHead'},box);
+    el('span',{className:'alTitle',textContent:'Animation Lab'},head);
+    let cls=el('button',{type:'button',className:'alClose',textContent:'×','aria-label':'Close Animation Lab'},head);
+    cls.onclick=()=>box.remove();
+    // Draggable header (mouse & touch)
+    let dg=null;
+    head.addEventListener('pointerdown',e=>{
+      if(e.target===cls)return;
+      let r=box.getBoundingClientRect();
+      dg={dx:e.clientX-r.left,dy:e.clientY-r.top};
+      box.style.right='auto';box.style.left=r.left+'px';box.style.top=r.top+'px';
+      try{head.setPointerCapture(e.pointerId)}catch(_){}
+      e.preventDefault();
+    });
+    head.addEventListener('pointermove',e=>{
+      if(!dg)return;
+      let nx=Math.max(4,Math.min(window.innerWidth-box.offsetWidth-4,e.clientX-dg.dx));
+      let ny=Math.max(4,Math.min(window.innerHeight-44,e.clientY-dg.dy));
+      box.style.left=nx+'px';box.style.top=ny+'px';
+    });
+    const endDg=()=>{dg=null};
+    head.addEventListener('pointerup',endDg);head.addEventListener('pointercancel',endDg);
+
+    let body=el('div',{className:'alBody'},box);
+    let cols=el('div',{className:'alCols'},body),colBtns=[];
+    for(let [k,lbl] of [['red','Red'],['blue','Blue'],['black','Black'],['yellow','Yellow']]){
+      let b=el('button',{type:'button',className:'alCol'+(k===col?' on':'')},cols);
+      el('i',{style:'background:'+DISEASE[k]},b);b.append(lbl);
+      b.onclick=()=>{col=k;colBtns.forEach(([x,el2])=>el2.classList.toggle('on',x===col))};
+      colBtns.push([k,b]);
+    }
+    const addSec=(title,items)=>{
+      el('div',{className:'alSec',textContent:title},body);
+      let g=el('div',{className:'alGrid'},body);
+      for(let [lbl,fn] of items){
+        let b=el('button',{type:'button',className:'alBtn',textContent:lbl},g);
+        b.onclick=()=>{try{fn()}catch(e){console.warn('AnimLab:',e)}};
+      }
+    };
+    addSec('Banners & Reveals',[
+      ['Infection',()=>queueFx([{kind:'infection',city:pickCity(col),color:col,preview:true}])],
+      ['Epidemic',()=>queueFx([{kind:'epidemic',city:pickCity(col),color:col,rate:RATE[Math.min(RATE.length-1,state.rateIndex+1)],rateIndex:Math.min(RATE.length-1,state.rateIndex+1),preview:true}])],
+      ['Outbreak',()=>queueFx([{kind:'outbreak',city:pickCity(col),color:col,count:Math.min(8,(state.outbreaks||0)+1),preview:true}])],
+      ['Chain Outbreak',()=>{let c1=pickCity(col),c2=(MAP.cities.find(x=>x.color===col&&x.id!==c1)||MAP.cities[1]).id;queueFx([{kind:'outbreak',city:c1,color:col,count:Math.min(8,(state.outbreaks||0)+1),chain:[c1,c2],chainTotal:2,chainIndex:1,preview:true}])}],
+      ['Blocked (Water)',()=>queueFx([{kind:'infection',city:pickCity(col),color:col,blocked:[{how:'water',region:pickRegion(),n:1}],preview:true}])],
+      ['Researched',()=>{microHide.add(col);fxDoneMicro.delete(col);queueFx([{kind:'research',color:col,preview:true}])}],
+      ['Hospital Overrun',()=>queueFx([{kind:'overrun',city:pickCity(col),color:col,count:3,preview:true}])],
+      ['Hand Limit',()=>queueFx([{kind:'handLimit',seat:state.active||0,count:8,limit:7,preview:true}])],
+      ['Victory',()=>queueFx([{kind:'end',win:true,text:'All four diseases have been researched!',preview:true}])],
+      ['Defeat',()=>queueFx([{kind:'end',win:false,text:'Too many outbreaks have occurred.',preview:true}])]
+    ]);
+    addSec('Board Flights & Tokens',[
+      ['Railroad Build',()=>{let k=pickEdge(),[a]=k.split('|');startRailFlights([k],{[k]:a})}],
+      ['Water Purify',()=>startWaterFlights([pickRegion()])],
+      ['Water Flash',()=>{playSound('water');aquaFlash(pickRegion())}],
+      ['Microscope Fly',()=>{playSound('research');microHide.add(col);flyMicro(col)}],
+      ['Pawn Move',()=>{playSound('move');let i=state.active||0,p0=state.players[i],fc=(p0&&p0.city)||pickCity(col),nb=(MAP.connections||[]).find(e=>e[0]===fc||e[1]===fc),tc=nb?(nb[0]===fc?nb[1]:nb[0]):pickCity(col);startPawnFlights([{i,from:pawnPos(i,state),to:[C[tc].x,C[tc].y-4],fc,tc,how:'carriage'}])}],
+      ['Pawn Bounce',()=>{playSound('turn');state.players.forEach((_,i)=>pawnPing(i,i*55))}],
+      ['Hospital Bounce',()=>{if(state.hospitals[col]){playHospitalBuild();hospitalPing(col)}else{let c=pickCity(col);playHospitalBuild();let old=state.hospitals[col];state.hospitals[col]=c;paint();hospitalPing(col);setTimeout(()=>{if(state.hospitals[col]===c){state.hospitals[col]=old;paint()}},1050)}}],
+      ['Map Ping',()=>{playSound('chime');showMapPing({kind:'city',id:pickCity(col),who:'Test'})}],
+      ['Rate Marker',()=>{playSound('marker');markerAlert('rate',state.rateIndex||0)}],
+      ['Outbreak Marker',()=>{playSound('marker');markerAlert('out',Math.min(8,state.outbreaks||0))}]
+    ]);
+  }
+  let bi=$('buildInfo');
+  if(bi){
+    bi.style.cursor='pointer';
+    bi.addEventListener('click',()=>{
+      taps++;clearTimeout(tapTm);
+      if(taps>=3){taps=0;openAnimLab()}
+      else tapTm=setTimeout(()=>{taps=0},1400);
+    });
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.shiftKey&&e.altKey&&e.code==='KeyA'){e.preventDefault();openAnimLab()}
+  });
+})();
+

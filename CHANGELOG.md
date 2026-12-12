@@ -1,4 +1,5 @@
 ## Latest
+- Added a secret floating, draggable **Animation Lab** panel (open by tapping the version pill in **Settings** 3 times, or pressing `Shift+Option+A`) to preview all game banners, card reveals, flights, and token animations over the live board.
 - Removed the stray horizontal line at the top of the four disease research microscope tokens.
 - Gave the black and yellow hospitals on the map the same warm cream and toasted ochre glows as their disease cubes.
 - Removed the separate voice-only join button from video chat; turning your camera off during a call now shuts down the camera hardware, pauses cropping, and stops the upstream video stream, and a **Camera** selector was added to **Settings**.
