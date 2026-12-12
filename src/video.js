@@ -4,13 +4,14 @@ const Video=(()=>{
   const IDLE_MS=20*60*1000;
   const WARN_MS=19*60*1000;
   const ZOOMS=[1,1.5,2,2.5];
-  let joined=false,joining=false,micOn=true,camOn=true,hasCam=false,errMsg='',needGesture=false;
+  let joined=false,joining=false,micOn=true,camOn=true,hasCam=false,camPending=false,errMsg='',needGesture=false;
   let idleTimer=null,warnTimer=null,warnTick=null,warnEnd=0,lastAct=0;
   let showSelf=(()=>{try{return localStorage.getItem('iberiaSelfView')==='1'}catch(e){return false}})();
   let vidZoom=(()=>{try{let v=+localStorage.getItem('iberiaVidZoom');return ZOOMS.includes(v)?v:1}catch(e){return 1}})();
   let vidPan=(()=>{try{let o=JSON.parse(localStorage.getItem('iberiaVidPan')||'null');return o&&Number.isFinite(o.x)&&Number.isFinite(o.y)?{x:Math.max(-1,Math.min(1,o.x)),y:Math.max(-1,Math.min(1,o.y))}:{x:0,y:0}}catch(e){return {x:0,y:0}}})();
+  let selectedCamId=(()=>{try{return localStorage.getItem('iberiaVidCam')||''}catch(e){return ''}})();
   function savePan(){try{localStorage.setItem('iberiaVidPan',JSON.stringify(vidPan))}catch(e){}}
-  let localStream=null,selfStream=null,vidSender=null,cropState=null,pc=null,sessionId='',localTracks={audio:'',video:''};
+  let localStream=null,selfStream=null,vidSender=null,vidTransceiver=null,cropState=null,pc=null,sessionId='',localTracks={audio:'',video:''};
   let remoteSubs=new Map();   // pid -> {sessionId,audioTrack,videoTrack,mids:[],stream:MediaStream}
   let midMap=new Map();       // mid -> {pid,kind}
   let queue=Promise.resolve(),gen=0;
@@ -41,8 +42,36 @@ const Video=(()=>{
     if(!joined||!sessionId)return Net.setVideo(null);
     Net.setVideo({sessionId,audioTrack:localTracks.audio,videoTrack:hasCam&&camOn?localTracks.video:'',micOn,camOn:hasCam&&camOn});
   }
+  function stopLocalVideo(){
+    stopCrop();
+    if(localStream){
+      for(const t of [...localStream.getVideoTracks()]){
+        try{t.stop()}catch(e){}
+        try{localStream.removeTrack(t)}catch(e){}
+      }
+    }
+    selfStream=null;
+  }
   function stopLocal(){
+    stopCrop();
     if(localStream){for(const t of localStream.getTracks()){try{t.stop()}catch(e){}}localStream=null}
+  }
+  function videoConstraints(ignoreDev){
+    const c={width:{ideal:480},height:{ideal:360},frameRate:{ideal:20,max:24}};
+    if(!ignoreDev&&selectedCamId)c.deviceId={exact:selectedCamId};
+    return c;
+  }
+  async function grabVideoTrack(){
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({audio:false,video:videoConstraints(false)});
+      return s.getVideoTracks()[0]||null;
+    }catch(e){
+      if(selectedCamId&&e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError')){
+        const s=await navigator.mediaDevices.getUserMedia({audio:false,video:videoConstraints(true)});
+        return s.getVideoTracks()[0]||null;
+      }
+      throw e;
+    }
   }
   function hideIdleWarn(){
     clearInterval(warnTick);warnTick=null;
@@ -146,15 +175,26 @@ const Video=(()=>{
     clearTimeout(idleTimer);idleTimer=null;
     hideIdleWarn();
     stopCrop();
-    vidSender=null;selfStream=null;
+    vidSender=null;vidTransceiver=null;selfStream=null;
     if(pc){try{pc.ontrack=null;pc.onconnectionstatechange=null;pc.close()}catch(e){}pc=null}
     stopLocal();
     sessionId='';localTracks={audio:'',video:''};remoteSubs.clear();midMap.clear();
-    joined=false;joining=false;hasCam=false;needGesture=false;
+    joined=false;joining=false;hasCam=false;camPending=false;needGesture=false;
     if(!keepErr)errMsg='';
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     if(typeof Net!=='undefined'&&Net.active)Net.setVideo(null);
     render();
+  }
+  function addVideoTransceiver(outVTr){
+    let t;
+    try{
+      t=pc.addTransceiver(outVTr,{direction:'sendonly',sendEncodings:[
+        {rid:'h',maxBitrate:300000,scaleResolutionDownBy:1},
+        {rid:'q',maxBitrate:90000,scaleResolutionDownBy:2}
+      ]});
+    }catch(e){t=pc.addTransceiver(outVTr,{direction:'sendonly'})}
+    vidTransceiver=t;vidSender=t.sender;
+    return t;
   }
   async function startSession(myGen){
     const sess=await api('POST','/sessions/new');
@@ -190,17 +230,10 @@ const Video=(()=>{
       if(myGen!==gen)return;
       outVTr.enabled=camOn;
       selfStream=new MediaStream([outVTr]);
-      let t;
-      try{
-        t=pc.addTransceiver(outVTr,{direction:'sendonly',sendEncodings:[
-          {rid:'h',maxBitrate:300000,scaleResolutionDownBy:1},
-          {rid:'q',maxBitrate:90000,scaleResolutionDownBy:2}
-        ]});
-      }catch(e){t=pc.addTransceiver(outVTr,{direction:'sendonly'})}
-      vidSender=t.sender;
+      const t=addVideoTransceiver(outVTr);
       localTracks.video='v-'+uid();
       pubs.push({transceiver:t,trackName:localTracks.video,kind:'video'});
-    }
+    }else camOn=false;
     const offer=await pc.createOffer();
     await pc.setLocalDescription(offer);
     await waitIce(pc);
@@ -218,23 +251,22 @@ const Video=(()=>{
     render();
     enq(()=>syncRemote(myGen));
   }
-  async function join(voiceOnly){
+  async function join(){
     if(joined||joining||!Net.active)return;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
       errMsg='This browser does not support camera or microphone chat.';render();return;
     }
-    joining=true;errMsg='';micOn=true;camOn=!voiceOnly;const myGen=++gen;render();
+    joining=true;errMsg='';micOn=true;camOn=true;const myGen=++gen;render();
     try{if(typeof sndKeep!=='undefined'&&sndKeep)sndKeep.pause()}catch(e){}
     try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
     const grab=async()=>{
       const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
-      if(voiceOnly)return await navigator.mediaDevices.getUserMedia({audio,video:false});
       try{
-        return await navigator.mediaDevices.getUserMedia({
-          audio,
-          video:{width:{ideal:480},height:{ideal:360},frameRate:{ideal:20,max:24}}
-        });
+        return await navigator.mediaDevices.getUserMedia({audio,video:videoConstraints(false)});
       }catch(e){
+        if(selectedCamId&&e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError')){
+          try{return await navigator.mediaDevices.getUserMedia({audio,video:videoConstraints(true)})}catch(e2){e=e2}
+        }
         if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='OverconstrainedError')){
           return await navigator.mediaDevices.getUserMedia({audio,video:false});
         }
@@ -252,6 +284,7 @@ const Video=(()=>{
         }else throw e;
       }
       if(myGen!==gen){stopLocal();return}
+      refreshDevices();
       await enq(()=>startSession(myGen));
     }catch(e){
       if(myGen!==gen)return;
@@ -316,12 +349,114 @@ const Video=(()=>{
     for(const t of localStream.getAudioTracks())t.enabled=micOn;
     publishState();render();
   }
-  function toggleCam(){
-    if(!joined||!localStream||!hasCam)return;
-    camOn=!camOn;
-    for(const t of localStream.getVideoTracks())t.enabled=camOn;
-    if(cropState&&cropState.track)cropState.track.enabled=camOn;
-    publishState();render();
+  async function toggleCam(){
+    if(!joined||!localStream||!hasCam||camPending)return;
+    if(camOn){
+      camOn=false;
+      stopLocalVideo();
+      localTracks.video='';
+      publishState();render();
+      const myGen=gen,oldSender=vidSender,oldTr=vidTransceiver;
+      vidSender=null;vidTransceiver=null;
+      enq(async()=>{
+        if(oldSender){try{await oldSender.replaceTrack(null)}catch(e){}}
+        if(oldTr&&oldTr.mid&&pc&&sessionId&&myGen===gen){
+          try{await api('PUT','/sessions/'+sessionId+'/tracks/close',{tracks:[{mid:oldTr.mid}],force:true})}catch(e){}
+        }
+      });
+      return;
+    }
+    camPending=true;errMsg='';render();
+    const myGen=gen;
+    try{
+      const rawVTr=await grabVideoTrack();
+      if(myGen!==gen||!joined||!localStream){if(rawVTr)try{rawVTr.stop()}catch(e){}return}
+      if(!rawVTr)throw Error('No camera found.');
+      localStream.addTrack(rawVTr);
+      const outVTr=await getOutVideoTrack(rawVTr);
+      if(myGen!==gen||!joined){stopLocalVideo();return}
+      selfStream=new MediaStream([outVTr]);
+      camOn=true;
+      refreshDevices();
+      await enq(async()=>{
+        if(myGen!==gen||!pc||!sessionId)return;
+        const t=addVideoTransceiver(outVTr);
+        localTracks.video='v-'+Math.random().toString(36).slice(2,8);
+        const offer=await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await waitIce(pc);
+        if(myGen!==gen||!pc||!sessionId)return;
+        const res=await api('POST','/sessions/'+sessionId+'/tracks/new',{
+          sessionDescription:{type:pc.localDescription.type,sdp:pc.localDescription.sdp},
+          tracks:[{location:'local',mid:t.mid,trackName:localTracks.video}]
+        });
+        if(myGen!==gen||!pc)return;
+        if(res.sessionDescription)await pc.setRemoteDescription(res.sessionDescription);
+        publishState();
+      });
+    }catch(e){
+      if(myGen===gen){
+        camOn=false;stopLocalVideo();localTracks.video='';
+        errMsg=(e&&e.name==='NotAllowedError')?'Camera permission was denied in your browser.':(e&&e.message)||'Could not turn camera back on.';
+        publishState();
+      }
+    }finally{
+      if(myGen===gen){camPending=false;render()}
+    }
+  }
+  async function switchCamera(){
+    if(!joined||!localStream||!camOn||camPending)return;
+    camPending=true;errMsg='';render();
+    const myGen=gen;
+    try{
+      const rawVTr=await grabVideoTrack();
+      if(myGen!==gen||!joined||!localStream){if(rawVTr)try{rawVTr.stop()}catch(e){}return}
+      if(!rawVTr)throw Error('Selected camera is not available.');
+      stopLocalVideo();
+      localStream.addTrack(rawVTr);
+      const outVTr=await getOutVideoTrack(rawVTr);
+      if(myGen!==gen||!joined){stopLocalVideo();return}
+      selfStream=new MediaStream([outVTr]);
+      if(vidSender){try{await vidSender.replaceTrack(outVTr)}catch(e){}}
+      refreshDevices();
+    }catch(e){
+      if(myGen===gen)errMsg=(e&&e.message)||'Could not switch camera.';
+    }finally{
+      if(myGen===gen){camPending=false;render()}
+    }
+  }
+  async function refreshDevices(){
+    const card=$('videoSettingsCard'),sel=$('vidCamSelect'),hint=$('vidCamHint');
+    if(!card||!sel)return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){card.hidden=true;return}
+    card.hidden=false;
+    try{
+      const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+      sel.replaceChildren();
+      el('option',{value:'',textContent:'Automatic (default)'},sel);
+      let hasNamed=false,foundSaved=false;
+      devs.forEach((d,i)=>{
+        if(d.label)hasNamed=true;
+        if(d.deviceId&&d.deviceId===selectedCamId)foundSaved=true;
+        el('option',{value:d.deviceId,textContent:d.label||('Camera '+(i+1))},sel);
+      });
+      if(selectedCamId&&!foundSaved){
+        el('option',{value:selectedCamId,textContent:'Saved camera (not connected)'},sel);
+      }
+      sel.value=selectedCamId;
+      if(!sel._bound){
+        sel._bound=true;
+        sel.onchange=()=>{
+          selectedCamId=sel.value;
+          try{localStorage.setItem('iberiaVidCam',selectedCamId)}catch(e){}
+          if(joined&&camOn&&!camPending)switchCamera();
+        };
+      }
+      if(hint){
+        hint.textContent=devs.length&&!hasNamed?'Join video once to see camera names.':(!devs.length?'No camera detected on this device.':'');
+        hint.hidden=!hint.textContent;
+      }
+    }catch(e){}
   }
   async function cycleZoom(){
     if(!joined||!localStream||!hasCam)return;
@@ -386,14 +521,13 @@ const Video=(()=>{
     const others=((Net.lobby&&Net.lobby.people)||[]).filter(p=>p.id!==Net.myId&&p.connected&&p.video);
     if(!joined){
       const b=el('button',{type:'button',className:'vidJoin',textContent:joining?'Connecting…':'Join Video',disabled:joining},bar);
-      b.onclick=()=>join(false);
-      const vb=el('button',{type:'button',className:'vidVoice',title:'Join with voice only (no camera)','aria-label':'Join with voice only',innerHTML:ICO.micOn,disabled:joining},bar);
-      vb.onclick=()=>join(true);
+      b.onclick=()=>join();
       if(others.length)el('span',{className:'vidHint',textContent:others.length+' in video'},bar);
     }else{
       icoBtn('vidIco '+(micOn?'on':'off'),micOn?ICO.micOn:ICO.micOff,micOn?'Mute microphone':'Unmute microphone',toggleMic,bar);
       if(hasCam){
-        icoBtn('vidIco '+(camOn?'on':'off'),camOn?ICO.camOn:ICO.camOff,camOn?'Turn camera off':'Turn camera on',toggleCam,bar);
+        const cb=icoBtn('vidIco '+(camOn?'on':'off'),camOn?ICO.camOn:ICO.camOff,camOn?'Turn camera off':'Turn camera on',toggleCam,bar);
+        cb.disabled=camPending;
         const zb=el('button',{type:'button',className:'vidIco vidZoom '+(vidZoom>1?'on':'off'),title:'Camera zoom ('+vidZoom+'×)','aria-label':'Camera zoom '+vidZoom+'x',textContent:vidZoom+'×'},bar);
         zb.onclick=cycleZoom;
         icoBtn('vidIco '+(showSelf?'on':'off'),showSelf?ICO.selfOn:ICO.selfOff,showSelf?'Hide self-view':'Show self-view',toggleSelf,bar);
@@ -483,13 +617,13 @@ const Video=(()=>{
     if(joined)enq(()=>syncRemote(gen));
   }
   for(const ev of ['pointerdown','pointermove','mousemove','keydown','touchstart','click'])document.addEventListener(ev,onUserAct,{passive:true});
+  try{if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',refreshDevices)}catch(e){}
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'&&joined&&pc&&['failed','disconnected','closed'].includes(pc.connectionState)){
-      const myGen=gen;
       teardown(false);
       join();
     }
   });
   window.addEventListener('pagehide',()=>{if(joined)teardown(false)});
-  return {join,leave:()=>teardown(false),onLobby,render,active:()=>joined||joining};
+  return {join,leave:()=>teardown(false),onLobby,render,refreshDevices,active:()=>joined||joining};
 })();
